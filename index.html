@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GlobalMBA Explorer — Soochow University</title>
+<meta name="description" content="An interactive island map for GlobalMBA students at the School of Business, Soochow University, Taipei.">
+<link rel="icon" type="image/png" href="assets/scu-business-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@500;600;700;800&amp;family=Noto+Sans+TC:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261222">
+<link rel="stylesheet" href="explore.css?v=20261222">
+</head>
+<body class="pg xp" id="explore">
+<header class="top"><div class="in top-in">
+  <a class="brandbox" href="index.html"><img src="assets/scu-business-logo.png" alt="School of Business, Soochow University — AACSB accredited" width="2305" height="418"><span class="brand">GlobalMBA Program</span></a>
+  <nav class="nav" aria-label="Main" data-i18n-aria="mainNav">
+    <a href="index.html" class="on" aria-current="page" data-i18n="navHome">Explore Map</a>
+    <a href="before.html" data-i18n="navBefore">Before You Come</a>
+    <a href="arrival.html" data-i18n="navArrival">Arrival</a>
+    <a href="daily-life.html" data-i18n="navDaily">Daily Life</a>
+    <a href="map.html" data-i18n="navMap">Map</a>
+    <a href="help.html" data-i18n="navHelp">Help</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language" data-i18n-aria="langLabel"><button type="button" data-lang="en" class="on" aria-pressed="true">EN</button><button type="button" data-lang="zh" aria-pressed="false">中文</button></div>
+</div></header>
+
+<main class="xp-world" id="xp-world">
+  <h1 class="sr" data-i18n="title">GlobalMBA Explorer</h1>
+
+  <!-- the map -->
+  <svg class="xp-svg" id="xp-svg" role="application" aria-roledescription="map" data-i18n-aria="mapLabel" aria-label="Island map" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="g-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sea1"/><stop offset="1" class="sea2"/></linearGradient>
+      <radialGradient id="g-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6c8" stop-opacity=".9"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient>
+      <linearGradient id="g-beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff3a8" stop-opacity=".85"/><stop offset="1" stop-color="#fff3a8" stop-opacity="0"/></linearGradient>
+      <pattern id="p-wave" width="120" height="60" patternUnits="userSpaceOnUse"><path d="M10 20q10-8 20 0t20 0M70 48q10-8 20 0t20 0" class="wave"/></pattern>
+    </defs>
+    <rect class="sea" x="-4000" y="-4000" width="10000" height="10000" fill="url(#g-sea)"/>
+    <g id="xp-cam">
+      <rect class="waves" x="-1200" y="-900" width="4000" height="2800" fill="url(#p-wave)"/>
+      <g id="xp-deco"></g>
+      <g id="xp-bridges"></g>
+      <g id="xp-islands"></g>
+      <g id="xp-boba" class="boba"></g>
+    </g>
+  </svg>
+  <div class="xp-stars" aria-hidden="true"></div>
+  <div class="xp-clouds" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <!-- explorer card -->
+  <section class="xp-hud" aria-labelledby="xp-hud-t">
+    <div class="xp-hud-top">
+      <span class="xp-logo" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="20" r="19" fill="#004a6d"/><path d="M8 25c4-2 8-2 12 0s8 2 12 0" stroke="#7fd3f0" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M20 8l4 10h-8z" fill="#ffd166"/><rect x="18.6" y="14" width="2.8" height="9" fill="#fff"/></svg></span>
+      <div><h2 id="xp-hud-t" data-i18n="title">GlobalMBA Explorer</h2><p data-i18n="sub">Your Taipei island guide</p></div>
+    </div>
+    <button type="button" class="xp-pass-btn" id="xp-pass-btn">
+      <span class="xp-prog"><span class="xp-prog-l"><span data-i18n="explored">Islands explored</span> <b id="xp-count">0/6</b></span><span class="xp-bar"><i id="xp-bar"></i></span></span>
+      <span class="xp-starn" aria-hidden="true">★ <b id="xp-starn">0</b></span>
+      <span class="sr" data-i18n="passport">My passport</span>
+    </button>
+  </section>
+
+  <!-- map controls -->
+  <div class="xp-ctl" role="toolbar" data-i18n-aria="ctlLabel" aria-label="Map controls">
+    <div class="xp-zoom">
+      <button type="button" id="xp-zin" data-i18n-aria="zoomIn" aria-label="Zoom in"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      <button type="button" id="xp-zout" data-i18n-aria="zoomOut" aria-label="Zoom out"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      <button type="button" id="xp-fit" data-i18n-aria="fit" aria-label="Show the whole map"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+    <button type="button" class="xp-chip" id="xp-next"><span aria-hidden="true">🧭</span> <span data-i18n="next">Keep exploring</span></button>
+    <button type="button" class="xp-chip" id="xp-rand"><span aria-hidden="true">🎲</span> <span data-i18n="random">Random island</span></button>
+    <button type="button" class="xp-chip" id="xp-night" aria-pressed="false"><span aria-hidden="true" class="xp-night-ic">🌙</span> <span id="xp-night-l" data-i18n="night">Night view</span></button>
+  </div>
+
+  <!-- island list -->
+  <section class="xp-legend" id="xp-legend" aria-labelledby="xp-legend-t">
+    <button type="button" class="xp-legend-tg" id="xp-legend-tg" aria-expanded="false" aria-controls="xp-legend-body"><span aria-hidden="true">🗺️</span> <span id="xp-legend-t" data-i18n="islands">Islands</span></button>
+    <div class="xp-legend-body" id="xp-legend-body">
+      <ol class="xp-list" id="xp-list"></ol>
+      <p class="xp-foot"><span data-i18n="disc">This website is for reference only.</span> <span data-i18n="upd">Last updated:</span> <b id="last-updated"></b></p>
+    </div>
+  </section>
+
+  <!-- Boba's speech -->
+  <div class="xp-talk" id="xp-talk">
+    <button type="button" class="xp-talk-av" id="xp-talk-av" data-i18n-aria="tipBtn" aria-label="Another tip from Boba"><svg viewBox="0 0 60 70" width="46" height="54" aria-hidden="true"><use href="#boba-art"/></svg></button>
+    <p class="xp-talk-t" id="xp-talk-t" aria-live="polite"></p>
+  </div>
+
+  <!-- "explore this island" prompt when Boba stands on an island -->
+  <button type="button" class="xp-prompt" id="xp-prompt" hidden></button>
+
+  <p class="xp-hint" id="xp-hint"></p>
+</main>
+
+<!-- island panel -->
+<div class="xp-back-dim" id="xp-dim" hidden></div>
+<aside class="xp-panel" id="xp-panel" role="dialog" aria-modal="false" aria-labelledby="xp-p-title" hidden>
+  <div class="xp-p-head" id="xp-p-head">
+    <div class="xp-p-num" id="xp-p-num"></div>
+    <h2 id="xp-p-title" tabindex="-1"></h2>
+    <p id="xp-p-tag"></p>
+    <button type="button" class="xp-x" id="xp-p-x" data-i18n-aria="close" aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="xp-p-body" id="xp-p-body"></div>
+</aside>
+
+<!-- passport -->
+<div class="xp-modal" id="xp-pass" role="dialog" aria-modal="true" aria-labelledby="xp-pass-t" hidden>
+  <div class="xp-modal-dim" data-close></div>
+  <div class="xp-modal-box">
+    <button type="button" class="xp-x" data-close data-i18n-aria="close" aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+    <h2 id="xp-pass-t" data-i18n="passportT">My GlobalMBA Passport</h2>
+    <p class="xp-muted" data-i18n="passportS">Visit each island to collect its stamp.</p>
+    <ul class="xp-stamps" id="xp-stamps"></ul>
+    <p class="xp-alldone" id="xp-alldone" hidden></p>
+    <button type="button" class="xp-reset" id="xp-reset"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span data-i18n="resetT">Reset my progress</span></button>
+  </div>
+</div>
+
+<div class="xp-confetti" id="xp-confetti" aria-hidden="true"></div>
+
+<!-- Boba, the mascot (reused by the map and the speech card) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="boba-art" viewBox="0 0 60 70">
+    <path d="M24 2l5 14" stroke="#ef6f8f" stroke-width="5" stroke-linecap="round"/>
+    <path d="M9 18h42l-5 44a6 6 0 0 1-6 5H20a6 6 0 0 1-6-5z" fill="#e9c39b"/>
+    <path d="M11.6 40h36.8l-2.2 22a6 6 0 0 1-6 5H20a6 6 0 0 1-6-5z" fill="#d49a6a"/>
+    <g fill="#3b2418"><circle cx="20" cy="58" r="3.6"/><circle cx="29" cy="61" r="3.6"/><circle cx="38" cy="58" r="3.6"/><circle cx="24" cy="51" r="3.2"/><circle cx="34" cy="51" r="3.2"/></g>
+    <path d="M6 18a24 10 0 0 1 48 0z" fill="#ffffff" stroke="#e6d9cc" stroke-width="1.5"/>
+    <rect x="5" y="17" width="50" height="4" rx="2" fill="#f5ece2"/>
+    <g fill="#2b1a10"><ellipse cx="22" cy="30" rx="2.6" ry="3.2"/><ellipse cx="38" cy="30" rx="2.6" ry="3.2"/></g>
+    <circle cx="23" cy="29" r=".9" fill="#fff"/><circle cx="39" cy="29" r=".9" fill="#fff"/>
+    <ellipse cx="17" cy="36" rx="3.4" ry="2" fill="#f59aa6" opacity=".8"/><ellipse cx="43" cy="36" rx="3.4" ry="2" fill="#f59aa6" opacity=".8"/>
+    <path d="M26 35q4 4 8 0" stroke="#2b1a10" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<script src="quiz-data.js"></script>
+<script src="explore.js?v=20261222"></script>
+<script src="main.js?v=20261222"></script>
+</body>
+</html>

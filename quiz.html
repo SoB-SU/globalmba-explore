@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz — GlobalMBA Program</title>
+<link rel="icon" type="image/png" href="assets/scu-business-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@500;600;700;800&amp;family=Noto+Sans+TC:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261222">
+</head>
+<body class="pg">
+<header class="top"><div class="in top-in">
+  <a class="brandbox" href="index.html"><img src="assets/scu-business-logo.png" alt="School of Business, Soochow University — AACSB accredited" width="2305" height="418"><span class="brand">GlobalMBA Program</span></a>
+  <nav class="nav" aria-label="Main" data-i18n-aria="mainNav">
+    <a href="index.html" data-i18n="navHome">Home</a>
+    <a href="before.html" data-i18n="navBefore">Before You Come</a>
+    <a href="arrival.html" data-i18n="navArrival">Arrival</a>
+    <a href="daily-life.html" data-i18n="navDaily">Daily Life</a>
+    <a href="map.html" data-i18n="navMap">Map</a>
+    <a href="help.html" data-i18n="navHelp">Help</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language" data-i18n-aria="langLabel"><button type="button" data-lang="en" class="on" aria-pressed="true">EN</button><button type="button" data-lang="zh" aria-pressed="false">中文</button></div>
+</div></header>
+
+<main>
+<section class="step-head mp-head qz-head"><div class="in arr-head"><div class="ah-txt">
+  <h1 data-i18n="pageH1">Quiz</h1>
+  <p class="step-sub"><span data-i18n="sub1">How ready are you for Taipei?</span><br><span data-i18n="sub2">Test what you have learned on this website.</span></p>
+  <div class="qz-pills"><span data-i18n="pill1">12 questions</span><span data-i18n="pill2">About 3 minutes</span></div>
+  </div>
+  <img class="mp-hero qz-hero" src="assets/quiz-hero.webp" alt="" aria-hidden="true" width="1534" height="1024" fetchpriority="high">
+</div></section>
+
+<section class="qz-sec"><div class="in">
+  <div class="qz-card" id="qz" aria-live="polite"></div>
+</div></section>
+</main>
+
+<footer class="ftr"><div class="in">
+  <div data-i18n="disc">This website is for reference only. Please refer to the respective official websites for the latest information.</div>
+  <div><span data-i18n="upd">Last updated:</span> <b id="last-updated"></b></div>
+  <img src="assets/scu-business-logo.png" alt="School of Business, Soochow University" width="2305" height="418" loading="lazy">
+  <div class="ftr-brand">GlobalMBA Program</div>
+</div></footer>
+
+<script>
+window.PAGE_I18N = {
+  en: {
+    pageTitle: 'Quiz — GlobalMBA Program', pageH1: 'Quiz',
+    sub1: 'How ready are you for Taipei?', sub2: 'Test what you have learned on this website.',
+    pill1: '12 questions', pill2: 'About 3 minutes'
+  },
+  zh: {
+    pageTitle: '小測驗 — GlobalMBA 學生手冊', pageH1: '小測驗',
+    sub1: '你準備好來台北了嗎？', sub2: '測試一下你對這個網站內容的了解。',
+    pill1: '12 題', pill2: '約 3 分鐘'
+  }
+};
+</script>
+<script src="quiz-data.js"></script>
+<script src="main.js?v=20261222"></script>
+<script>
+(function () {
+  'use strict';
+
+  var UI = {
+    en: {
+      qOf: function (n, t) { return 'Question ' + n + ' of ' + t; },
+      score: function (s) { return 'Score ' + s; },
+      hint: 'Choose one answer.', correct: 'Correct!', wrong: 'Not quite.',
+      ansLabel: 'Correct answer: ', more: 'Learn more: ', next: 'Next question', see: 'See my score',
+      ringSub: 'correct', again: 'Try again', home: 'Back to Home',
+      youPicked: 'Your answer', isRight: 'Correct answer',
+      res: [
+        ['Excellent!', 'You are ready for Taipei. Have a great time in the GlobalMBA Program!'],
+        ['Good job!', 'You know most of the basics. Take another look at the pages for the questions you missed.'],
+        ['Keep exploring!', 'Review the pages on this website, then try the quiz again.']
+      ]
+    },
+    zh: {
+      qOf: function (n, t) { return '第 ' + n + ' 題，共 ' + t + ' 題'; },
+      score: function (s) { return '得分 ' + s; },
+      hint: '請選擇一個答案。', correct: '答對了！', wrong: '答錯了。',
+      ansLabel: '正確答案：', more: '了解更多：', next: '下一題', see: '看我的分數',
+      ringSub: '答對', again: '再試一次', home: '回到首頁',
+      youPicked: '你的答案', isRight: '正確答案',
+      res: [
+        ['太厲害了！', '你已經準備好來台北了，祝你在 GlobalMBA Program 一切順利！'],
+        ['做得很好！', '大部分的基本資訊你都知道了，答錯的題目可以再回到對應頁面看看。'],
+        ['再多看看吧！', '先瀏覽網站各頁內容，再回來挑戰一次。']
+      ]
+    }
+  };
+
+  var PAGE = {
+    before: { href: 'before.html', key: 'navBefore' },
+    daily: { href: 'daily-life.html', key: 'navDaily' },
+    map: { href: 'map.html', key: 'navMap' },
+    help: { href: 'help.html', key: 'navHelp' }
+  };
+
+  var Q = window.GMBA_QUIZ;
+
+  var LETTERS = ['A', 'B', 'C', 'D'];
+  var ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var ICON_NO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+  var S = { i: 0, pick: null, score: 0, done: false };
+  var box = document.getElementById('qz');
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function render(focusSel) {
+    var L = window.GMBA.lang === 'zh' ? 'zh' : 'en', u = UI[L], t = window.GMBA.t || {};
+    var html;
+    if (S.done) {
+      var n = Q.length, pct = S.score / n, r = 54, c = 2 * Math.PI * r;
+      var band = S.score >= 11 ? 0 : S.score >= 8 ? 1 : 2;
+      if (window.GMBA_EXPLORE) window.GMBA_EXPLORE.mark('quiz');
+      html = '<div class="qz-res">' +
+        '<div class="qz-ring"><svg viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="' + r + '" class="rt"/>' +
+        '<circle cx="64" cy="64" r="' + r + '" class="rf" stroke-dasharray="' + c.toFixed(2) + '" stroke-dashoffset="' + (c * (1 - pct)).toFixed(2) + '"/></svg>' +
+        '<div class="qz-rn"><b>' + S.score + '/' + n + '</b><span>' + u.ringSub + '</span></div></div>' +
+        '<h2 class="qz-rt" tabindex="-1">' + u.res[band][0] + '</h2>' +
+        '<p class="qz-rd">' + u.res[band][1] + '</p>' +
+        '<div class="qz-ra"><button type="button" class="qz-btn" id="qz-again">' + u.again + '</button>' +
+        '<a class="qz-btn qz-ol" href="index.html">' + u.home + '</a></div></div>';
+    } else {
+      var q = Q[S.i], d = q[L], answered = S.pick !== null, ok = S.pick === q.ans;
+      html = '<div class="qz-top"><span class="qz-n">' + u.qOf(S.i + 1, Q.length) + '</span><span class="qz-s">' + u.score(S.score) + '</span></div>' +
+        '<div class="qz-bar"><span style="width:' + ((S.i + (answered ? 1 : 0)) / Q.length * 100) + '%"></span></div>' +
+        '<h2 class="qz-q" tabindex="-1">' + esc(d.q) + '</h2><div class="qz-opts">';
+      d.o.forEach(function (o, k) {
+        var cls = 'qz-o', mark = '', sr = '';
+        if (answered) {
+          if (k === q.ans) { cls += ' is-ok'; mark = '<span class="qz-mk">' + ICON_OK + '</span>'; sr = ' (' + u.isRight + ')'; }
+          else if (k === S.pick) { cls += ' is-no'; mark = '<span class="qz-mk">' + ICON_NO + '</span>'; sr = ' (' + u.youPicked + ')'; }
+          else cls += ' is-dim';
+        }
+        html += '<button type="button" class="' + cls + '" data-k="' + k + '"' + (answered ? ' disabled' : '') + '>' +
+          '<span class="qz-l">' + LETTERS[k] + '</span><span class="qz-ot">' + esc(o) + '<span class="sr">' + sr + '</span></span>' + mark + '</button>';
+      });
+      html += '</div>';
+      if (!answered) {
+        html += '<p class="qz-hint">' + u.hint + '</p>';
+      } else {
+        var p = PAGE[q.src];
+        html += '<div class="qz-fb ' + (ok ? 'ok' : 'no') + '"><b class="qz-ft">' + (ok ? u.correct : u.wrong) + '</b>' +
+          (ok ? '' : '<p class="qz-ca">' + u.ansLabel + LETTERS[q.ans] + '. ' + esc(d.o[q.ans]) + '</p>') +
+          '<p class="qz-x">' + esc(d.x) + '</p>' +
+          '<a class="qz-more" href="' + p.href + '">' + u.more + esc(t[p.key] || '') + ' <span aria-hidden="true">→</span></a></div>' +
+          '<div class="qz-nx"><button type="button" class="qz-btn" id="qz-next">' + (S.i === Q.length - 1 ? u.see : u.next) + '</button></div>';
+      }
+    }
+    box.innerHTML = html;
+    if (focusSel) { var f = box.querySelector(focusSel); if (f) f.focus(); }
+  }
+
+  box.addEventListener('click', function (e) {
+    var o = e.target.closest('.qz-o');
+    if (o && S.pick === null && !S.done) {
+      S.pick = +o.getAttribute('data-k');
+      if (S.pick === Q[S.i].ans) S.score++;
+      render('#qz-next');
+      return;
+    }
+    if (e.target.closest('#qz-next')) {
+      if (S.i === Q.length - 1) { S.done = true; render('.qz-rt'); }
+      else { S.i++; S.pick = null; render('.qz-q'); }
+      return;
+    }
+    if (e.target.closest('#qz-again')) {
+      S = { i: 0, pick: null, score: 0, done: false };
+      render('.qz-q');
+    }
+  });
+
+  document.addEventListener('gmba:langchange', function () { render(); });
+  render();
+})();
+</script>
+</body>
+</html>
