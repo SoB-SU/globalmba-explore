@@ -159,6 +159,7 @@
       en: { t: 'Quiz Lighthouse', tag: 'Think you’re ready for Taipei? Take the quiz and find out!' },
       zh: { t: '測驗燈塔', tag: '準備好來台北了嗎？做個小測驗就知道！' } }
   ];
+  ISL.forEach(function (i) { i.rx = Math.round(i.rx * 1.2); i.ry = Math.round(i.ry * 1.18); });
   var BY = {}; ISL.forEach(function (i) { BY[i.id] = i; });
   var RING = ['before', 'arrival', 'daily', 'campus', 'help', 'quiz'];
   var EDGES = [];
@@ -225,55 +226,24 @@
   };
   function state() { var s = X.load(); s.visited = s.visited || {}; s.stars = s.stars || {}; return s; }
 
-  /* ================= drawing ================= */
-  // each island shows the matching illustration from the guide, like a postcard
-  var PIC = {
-    home: ['assets/hero-illustration.webp', 270, 180],
-    before: ['assets/before-illustration.jpg', 220, 147],
-    arrival: ['assets/arrival-illustration.jpg', 220, 147],
-    daily: ['assets/daily-life-hero.webp', 220, 147],
-    campus: ['assets/map-hero.webp', 220, 147],
-    help: ['assets/help-hero.webp', 220, 147],
-    quiz: ['assets/quiz-hero.webp', 220, 147]
-  };
-
-  var TREES = [[-0.62, -0.18], [-0.78, 0.12], [0.62, 0.22], [0.8, -0.05], [-0.4, 0.42], [0.42, -0.4]];
+  /* ================= drawing (artwork lives in explore-art.js) ================= */
+  var ART = window.XP_ART;
 
   function drawIsland(i, parent) {
     var g = el('g', { class: 'isl', 'data-id': i.id, transform: 'translate(' + i.x + ' ' + i.y + ')', tabindex: '0', role: 'button' }, parent);
     var bob = el('g', { class: 'isl-bob', style: 'animation-delay:-' + (Math.abs(i.x * 7 + i.y) % 40) / 10 + 's' }, g);
-    var rx = i.rx, ry = i.ry;
-    svg(bob,
-      '<ellipse class="isl-shallow" cx="0" cy="14" rx="' + (rx + 30) + '" ry="' + (ry + 24) + '"/>' +
-      '<ellipse cx="0" cy="22" rx="' + (rx + 4) + '" ry="' + (ry + 4) + '" fill="#000" opacity=".12"/>' +
-      '<ellipse class="isl-cliff" cx="0" cy="16" rx="' + rx + '" ry="' + ry + '"/>' +
-      '<ellipse class="isl-sand" cx="0" cy="0" rx="' + rx + '" ry="' + ry + '"/>' +
-      '<ellipse class="isl-grass" cx="0" cy="-5" rx="' + (rx - 18) + '" ry="' + (ry - 13) + '"/>' +
-      '<ellipse class="isl-grass2" cx="-' + rx * 0.18 + '" cy="-12" rx="' + (rx - 50) + '" ry="' + (ry - 34) + '"/>' +
-      '<ellipse class="isl-ring" cx="0" cy="0" rx="' + (rx + 8) + '" ry="' + (ry + 8) + '" stroke="' + i.c + '"/>');
-    var trees = el('g', { class: 'trees' }, bob);
-    TREES.forEach(function (p, k) {
-      if (i.id === 'quiz' && k > 3) return;
-      var tx = p[0] * rx, ty = p[1] * ry, s = 0.8 + ((k * 37) % 5) / 10;
-      svg(trees, '<g transform="translate(' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ') scale(' + s + ')"><rect x="-2.5" y="-14" width="5" height="14" fill="#8a5a3a"/>' +
-        (k % 2 ? '<path d="M0-44l14 24h-28z" fill="#2f8f57"/><path d="M0-34l12 20h-24z" fill="#3aa766"/>' : '<circle cx="0" cy="-24" r="14" fill="#3aa766"/><circle cx="-6" cy="-28" r="6" fill="#5cc07f"/>') + '</g>');
-    });
-    var pic = PIC[i.id], pw = pic[1], ph = pic[2], tilt = { home: 0, before: -3, arrival: 2, daily: 3, campus: -2, help: 2, quiz: -3 }[i.id];
-    var lm = el('g', { class: 'lm' }, bob);
-    svg(lm, '<g transform="translate(0 ' + (-ry * 0.1) + ') rotate(' + tilt + ')">' +
-      '<path d="M-8 0q8 10 16 0z" class="pc-peg"/>' +
-      '<rect class="pc-frame" x="' + (-pw / 2 - 8) + '" y="' + (-ph - 14) + '" width="' + (pw + 16) + '" height="' + (ph + 16) + '" rx="18"/>' +
-      '<clipPath id="clip-' + i.id + '"><rect x="' + (-pw / 2) + '" y="' + (-ph - 6) + '" width="' + pw + '" height="' + ph + '" rx="12"/></clipPath>' +
-      '<image class="pc-img" href="' + pic[0] + '" x="' + (-pw / 2) + '" y="' + (-ph - 6) + '" width="' + pw + '" height="' + ph + '" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-' + i.id + ')"/>' +
-      '<rect x="-26" y="' + (-ph - 22) + '" width="52" height="16" rx="5" fill="' + i.c + '" opacity=".9"/>' +
-      '</g>');
+    svg(bob, ART.island(i));
+    svg(bob, ART.trees(i, true)).setAttribute('class', 'trees');
+    var lm = el('g', { class: 'lm', transform: 'translate(0 ' + (-i.ry * 0.12) + ') scale(1.15)' }, bob);
+    lm.innerHTML = ART.landmark(i.id);
+    svg(bob, ART.trees(i, false)).setAttribute('class', 'trees');
     // label
-    var lab = el('g', { class: 'isl-lab', transform: 'translate(0 ' + (ry + 46) + ')' }, g);
+    var lab = el('g', { class: 'isl-lab', transform: 'translate(0 ' + (i.ry + 50) + ')' }, g);
     el('rect', { class: 'lab-bg', x: -80, y: -19, width: 160, height: 38, rx: 19 }, lab);
     el('circle', { class: 'lab-num', cx: -60, cy: 0, r: 14, fill: i.c }, lab);
     var n = el('text', { class: 'lab-n', x: -60, y: 5, 'text-anchor': 'middle' }, lab); n.textContent = i.n;
     el('text', { class: 'lab-t', x: -40, y: 6 }, lab);
-    var badge = el('g', { class: 'isl-badge', transform: 'translate(' + (rx * 0.72) + ' ' + (-ry * 0.9) + ')' }, g);
+    var badge = el('g', { class: 'isl-badge', transform: 'translate(' + (i.rx * 0.78) + ' ' + (-i.ry * 0.95) + ')' }, g);
     svg(badge, '<circle r="15" fill="#fff" stroke="' + i.c + '" stroke-width="3"/><path class="bd-chk" d="M-6 0l4 4 8-8" fill="none" stroke="' + i.c + '" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><text class="bd-star" x="0" y="6" text-anchor="middle" font-size="17" fill="#e0a400">★</text>');
     i.g = g;
     return g;
@@ -305,33 +275,15 @@
     });
   }
 
-  function drawDeco(parent) {
-    // soft flat clouds drifting under the islands, like in the illustrations
-    [[180, 80, 1], [1300, 60, .8], [560, 600, .7], [1450, 420, .9], [60, 560, .75], [1020, 960, .85]].forEach(function (c, k) {
-      svg(parent, '<g class="cloud" style="animation-delay:-' + k * 7 + 's"><g transform="translate(' + c[0] + ' ' + c[1] + ') scale(' + c[2] + ')"><path d="M-70 20a28 28 0 0 1 20-34a38 38 0 0 1 70-8a30 30 0 0 1 48 22a22 22 0 0 1-6 20z" class="cloud-s"/></g></g>');
-    });
-    // little boats, rocks and fish around the map
-    var boats = [[560, 470, 1], [1060, 520, -1], [190, 500, 1], [1440, 500, -1], [600, 960, 1]];
-    boats.forEach(function (b, k) {
-      svg(parent, '<g class="boat" style="animation-delay:-' + k * 3 + 's"><g transform="translate(' + b[0] + ' ' + b[1] + ') scale(' + b[2] + ' 1)">' +
-        '<path d="M-22 0h44l-8 10h-28z" fill="#7a4d2b"/><path d="M0-2v-34l20 30z" fill="#fff"/><path d="M-2-2v-26l-16 24z" fill="' + ['#ffd166', '#7fd3f0', '#f59aa6', '#9be29b', '#ffd166'][k] + '"/></g></g>');
-    });
-    var rocks = [[120, 180], [1500, 160], [1480, 880], [110, 880], [1000, 40], [560, 30]];
-    rocks.forEach(function (r) {
-      svg(parent, '<g transform="translate(' + r[0] + ' ' + r[1] + ')"><ellipse cx="0" cy="6" rx="26" ry="9" class="isl-shallow"/><path d="M-16 4q4-20 16-18q12 2 14 18z" fill="#8c9aa6"/><path d="M-6-6q4-6 8-4" stroke="#b7c3cc" stroke-width="3" fill="none"/></g>');
-    });
-    [[640, 620], [980, 380], [250, 420], [1380, 600]].forEach(function (f, k) {
-      svg(parent, '<g class="fish" style="animation-delay:-' + k * 1.7 + 's"><g transform="translate(' + f[0] + ' ' + f[1] + ')"><path d="M-10 0q10-10 20 0q-10 10-20 0zM-10 0l-8-6v12z" fill="#ff9f5a"/></g></g>');
-    });
-  }
+  function drawDeco(parent) { svg(parent, ART.deco()); }
 
   /* ================= camera ================= */
   var cam = { x: 0, y: 0, k: 1 };
   var W = 0, H = 0, camEl, svgEl;
-  var WORLD = { w: 1600, h: 1000 };
+  var WORLD = { x0: -200, y0: -340, x1: 1800, y1: 1150 };
 
   function fitK() {
-    var k = Math.min(W / 1640, H / 1130);
+    var k = Math.min(W / 1640, H / 1290);
     if (W < 700) k = Math.max(k, 0.42);
     return k;
   }
@@ -340,10 +292,10 @@
   }
   function clampCam() {
     var mx = W * 0.5, my = H * 0.5;
-    var minX = W - WORLD.w * cam.k - mx, maxX = mx;
-    var minY = H - WORLD.h * cam.k - my, maxY = my;
-    if (minX > maxX) { cam.x = (W - WORLD.w * cam.k) / 2; } else cam.x = Math.min(maxX, Math.max(minX, cam.x));
-    if (minY > maxY) { cam.y = (H - WORLD.h * cam.k) / 2; } else cam.y = Math.min(maxY, Math.max(minY, cam.y));
+    var maxX = mx - WORLD.x0 * cam.k, minX = W - mx - WORLD.x1 * cam.k;
+    var maxY = my - WORLD.y0 * cam.k, minY = H - my - WORLD.y1 * cam.k;
+    cam.x = minX > maxX ? (minX + maxX) / 2 : Math.min(maxX, Math.max(minX, cam.x));
+    cam.y = minY > maxY ? (minY + maxY) / 2 : Math.min(maxY, Math.max(minY, cam.y));
   }
   function zoomAt(k, sx, sy) {
     k = Math.min(2.4, Math.max(0.3, k));
@@ -366,7 +318,7 @@
       if (p < 1) camAnim = requestAnimationFrame(step);
     })(t0);
   }
-  function fit(ms) { camTo(800, 500, fitK(), ms); }
+  function fit(ms) { camTo(800, 440, fitK(), ms); }
   function follow() {
     // keep Boba inside the middle of the screen while walking
     var sx = cam.x + boba.x * cam.k, sy = cam.y + boba.y * cam.k;
@@ -892,7 +844,9 @@
   var started = false;
   function start() {
     svgEl = $('xp-svg'); camEl = $('xp-cam');
+    svg($('xp-back'), ART.backdrop());
     drawDeco($('xp-deco'));
+    svg($('xp-front'), ART.foreground());
     drawBridges($('xp-bridges'));
     ISL.forEach(function (i) { drawIsland(i, $('xp-islands')); });
     drawBoba();

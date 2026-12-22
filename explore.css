@@ -2,25 +2,22 @@
 body.xp{height:100vh;height:100dvh;min-height:0;overflow:hidden}
 .xp .top{position:relative;flex:0 0 auto}
 .xp-world{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;
-  --sea1:#eaf5fc;--sea2:#cfe6f3;--panel:#fff;--ink2:#1b3a5b;--soft:#5b6472;
-  background:#dcedf8;user-select:none;-webkit-user-select:none}
+  --sea1:#bfe9f7;--sea2:#3f9fd6;--sky1:#cfe9f8;--sky2:#f2fafe;--panel:#fff;--ink2:#1b3a5b;--soft:#5b6472;
+  background:#3f9fd6;user-select:none;-webkit-user-select:none}
 
 /* ---------- the map ---------- */
 .xp-svg{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 .xp-svg.dragging{cursor:grabbing}
-.sea1{stop-color:var(--sea1)} .sea2{stop-color:var(--sea2)}
-.wave{fill:none;stroke:#a9d2ec;stroke-opacity:.7;stroke-width:3;stroke-linecap:round}
+.sea1{stop-color:var(--sea1)} .sea2{stop-color:var(--sea2)} .sky1{stop-color:var(--sky1)} .sky2{stop-color:var(--sky2)}
+.sea{fill:var(--sea2)}
+.wave{fill:none;stroke:#fff;stroke-opacity:.45;stroke-width:3;stroke-linecap:round}
 .waves{animation:xp-waves 9s linear infinite}
 @keyframes xp-waves{from{transform:translate(0,0)}to{transform:translate(120px,0)}}
 
 .isl{cursor:pointer;outline:none}
 .isl-bob{animation:xp-bob 5s ease-in-out infinite}
 @keyframes xp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-.isl-shallow{fill:#ffffff;opacity:.7}
-.isl-cliff{fill:#e4c89b}
-.isl-sand{fill:#f7ebcd}
-.isl-grass{fill:#7fc46a}
-.isl-grass2{fill:#99d283;opacity:.8}
+.isl-shallow{opacity:.85}
 .isl-ring{fill:none;stroke-width:6;stroke-dasharray:14 10;opacity:0;transition:opacity .2s}
 .isl:hover .isl-ring,.isl:focus-visible .isl-ring,.isl.sel .isl-ring{opacity:.9}
 .isl:focus-visible .isl-ring{stroke:#004a6d;stroke-width:7;opacity:1}
@@ -74,7 +71,7 @@ body.xp{height:100vh;height:100dvh;min-height:0;overflow:hidden}
   background-size:420px 360px}
 
 /* night view */
-.night .xp-world{--sea1:#173863;--sea2:#0b1d3a;background:#0b1d3a}
+.night .xp-world{--sea1:#1d4a7a;--sea2:#0b1d3a;--sky1:#081830;--sky2:#1a3a66;background:#0b1d3a}
 .night .xp-stars{opacity:.8}
 .night .xp-clouds i{opacity:.12}
 .night .wave{stroke-opacity:.16}
@@ -82,7 +79,7 @@ body.xp{height:100vh;height:100dvh;min-height:0;overflow:hidden}
 .night .lm{filter:brightness(.8)}
 .night .win{fill:#ffd86b;filter:drop-shadow(0 0 4px #ffcf4a)}
 .night .beam{opacity:.9}
-.night .isl-shallow{fill:#3a6c9c;opacity:.4}
+.night .isl-shallow{opacity:.25}
 .night .lab-bg{fill:#14284a;stroke:rgba(255,255,255,.18)}
 .night .lab-t{fill:#fff}
 .night .boba-sh{fill:rgba(0,0,0,.4)}
@@ -288,3 +285,16 @@ body.xp{height:100vh;height:100dvh;min-height:0;overflow:hidden}
 @keyframes xp-drift{from{transform:translateX(-40px)}to{transform:translateX(60px)}}
 .night .cloud-s{fill:#29466f;opacity:.6}
 @media (prefers-reduced-motion:reduce){.cloud{animation:none}}
+
+/* backdrop: mountains + skyline */
+.mt1{fill:#a9d0e8}.mt2{fill:#7db7da}
+.bd1{fill:#cfe4f3}.bd2{fill:#b5d5ec}
+.bdw{fill:#eef7fd;opacity:.8}
+.hill{fill:#4f9e5a}
+.night .mt1{fill:#1c3558}.night .mt2{fill:#16304f}
+.night .bd1{fill:#1f3a60}.night .bd2{fill:#24426b}
+.night .bdw{opacity:1}
+.night .hill{fill:#1f4a3a}
+.night .t101 path,.night .t101 rect:not(.win){filter:brightness(.55)}
+.night .isl-foam{opacity:.25}
+.night #xp-front,.night #xp-deco{filter:brightness(.55) saturate(.8)}
