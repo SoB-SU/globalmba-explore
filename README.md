@@ -7,7 +7,7 @@ A static website (plain HTML / CSS / JavaScript, no build step). Open `index.htm
 
 | 檔案 | 用途 |
 | --- | --- |
-| `index.html`、`explore.js`、`explore.css` | 首頁：互動島嶼地圖（拖曳、縮放、Boba 角色、探索護照、小挑戰、夜景） |
+| `index.html`、`explore.js`、`explore.css` | 首頁：互動島嶼地圖（拖曳、縮放、貓咪麻糬（Mochi）角色、探索護照、小挑戰、夜景） |
 | `before.html`、`arrival.html`、`daily-life.html`、`map.html`、`help.html` | 各島的完整指南頁 |
 | `quiz.html`、`quiz-data.js` | 小測驗頁；題目放在 `quiz-data.js`，地圖上的小挑戰也用同一份題目 |
 | `styles.css` | 全站共用樣式 |

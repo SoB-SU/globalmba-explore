@@ -11,7 +11,7 @@
       explored: 'Islands explored', passport: 'Open my passport', ctlLabel: 'Map controls',
       zoomIn: 'Zoom in', zoomOut: 'Zoom out', fit: 'Show the whole map',
       next: 'Keep exploring', random: 'Random island', night: 'Night view', day: 'Day view',
-      islands: 'Islands', close: 'Close', tipBtn: 'Another tip from Boba',
+      islands: 'Islands', close: 'Close', tipBtn: 'Another tip from Mochi',
       hintKeys: 'Arrow keys or WASD to walk · Enter to explore · J to jump · Drag to move the map',
       hintTouch: 'Tap an island to explore · Drag to move · Pinch to zoom',
       explore: 'Explore {x}',
@@ -33,8 +33,8 @@
       ckNote: 'The forms mentioned above will be sent to GlobalMBA students by email or posted in the WhatsApp group, so please keep a close eye on your messages.',
       route: 'Plan your airport route', start: 'Start the journey',
       quizGo: 'Start the full quiz', quizInfo: '12 questions · About 3 minutes',
-      greet: 'Hi, I’m Boba! Tap an island to explore it, or walk me around with the arrow keys.',
-      greetTouch: 'Hi, I’m Boba! Tap an island to explore it.',
+      greet: 'Hi, I’m Mochi the cat! Tap an island to explore it, or walk me around with the arrow keys.',
+      greetTouch: 'Hi, I’m Mochi the cat! Tap an island to explore it.',
       welcome: 'Welcome to {x}!', finished: 'Amazing, you explored every island! 🎉',
       tips: [
         'Outlets in Taiwan use 110V with two-prong plugs, like the U.S. and Canada.',
@@ -55,7 +55,7 @@
       explored: '已探索島嶼', passport: '打開我的護照', ctlLabel: '地圖控制',
       zoomIn: '放大', zoomOut: '縮小', fit: '顯示整張地圖',
       next: '繼續探索', random: '隨機一島', night: '夜景', day: '白天',
-      islands: '島嶼列表', close: '關閉', tipBtn: '請 Boba 再說一個小提醒',
+      islands: '島嶼列表', close: '關閉', tipBtn: '請麻糬再說一個小提醒',
       hintKeys: '方向鍵或 WASD 走路・Enter 探索・J 跳一下・拖曳移動地圖',
       hintTouch: '點島嶼開始探索・拖曳移動地圖・雙指縮放',
       explore: '探索{x}',
@@ -77,8 +77,8 @@
       ckNote: '上述所提及的表單會以email寄給GlobalMBA的學生，或傳送到WhatsApp群組，請同學再密切注意訊息。',
       route: '規劃從機場到學校的路線', start: '出發去第一站',
       quizGo: '開始完整測驗', quizInfo: '12 題・約 3 分鐘',
-      greet: '嗨，我是 Boba！點一座島開始探索，或用方向鍵帶我走走。',
-      greetTouch: '嗨，我是 Boba！點一座島開始探索吧。',
+      greet: '嗨，我是貓咪麻糬！點一座島開始探索，或用方向鍵帶我走走。',
+      greetTouch: '嗨，我是貓咪麻糬！點一座島開始探索吧。',
       welcome: '歡迎來到{x}！', finished: '太厲害了，你探索完所有島嶼！🎉',
       tips: [
         '台灣插座是 110V，雙平腳插頭，和美國、加拿大一樣。',
@@ -226,53 +226,15 @@
   function state() { var s = X.load(); s.visited = s.visited || {}; s.stars = s.stars || {}; return s; }
 
   /* ================= drawing ================= */
-  var LANDMARK = {
-    home:
-      // Taipei-101-style tower + red-brick hall + flag
-      '<ellipse cx="0" cy="0" rx="60" ry="14" fill="#000" opacity=".08"/>' +
-      '<g transform="translate(-58 -4)"><rect x="-34" y="-46" width="68" height="46" rx="3" fill="#b5523b"/><path d="M-40-46h80l-40-20z" fill="#7c2e22"/><g class="win"><rect x="-24" y="-36" width="10" height="12" rx="2"/><rect x="-5" y="-36" width="10" height="12" rx="2"/><rect x="14" y="-36" width="10" height="12" rx="2"/></g><rect x="-7" y="-18" width="14" height="18" rx="2" fill="#5a2018"/></g>' +
-      '<g transform="translate(36 0)"><rect x="-18" y="-22" width="36" height="22" fill="#2f7f7a"/>' +
-      '<path d="M-17-22l-4-20h42l-4 20zM-19-42l-4-20h46l-4 20zM-21-62l-4-20h50l-4 20zM-23-82l-4-20h54l-4 20z" fill="#3f9b94" stroke="#2c726c" stroke-width="2"/>' +
-      '<rect x="-12" y="-114" width="24" height="12" fill="#2f7f7a"/><rect x="-3" y="-150" width="6" height="36" fill="#9fd5d1"/>' +
-      '<g class="win"><rect x="-10" y="-36" width="20" height="4"/><rect x="-12" y="-56" width="24" height="4"/><rect x="-14" y="-76" width="28" height="4"/><rect x="-16" y="-96" width="32" height="4"/></g></g>' +
-      '<g transform="translate(96 -6)"><rect x="-1.5" y="-70" width="3" height="70" fill="#7a6a5a"/><path class="flag" d="M1.5-70h30l-6 9 6 9h-30z" fill="#c8102e"/></g>',
-    before:
-      '<ellipse cx="0" cy="0" rx="54" ry="12" fill="#000" opacity=".08"/>' +
-      '<g transform="translate(-14 0)"><rect x="-38" y="-78" width="76" height="78" rx="12" fill="#f08a3c" stroke="#c4621c" stroke-width="3"/><path d="M-14-78v-12a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v12" fill="none" stroke="#7a3d12" stroke-width="5"/>' +
-      '<path d="M-38-40h76" stroke="#c4621c" stroke-width="3"/><circle cx="-18" cy="-58" r="9" fill="#ffd166"/><rect x="6" y="-66" width="22" height="14" rx="3" fill="#7fd3f0"/><rect x="-26" y="-28" width="26" height="12" rx="3" fill="#fff" opacity=".9"/>' +
-      '<circle cx="-24" cy="0" r="5" fill="#333"/><circle cx="24" cy="0" r="5" fill="#333"/></g>' +
-      '<g transform="translate(46 -2) rotate(12)"><rect x="-17" y="-46" width="34" height="46" rx="4" fill="#1f3b73"/><circle cx="0" cy="-26" r="8" fill="none" stroke="#e6c15a" stroke-width="2.4"/><path d="M-8-26h16M0-34v16" stroke="#e6c15a" stroke-width="1.6"/><rect x="-10" y="-10" width="20" height="3" fill="#e6c15a"/></g>',
-    arrival:
-      '<ellipse cx="0" cy="0" rx="50" ry="12" fill="#000" opacity=".08"/>' +
-      '<g transform="translate(-22 0)"><rect x="-9" y="-80" width="18" height="80" fill="#e9eef3" stroke="#b8c4cf" stroke-width="2"/><path d="M-24-80h48l-6-24h-36z" fill="#2a8fd6"/><rect x="-18" y="-100" width="36" height="12" rx="2" class="win"/><rect x="-1.5" y="-118" width="3" height="14" fill="#6b7785"/><circle cx="0" cy="-120" r="4" class="beacon" fill="#ff4d4d"/></g>' +
-      '<g transform="translate(40 -6)"><rect x="-26" y="-24" width="52" height="24" rx="4" fill="#ffffff" stroke="#b8c4cf" stroke-width="2"/><path d="M-26-24h52v-6h-52z" fill="#2a8fd6"/><g class="win"><rect x="-20" y="-18" width="10" height="9" rx="2"/><rect x="-5" y="-18" width="10" height="9" rx="2"/><rect x="10" y="-18" width="10" height="9" rx="2"/></g></g>' +
-      '<g class="plane"><g transform="translate(0 -150)"><path d="M-36 0c0-5 4-8 10-8h46c8 0 14 4 14 8s-6 8-14 8h-46c-6 0-10-3-10-8z" fill="#fff" stroke="#9aa8b6" stroke-width="2"/><path d="M-6-6l-12-22h8l22 22zM-6 6l-12 22h8l22-22z" fill="#2a8fd6"/><path d="M-34-4l-8-14h6l10 14z" fill="#c8102e"/><g fill="#7fb7e6"><circle cx="8" cy="-1" r="2"/><circle cx="16" cy="-1" r="2"/><circle cx="0" cy="-1" r="2"/></g></g></g>',
-    daily:
-      '<ellipse cx="0" cy="0" rx="58" ry="12" fill="#000" opacity=".08"/>' +
-      '<path d="M-74-2h120" stroke="#8a7a6a" stroke-width="4"/><path d="M-70 0v-4M-50 0v-4M-30 0v-4M-10 0v-4M10 0v-4M30 0v-4" stroke="#8a7a6a" stroke-width="3"/>' +
-      '<g class="train"><path d="M-68-8v-40a12 12 0 0 1 12-12h70a20 20 0 0 1 20 20v32z" fill="#fff" stroke="#9aa8b6" stroke-width="2"/><rect x="-68" y="-26" width="102" height="7" fill="#18a36b"/>' +
-      '<g class="win"><rect x="-60" y="-50" width="16" height="16" rx="3"/><rect x="-38" y="-50" width="16" height="16" rx="3"/><rect x="-16" y="-50" width="16" height="16" rx="3"/><path d="M8-50h10a14 14 0 0 1 14 14v2H8z"/></g>' +
-      '<circle cx="-50" cy="-6" r="5" fill="#444"/><circle cx="14" cy="-6" r="5" fill="#444"/></g>' +
-      '<g transform="translate(66 -2)"><circle cx="-12" cy="-10" r="10" fill="none" stroke="#333" stroke-width="3"/><circle cx="14" cy="-10" r="10" fill="none" stroke="#333" stroke-width="3"/><path d="M-12-10l9-18h14l3 18M-3-28l-3-6M11-28l5-6" fill="none" stroke="#f2b705" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>',
-    campus:
-      '<ellipse cx="0" cy="0" rx="66" ry="13" fill="#000" opacity=".08"/>' +
-      '<rect x="-66" y="-54" width="132" height="54" fill="#b5523b"/><rect x="-70" y="-58" width="140" height="8" fill="#f1e3cf"/>' +
-      '<g class="win"><rect x="-56" y="-44" width="12" height="16" rx="2"/><rect x="-36" y="-44" width="12" height="16" rx="2"/><rect x="24" y="-44" width="12" height="16" rx="2"/><rect x="44" y="-44" width="12" height="16" rx="2"/></g>' +
-      '<g fill="#f6efe4"><rect x="-17" y="-48" width="6" height="48"/><rect x="-3" y="-48" width="6" height="48"/><rect x="11" y="-48" width="6" height="48"/></g>' +
-      '<rect x="-22" y="-108" width="44" height="54" fill="#a8452f"/><path d="M-28-108h56l-28-26z" fill="#5a2a1f"/><circle cx="0" cy="-86" r="12" fill="#fff" stroke="#5a2a1f" stroke-width="2.5"/><path d="M0-86v-8M0-86l6 3" stroke="#333" stroke-width="2" stroke-linecap="round"/>' +
-      '<g transform="translate(0 -134)"><rect x="-1.2" y="-22" width="2.4" height="22" fill="#6b5a4a"/><path class="flag" d="M1.2-22h20l-4 6 4 6h-20z" fill="#7b4bb3"/></g>',
-    help:
-      '<ellipse cx="0" cy="0" rx="58" ry="12" fill="#000" opacity=".08"/>' +
-      '<rect x="-50" y="-66" width="86" height="66" rx="4" fill="#fbfcfd" stroke="#c9d3dc" stroke-width="2"/><rect x="-54" y="-72" width="94" height="10" rx="3" fill="#d6336c"/>' +
-      '<g class="win"><rect x="-42" y="-54" width="14" height="12" rx="2"/><rect x="14" y="-54" width="14" height="12" rx="2"/><rect x="-42" y="-34" width="14" height="12" rx="2"/><rect x="14" y="-34" width="14" height="12" rx="2"/></g>' +
-      '<rect x="-12" y="-24" width="24" height="24" rx="2" fill="#8fc6e8"/><g transform="translate(-7 -100)"><rect x="-16" y="-16" width="32" height="32" rx="7" fill="#fff" stroke="#d6336c" stroke-width="3"/><path d="M0-10v20M-10 0h20" stroke="#d6336c" stroke-width="7" stroke-linecap="round"/></g>' +
-      '<g transform="translate(58 -18)"><circle r="18" fill="none" stroke="#ff6b4a" stroke-width="9"/><circle r="18" fill="none" stroke="#fff" stroke-width="9" stroke-dasharray="14.1 14.1"/></g>',
-    quiz:
-      '<ellipse cx="0" cy="0" rx="44" ry="11" fill="#000" opacity=".08"/>' +
-      '<g class="beam"><path d="M0-128L260-170v84z" fill="url(#g-beam)"/></g>' +
-      '<path d="M-24 0l8-112h32l8 112z" fill="#fff" stroke="#c9d3dc" stroke-width="2"/><path d="M-22-28h44l-2-22h-40zM-19-72h38l-1.6-20h-34.8z" fill="#e0a400"/>' +
-      '<rect x="-22" y="-130" width="44" height="20" rx="3" class="lamp" fill="#fff6c8" stroke="#555" stroke-width="2"/><path d="M-26-130h52l-26-20z" fill="#c8102e"/><rect x="-6" y="-16" width="12" height="16" rx="5" fill="#7a6a5a"/>' +
-      '<g transform="translate(52 -24)"><circle r="20" fill="#ffd166" stroke="#e0a400" stroke-width="3"/><text x="0" y="9" text-anchor="middle" font-size="26" font-weight="800" fill="#7a4d00" font-family="Poppins,Arial">?</text></g>'
+  // each island shows the matching illustration from the guide, like a postcard
+  var PIC = {
+    home: ['assets/hero-illustration.webp', 270, 180],
+    before: ['assets/before-illustration.jpg', 220, 147],
+    arrival: ['assets/arrival-illustration.jpg', 220, 147],
+    daily: ['assets/daily-life-hero.webp', 220, 147],
+    campus: ['assets/map-hero.webp', 220, 147],
+    help: ['assets/help-hero.webp', 220, 147],
+    quiz: ['assets/quiz-hero.webp', 220, 147]
   };
 
   var TREES = [[-0.62, -0.18], [-0.78, 0.12], [0.62, 0.22], [0.8, -0.05], [-0.4, 0.42], [0.42, -0.4]];
@@ -296,8 +258,15 @@
       svg(trees, '<g transform="translate(' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ') scale(' + s + ')"><rect x="-2.5" y="-14" width="5" height="14" fill="#8a5a3a"/>' +
         (k % 2 ? '<path d="M0-44l14 24h-28z" fill="#2f8f57"/><path d="M0-34l12 20h-24z" fill="#3aa766"/>' : '<circle cx="0" cy="-24" r="14" fill="#3aa766"/><circle cx="-6" cy="-28" r="6" fill="#5cc07f"/>') + '</g>');
     });
-    var lm = el('g', { class: 'lm', transform: 'translate(0 ' + (-ry * 0.12) + ')' }, bob);
-    lm.innerHTML = LANDMARK[i.id];
+    var pic = PIC[i.id], pw = pic[1], ph = pic[2], tilt = { home: 0, before: -3, arrival: 2, daily: 3, campus: -2, help: 2, quiz: -3 }[i.id];
+    var lm = el('g', { class: 'lm' }, bob);
+    svg(lm, '<g transform="translate(0 ' + (-ry * 0.1) + ') rotate(' + tilt + ')">' +
+      '<path d="M-8 0q8 10 16 0z" class="pc-peg"/>' +
+      '<rect class="pc-frame" x="' + (-pw / 2 - 8) + '" y="' + (-ph - 14) + '" width="' + (pw + 16) + '" height="' + (ph + 16) + '" rx="18"/>' +
+      '<clipPath id="clip-' + i.id + '"><rect x="' + (-pw / 2) + '" y="' + (-ph - 6) + '" width="' + pw + '" height="' + ph + '" rx="12"/></clipPath>' +
+      '<image class="pc-img" href="' + pic[0] + '" x="' + (-pw / 2) + '" y="' + (-ph - 6) + '" width="' + pw + '" height="' + ph + '" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-' + i.id + ')"/>' +
+      '<rect x="-26" y="' + (-ph - 22) + '" width="52" height="16" rx="5" fill="' + i.c + '" opacity=".9"/>' +
+      '</g>');
     // label
     var lab = el('g', { class: 'isl-lab', transform: 'translate(0 ' + (ry + 46) + ')' }, g);
     el('rect', { class: 'lab-bg', x: -80, y: -19, width: 160, height: 38, rx: 19 }, lab);
@@ -337,6 +306,10 @@
   }
 
   function drawDeco(parent) {
+    // soft flat clouds drifting under the islands, like in the illustrations
+    [[180, 80, 1], [1300, 60, .8], [560, 600, .7], [1450, 420, .9], [60, 560, .75], [1020, 960, .85]].forEach(function (c, k) {
+      svg(parent, '<g class="cloud" style="animation-delay:-' + k * 7 + 's"><g transform="translate(' + c[0] + ' ' + c[1] + ') scale(' + c[2] + ')"><path d="M-70 20a28 28 0 0 1 20-34a38 38 0 0 1 70-8a30 30 0 0 1 48 22a22 22 0 0 1-6 20z" class="cloud-s"/></g></g>');
+    });
     // little boats, rocks and fish around the map
     var boats = [[560, 470, 1], [1060, 520, -1], [190, 500, 1], [1440, 500, -1], [600, 960, 1]];
     boats.forEach(function (b, k) {
@@ -409,7 +382,7 @@
   var bobaEl, bobaBody;
   function drawBoba() {
     bobaEl = $('xp-boba');
-    bobaEl.innerHTML = '<ellipse class="boba-sh" cx="0" cy="2" rx="18" ry="6"/><g class="boba-b"><g class="boba-legs"><path d="M-8 0v-10M8 0v-10" stroke="#5a3a28" stroke-width="5" stroke-linecap="round"/></g><use href="#boba-art" x="-24" y="-66" width="48" height="56"/></g>';
+    bobaEl.innerHTML = '<ellipse class="boba-sh" cx="0" cy="2" rx="18" ry="6"/><g class="boba-b"><g class="boba-legs"><path d="M-8 0v-10M8 0v-10" stroke="#f2a65a" stroke-width="7" stroke-linecap="round"/><path d="M-11 0h6M5 0h6" stroke="#fff6ea" stroke-width="5" stroke-linecap="round"/></g><use href="#boba-art" x="-32" y="-82" width="64" height="75"/></g>';
     bobaBody = bobaEl.querySelector('.boba-b');
     placeBoba();
   }
