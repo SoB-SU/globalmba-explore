@@ -729,7 +729,7 @@ function build() {
   controls = new MapControls(camera, renderer.domElement);
   controls.enableDamping = true; controls.dampingFactor = 0.08; controls.screenSpacePanning = false;
   controls.minDistance = 8; controls.maxDistance = 45; controls.maxPolarAngle = 1.15; controls.minPolarAngle = 0.5;
-  if (STYLE === 'iso') { controls.enableRotate = false; controls.minZoom = 0.6; controls.maxZoom = 3; }
+  if (STYLE === 'iso') { controls.minZoom = 0.6; controls.maxZoom = 3; }
   controls.target.set(0, 0, -6);
   controls.addEventListener('change', () => { // keep the camera over the islands
     const t = controls.target;
