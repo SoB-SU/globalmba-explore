@@ -11,7 +11,7 @@
       explored: 'Islands explored', passport: 'Open my passport', ctlLabel: 'Map controls',
       zoomIn: 'Zoom in', zoomOut: 'Zoom out', fit: 'Show the whole map',
       next: 'Keep exploring', random: 'Random island', night: 'Night view', day: 'Day view',
-      islands: 'Islands', close: 'Close', tipBtn: 'Another tip from Mochi',
+      islands: 'Islands', close: 'Close', tipBtn: 'Another tip from Boba',
       hintKeys: 'Arrow keys or WASD to walk · Enter to explore · J to jump · Drag to move the map',
       hintTouch: 'Tap an island to explore · Drag to move · Pinch to zoom',
       explore: 'Explore {x}',
@@ -33,8 +33,8 @@
       ckNote: 'The forms mentioned above will be sent to GlobalMBA students by email or posted in the WhatsApp group, so please keep a close eye on your messages.',
       route: 'Plan your airport route', start: 'Start the journey',
       quizGo: 'Start the full quiz', quizInfo: '12 questions · About 3 minutes',
-      greet: 'Hi, I’m Mochi the cat! Tap an island to explore it, or walk me around with the arrow keys.',
-      greetTouch: 'Hi, I’m Mochi the cat! Tap an island to explore it.',
+      greet: 'Hi, I’m Boba the cat! Tap an island to explore it, or walk me around with the arrow keys.',
+      greetTouch: 'Hi, I’m Boba the cat! Tap an island to explore it.',
       welcome: 'Welcome to {x}!', finished: 'Amazing, you explored every island! 🎉',
       tips: [
         'Outlets in Taiwan use 110V with two-prong plugs, like the U.S. and Canada.',
@@ -55,7 +55,7 @@
       explored: '已探索島嶼', passport: '打開我的護照', ctlLabel: '地圖控制',
       zoomIn: '放大', zoomOut: '縮小', fit: '顯示整張地圖',
       next: '繼續探索', random: '隨機一島', night: '夜景', day: '白天',
-      islands: '島嶼列表', close: '關閉', tipBtn: '請麻糬再說一個小提醒',
+      islands: '島嶼列表', close: '關閉', tipBtn: '請 Boba 再說一個小提醒',
       hintKeys: '方向鍵或 WASD 走路・Enter 探索・J 跳一下・拖曳移動地圖',
       hintTouch: '點島嶼開始探索・拖曳移動地圖・雙指縮放',
       explore: '探索{x}',
@@ -77,8 +77,8 @@
       ckNote: '上述所提及的表單會以email寄給GlobalMBA的學生，或傳送到WhatsApp群組，請同學再密切注意訊息。',
       route: '規劃從機場到學校的路線', start: '出發去第一站',
       quizGo: '開始完整測驗', quizInfo: '12 題・約 3 分鐘',
-      greet: '嗨，我是貓咪麻糬！點一座島開始探索，或用方向鍵帶我走走。',
-      greetTouch: '嗨，我是貓咪麻糬！點一座島開始探索吧。',
+      greet: '嗨，我是貓咪 Boba！點一座島開始探索，或用方向鍵帶我走走。',
+      greetTouch: '嗨，我是貓咪 Boba！點一座島開始探索吧。',
       welcome: '歡迎來到{x}！', finished: '太厲害了，你探索完所有島嶼！🎉',
       tips: [
         '台灣插座是 110V，雙平腳插頭，和美國、加拿大一樣。',
@@ -333,7 +333,7 @@
   var bobaEl, bobaBody;
   function drawBoba() {
     bobaEl = $('xp-boba');
-    bobaEl.innerHTML = '<ellipse class="boba-sh" cx="0" cy="2" rx="18" ry="6"/><g class="boba-b"><g class="boba-legs"><path d="M-8 0v-10M8 0v-10" stroke="#f2a65a" stroke-width="7" stroke-linecap="round"/><path d="M-11 0h6M5 0h6" stroke="#fff6ea" stroke-width="5" stroke-linecap="round"/></g><use href="#boba-art" x="-32" y="-82" width="64" height="75"/></g>';
+    bobaEl.innerHTML = '<ellipse class="boba-sh" cx="0" cy="2" rx="18" ry="6"/><g class="boba-b"><g class="boba-legs"><path d="M-7 -1v-11M7 -1v-11" stroke="#1d1d22" stroke-width="8" stroke-linecap="round"/><ellipse cx="-8" cy="0" rx="5.5" ry="3.6" fill="#fff"/><ellipse cx="8" cy="0" rx="5.5" ry="3.6" fill="#fff"/></g><use href="#boba-art" x="-32" y="-82" width="64" height="75"/></g>';
     bobaBody = bobaEl.querySelector('.boba-b');
     placeBoba();
   }
