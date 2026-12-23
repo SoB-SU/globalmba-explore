@@ -290,7 +290,7 @@ function mesh(geo, color, x, y, z, extra) {
 }
 const box = (w, h, d) => SMOOTH ? new RoundedBoxGeometry(w, h, d, 3, Math.min(w, h, d) * 0.22) : new THREE.BoxGeometry(w, h, d);
 
-let renderer, scene, camera, controls, sea, seaBase, clock, boba, marker, raycaster, pointer, beam, plane3d;
+let renderer, scene, camera, controls, sea, seaBase, clock, boba, marker, raycaster, pointer, beam, plane3d, swimRing;
 const islandGroups = [], labels = [], clouds = [], boats = [];
 const TOP = 0.3; // height of the grass
 
@@ -734,17 +734,9 @@ function build() {
     islandGroups.push(g); scene.add(g);
   });
 
-  // bridges between levels
-  LINKS.forEach(([ia, ib]) => {
-    const a = LEVELS[ia], b = LEVELS[ib];
-    const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz), ux = dx / d, uz = dz / d;
-    const s = a.r * 0.85, e = d - b.r * 0.85, len = e - s, ang = Math.atan2(dx, dz);
-    const br = new THREE.Group(); br.position.set(a.x + ux * s, 0, a.z + uz * s); br.rotation.y = ang;
-    const n = Math.floor(len / 0.32);
-    for (let i = 0; i < n; i++) { const p = mesh(box(1.1, 0.08, 0.26), i % 2 ? '#b88552' : '#a8743f', 0, 0.12 + Math.sin(i / n * Math.PI) * 0.15, i * 0.32 + 0.16); p.rotation.y = (i % 3 - 1) * 0.04; br.add(p); }
-    [-0.55, 0.55].forEach(x => { for (let i = 0; i <= n; i += 4) br.add(mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.9, 5), '#7a5226', x, -0.1, i * 0.32)); });
-    scene.add(br);
-  });
+  // no bridges: Boba swims between islands (see tick)
+  swimRing = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.05, 6, 24), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.7 }));
+  swimRing.rotation.x = -Math.PI / 2; swimRing.visible = false; scene.add(swimRing);
 
   // scenery: islets, mountains, Taipei skyline, clouds, boats
   const r = rnd(99);
@@ -895,8 +887,11 @@ function tick() {
     if (len <= mv) { boba.position.x = tgt.x; boba.position.z = tgt.z; walk.i++; }
     else { boba.position.addScaledVector(d.normalize(), mv); }
     walk.dist += mv;
+    // swim when Boba is off an island: sink into the water and paddle
+    const onLand = LEVELS.some(l => Math.hypot(boba.position.x - l.x, boba.position.z - l.z) < l.r * 0.93);
+    boba.position.y += ((onLand ? TOP : -0.95) - boba.position.y) * Math.min(1, dt * 12);
     boba.userData.body.position.y = Math.abs(Math.sin(walk.dist * 3.2)) * 0.22;
-    if (walk.i >= walk.pts.length) { const cb = walk.then; walk = null; boba.userData.body.position.y = 0; boba.rotation.y = 0; if (cb) cb(); }
+    if (walk.i >= walk.pts.length) { const cb = walk.then; walk = null; boba.userData.body.position.y = 0; boba.position.y = TOP; boba.rotation.y = 0; if (cb) cb(); }
   } else if (jump > 0) {
     jump = Math.max(0, jump - dt * 2.2); boba.userData.body.position.y = Math.sin(jump * Math.PI) * 0.7;
   } else {
@@ -905,6 +900,7 @@ function tick() {
   { const sw = walk ? Math.sin(walk.dist * 6.4) * 0.6 : 0, u = boba.userData;
     u.legs[0].rotation.x = sw; u.legs[1].rotation.x = -sw; u.arms[0].rotation.x = -sw * 0.8; u.arms[1].rotation.x = sw * 0.8; }
   boba.userData.tail.rotation.z = Math.sin(t * 3) * 0.3;
+  { const sw = boba.position.y < -0.2; swimRing.visible = sw; if (sw) { swimRing.position.set(boba.position.x, -0.5, boba.position.z); swimRing.scale.setScalar(1 + Math.sin(t * 8) * 0.12); } }
   boba.userData.head.rotation.z = Math.sin(t * 1.3) * 0.06;
   // camera glide
   if (camAnim) {
@@ -1088,4 +1084,4 @@ function start() {
 }
 document.addEventListener('gmba:langchange', () => { if (!started) start(); else { relabel(); if (talkKey) $('q-talk-t').textContent = U()[talkKey]; if (!$('q-fallback').hidden) fallback(); } });
 if (window.GMBA) start(); else setTimeout(() => { if (!started) start(); }, 400);
-window.GMBA_QUEST = { levels: LEVELS, state: () => S, render: () => tick() };
+window.GMBA_QUEST = { levels: LEVELS, state: () => S, render: () => tick(), boba: () => boba };
