@@ -648,7 +648,7 @@ function build() {
   });
   window.addEventListener('resize', resize);
   makeLabels(); resize();
-  const cur = currentLevel(); placeBobaAt(BY[S.at] && unlocked(BY[S.at]) ? BY[S.at] : cur); focusOn(cur, true);
+  placeBobaAt(BY.home); focusOn(BY.home, true); // Boba always starts on the Checklist island in the middle
   clock = new THREE.Clock();
   renderer.setAnimationLoop(tick);
   tick();
