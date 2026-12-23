@@ -536,9 +536,11 @@ function makeBoba() {
     const h = onHead(sd * 0.2, 1.47 + 0.04, [skull]); if (!h) return;
     const eye = new THREE.Group(); eye.position.copy(h.p); eye.lookAt(h.p.clone().add(h.n)); head.add(eye);
     const dome = (r, col, z, x, y) => { const m = mesh(new THREE.SphereGeometry(r, 12, 8), col, x || 0, y || 0, z); m.scale.z = 0.22; m.castShadow = false; eye.add(m); };
-    dome(0.12, '#a6d83a', 0);
+    dome(STYLE === 'iso' ? 0.14 : 0.12, '#a6d83a', 0);
     if (STYLE === 'poly') { // cartoon eyes: thin green ring, big white centre, no highlights
       dome(0.088, '#ffffff', 0.012, -sd * 0.022, -0.004); // white centre nudged toward the nose
+    } else if (STYLE === 'iso') { // big shiny kitten eyes: black pupil sitting high, green crescent below, two highlights
+      dome(0.122, '#111114', 0.012, 0, 0.014); dome(0.05, '#ffffff', 0.03, -0.04, 0.05); dome(0.02, '#ffffff', 0.03, 0.05, -0.025);
     } else { dome(0.092, '#111114', 0.014); dome(0.028, '#ffffff', 0.032, -0.03, 0.035); }
   });
   const nh = onHead(0, 1.47 - 0.1, [muzzle]);
