@@ -215,7 +215,7 @@ try { if (STYLE) localStorage.setItem('gmba-quest-style', STYLE); else STYLE = l
 if (STYLES.indexOf(STYLE) < 0) STYLE = 'poly';
 document.body.classList.add('st-' + STYLE);
 const SMOOTH = STYLE === 'clay' || STYLE === 'ceramic';
-const DIORAMA = { iso: 'square', brick: 'square', ceramic: 'disc' }[STYLE] || null; // small world on a base instead of open sea
+const DIORAMA = { brick: 'square', ceramic: 'disc' }[STYLE] || null; // small world on a base instead of open sea
 const FACET = { poly: 1, iso: 0, clay: 0.7, brick: 0, ceramic: 0.12, pixel: 0.7 }[STYLE];
 Object.assign(COL, {
   iso: { sky1: '#eceae6', sky2: '#eceae6', sea: '#8fd3dc', grass: '#a3d18c', grass2: '#8cc277', sand: '#f2dcae', leaf: '#5aa56a', leaf2: '#7cbf6c', rock: '#b8aa98', rock2: '#cbbfae' },
@@ -629,7 +629,7 @@ function build() {
   cx.fillStyle = gr; cx.fillRect(0, 0, 2, 256);
   if (STYLE === 'pixel') { const a = new THREE.Color(COL.sky1), b = new THREE.Color(COL.sky2); for (let k = 0; k < 6; k++) { cx.fillStyle = '#' + a.clone().lerp(b, k / 5).getHexString(); cx.fillRect(0, k * 256 / 6, 2, 256 / 6 + 1); } }
   const bgt = new THREE.CanvasTexture(bg); bgt.colorSpace = THREE.SRGBColorSpace; scene.background = bgt;
-  if (!DIORAMA) scene.fog = new THREE.Fog(COL.sky2, 45, 110);
+  if (!DIORAMA && STYLE !== 'iso') scene.fog = new THREE.Fog(COL.sky2, 45, 110);
   const narrow = $('q-world').clientWidth < 700;
   if (STYLE === 'iso') { camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 400); camera.position.set(0, 40, 36); }
   else { camera = new THREE.PerspectiveCamera(40, 1, 0.1, 400); camera.position.set(0, narrow ? 25 : 18, narrow ? 28 : 20); }
@@ -689,6 +689,7 @@ function build() {
   [[-24, -4, 2], [24, -10, 2.4], [-25, -24, 1.6], [25, -30, 2], [-20, -40, 2.2], [20, 7, 1.4], [-17, 9, 1.2], [14, -44, 1.6]].forEach(([x, z, s], k) => {
     const g = new THREE.Group(); g.position.set(x, 0, z); g.add(islandBase(s, 300 + k * 7)); addTrees(g, s, 400 + k, () => false); scene.add(g);
   });
+  if (STYLE !== 'iso') { // far mountains, skyline and clouds do not suit the flat isometric camera
   for (let k = 0; k < 9; k++) {
     const m = mesh(facet(new THREE.ConeGeometry(8 + r() * 7, 10 + r() * 9, 7), 1.2, 500 + k), k % 2 ? '#6e9f7a' : '#5a8c6a', -60 + k * 15 + r() * 6, 2, -100 - r() * 10);
     scene.add(m);
@@ -703,6 +704,7 @@ function build() {
     for (let j = 0; j < 4; j++) c.add(mesh(facet(new THREE.IcosahedronGeometry(1 + r(), 0), 0.2, 600 + k * 5 + j), '#ffffff', j * 1.3 - 2, r() * 0.6, r() - 0.5, { roughness: 1 }));
     c.position.set(-40 + r() * 80, 15 + r() * 4, -30 - r() * 45); c.scale.setScalar(0.7); c.userData.v = 0.4 + r() * 0.5; c.traverse(o => { o.castShadow = false; });
     clouds.push(c); scene.add(c);
+  }
   }
   }
   [[-3, -10, '#f59aa6'], [3, -16, '#ffd166'], [-20, -30, '#7fd3f0'], [19, 3, '#9be29b']].filter(p => !DIORAMA || (Math.abs(p[0]) < 18 && Math.abs(p[1] - RING.z) < 18)).forEach(([x, z, sail], k) => {
