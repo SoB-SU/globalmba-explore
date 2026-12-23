@@ -491,11 +491,14 @@ function makeChubbyCat() {
     const arm = S(ball(0.11), fur, 0, -0.12, 0.04); arm.scale.set(1, 1.6, 1); leg.add(arm);
     const paw = S(ball(0.11), fur2, 0, -0.26, 0.08); paw.scale.set(1.05, 0.7, 1.2); leg.add(paw);
   });
-  // tail curling round the front on the ground
-  const tail = new THREE.Group(); tail.position.set(0, 0.07, 0); body.add(tail);
-  const tg = new THREE.TorusGeometry(0.5, 0.085, 10, 28, Math.PI * 0.95);
-  const tm = S(tg, fur, 0, 0, 0); tm.rotation.set(Math.PI / 2, 0, -0.15); tail.add(tm);
-  tail.add(S(ball(0.088), fur, Math.cos(Math.PI * 0.95 - 0.15) * 0.5, 0, Math.sin(Math.PI * 0.95 - 0.15) * 0.5));
+  // tail behind the body: out along the ground, then curling up
+  const tail = new THREE.Group(); tail.position.set(0.12, 0.12, -0.36); tail.rotation.y = 0.35; body.add(tail);
+  let tp = tail;
+  [-1.75, 0.15, 0.2, 0.35, 0.4, 0.35].forEach((rx, k) => {
+    const seg = new THREE.Group(); seg.position.y = k ? 0.15 : 0; seg.rotation.x = rx; tp.add(seg);
+    const rr = 0.085 - k * 0.004;
+    seg.add(S(new THREE.CylinderGeometry(rr, rr + 0.004, 0.17, 12), fur, 0, 0.075, 0)); seg.add(S(ball(rr, 2), fur, 0, 0.15, 0)); tp = seg;
+  });
   // head
   const head = new THREE.Group(); head.position.y = 1.1; body.add(head);
   const skull = S(ball(0.5), fur, 0, 0.04, 0); skull.scale.set(1.26, 1.0, 1.02); head.add(skull);
