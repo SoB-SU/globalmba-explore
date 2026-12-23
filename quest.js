@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 /* ======================= text ======================= */
 const UI = {
@@ -16,14 +17,14 @@ const UI = {
     qOf: 'Question {n} of {t}', next: 'Next', finish: 'See my result', right: 'Correct!', wrong: 'Not quite.',
     passT: 'Level cleared!', failT: 'Almost there!', score: 'You got {c} of {t} right.',
     needs: 'You need {p} correct answers to clear this level.', retry: 'Try again', nextLvl: 'Next level', back: 'Back to the map',
-    homeIntro: 'Welcome to Taipei! Boba will guide you across six islands. Each one teaches you something you need before and after you arrive. Read the briefing, answer the challenge, collect stars and unlock the next island.',
+    homeIntro: 'Welcome to Taipei! Boba will guide you around six islands. Each one teaches you something you need before and after you arrive. Every island is open, so explore them in any order: read the briefing, try the challenge and collect stars.',
     checklist: 'Your to-do list', route: 'Airport → campus route (Google Maps)', go: 'Let’s go!',
     finalIntro: 'The final challenge mixes questions from every island. Get {p} of {t} right to earn your certificate.',
     cert: 'Certificate', certT: 'Taipei-Ready Explorer', certB: 'has cleared every island of the GlobalMBA Quest at the School of Business, Soochow University.',
     certName: 'Your name', print: 'Print', allStars: 'Total stars',
-    talk0: 'Hi, I’m Boba! Tap the glowing island to start.', talkGo: 'Off we go!', talkLocked: 'That island is still locked. Clear the one before it first!',
+    talk0: 'Hi, I’m Boba! Every island is open, tap any one to explore. The glowing one is a good next stop.', talkGo: 'Off we go!', talkLocked: 'That island is still locked. Clear the one before it first!',
     talkPass: 'Great job! The next island is open.', talkFail: 'No worries, read the briefing and try again!', talkDone: 'You cleared everything. You’re ready for Taipei!',
-    hint: 'Drag to move · Scroll or pinch to zoom · Tap an island to play',
+    hint: 'Drag to move · Scroll or pinch to zoom · Tap any island to explore',
     fail3d: 'The 3D map could not load on this device. You can still play every level from this list:',
     loading: 'Loading the islands…'
   },
@@ -37,14 +38,14 @@ const UI = {
     qOf: '第 {n} 題／共 {t} 題', next: '下一題', finish: '看結果', right: '答對了！', wrong: '差一點！',
     passT: '過關！', failT: '再接再厲！', score: '答對 {c} 題，共 {t} 題。',
     needs: '答對 {p} 題才能過關。', retry: '再挑戰一次', nextLvl: '前往下一關', back: '回到地圖',
-    homeIntro: '歡迎來到台北！貓咪 Boba 會帶你走過六座島，每座島都會教你來台灣前後需要知道的事。先看任務簡報，再完成挑戰，收集星星並解鎖下一座島。',
+    homeIntro: '歡迎來到台北！貓咪 Boba 會帶你走過六座島，每座島都會教你來台灣前後需要知道的事。所有島嶼都已開放，可以依任何順序探索：先看任務簡報，再試試挑戰、收集星星。',
     checklist: '你的待辦清單', route: '機場到學校路線（Google 地圖）', go: '出發！',
     finalIntro: '最終挑戰會混合每座島的題目，答對 {p} 題（共 {t} 題）就能拿到結業證書。',
     cert: '結業證書', certT: '台北生活準備完成', certB: '已完成東吳大學商學院 GlobalMBA 闖關島的所有關卡。',
     certName: '你的名字', print: '列印', allStars: '星星總數',
-    talk0: '嗨，我是 Boba！點一下發光的島開始闖關。', talkGo: '出發囉！', talkLocked: '這座島還沒解鎖，先通過前一關吧！',
+    talk0: '嗨，我是 Boba！每座島都可以隨時點開探索，發光的那座是建議的下一站。', talkGo: '出發囉！', talkLocked: '這座島還沒解鎖，先通過前一關吧！',
     talkPass: '太棒了！下一座島已經開放。', talkFail: '沒關係，看看任務簡報再試一次！', talkDone: '全部通關！你已經準備好來台北了！',
-    hint: '拖曳移動・滾輪或兩指縮放・點島嶼開始闖關',
+    hint: '拖曳移動・滾輪或兩指縮放・點任何一座島開始探索',
     fail3d: '這台裝置無法載入 3D 地圖，你還是可以從下面的清單進入每一關：',
     loading: '島嶼載入中…'
   }
@@ -116,6 +117,9 @@ const LEVELS = [
   { id: 'quiz', n: 6, c: '#e0a400', x: 0.5, z: -42.5, r: 3.4, page: 'quiz.html', final: true,
     en: { t: 'Final Lighthouse', tag: 'The final challenge' }, zh: { t: '終點燈塔', tag: '最終挑戰' } }
 ];
+// islands sit on a ring around a lagoon, Home Base nearest the viewer
+const RING = { x: 0, z: -13, r: 13 };
+LEVELS.forEach((l, k) => { const a = Math.PI / 2 + k * 2 * Math.PI / LEVELS.length; l.x = RING.x + Math.cos(a) * RING.r; l.z = RING.z + Math.sin(a) * RING.r; });
 const BY = {}; LEVELS.forEach(l => { BY[l.id] = l; });
 const PLAY = LEVELS.filter(l => l.n > 0);
 
@@ -188,7 +192,7 @@ function load() { try { return JSON.parse(localStorage.getItem(KEY)) || { stars:
 function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
 let S = load(); S.stars = S.stars || {};
 const isCleared = id => id === 'home' ? !!S.home : S.stars[id] > 0;
-function unlocked(l) { if (l.n === 0) return true; const prev = LEVELS[l.n - 1]; return isCleared(prev.id); }
+function unlocked() { return true; } // every island is open: this is a guide book, not a locked game
 function currentLevel() { for (const l of LEVELS) if (!isCleared(l.id)) return l; return LEVELS[LEVELS.length - 1]; }
 const totalStars = () => PLAY.reduce((a, l) => a + (S.stars[l.id] || 0), 0);
 const clearedCount = () => PLAY.filter(l => isCleared(l.id)).length;
@@ -404,63 +408,80 @@ const LANDMARK = {
 
 /* ---------- Boba the cat, made of polygons ---------- */
 function makeBoba() {
-  // Boba: low-poly tuxedo cat (big faceted head, green eyes, blue hoodie, yellow bandana, green backpack)
+  // Boba: low-poly tuxedo cat with softened edges (big head, green eyes, blue hoodie, yellow bandana, green backpack)
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
   const black = '#26262c', white = '#f4f1ea', blue = '#5aa9e6', blueD = '#4a95d2', yellow = '#f4c430', green = '#6aaa3c', greenD = '#558f2f', pink = '#e98a8a';
-  const F = (geo, a, s) => facet(geo, a, s);
+  const rb = (w, h, d, r) => new RoundedBoxGeometry(w, h, d, 2, r || Math.min(w, h, d) * 0.3);
+  const ball = (r, d) => new THREE.IcosahedronGeometry(r, d == null ? 2 : d);
   // legs: black trousers and big white feet, pivot at the hip so they can swing
   const legs = [];
-  [-0.13, 0.13].forEach((x, i) => {
+  [-0.13, 0.13].forEach(x => {
     const leg = new THREE.Group(); leg.position.set(x, 0.48, 0); body.add(leg); legs.push(leg);
-    leg.add(mesh(F(box(0.18, 0.34, 0.19), 0.02, 20 + i), black, 0, -0.19, 0));
-    leg.add(mesh(F(box(0.22, 0.13, 0.3), 0.025, 22 + i), white, 0, -0.41, 0.04));
+    leg.add(mesh(rb(0.19, 0.36, 0.2), black, 0, -0.18, 0));
+    leg.add(mesh(rb(0.23, 0.14, 0.31, 0.06), white, 0, -0.41, 0.04));
   });
-  body.add(mesh(F(box(0.44, 0.14, 0.3), 0.02, 25), black, 0, 0.47, 0));
+  body.add(mesh(rb(0.46, 0.16, 0.3), black, 0, 0.47, 0));
   // hoodie
-  const torso = mesh(F(new THREE.CylinderGeometry(0.32, 0.37, 0.5, 7), 0.03, 26), blue, 0, 0.74, 0); torso.scale.z = 0.82; body.add(torso);
-  const band = mesh(new THREE.CylinderGeometry(0.375, 0.375, 0.08, 7), blueD, 0, 0.5, 0); band.scale.z = 0.82; body.add(band);
-  body.add(mesh(F(box(0.32, 0.15, 0.05), 0.015, 27), blueD, 0, 0.62, 0.26));
-  [-0.06, 0.06].forEach(x => body.add(mesh(box(0.025, 0.15, 0.025), white, x, 0.86, 0.255)));
-  const hood = mesh(F(new THREE.IcosahedronGeometry(0.22, 0), 0.02, 28), blue, 0, 1.0, -0.17); hood.scale.set(1.35, 0.6, 0.8); body.add(hood);
+  const torso = mesh(new THREE.CylinderGeometry(0.32, 0.37, 0.5, 12), blue, 0, 0.74, 0); torso.scale.z = 0.82; body.add(torso);
+  const shoulders = mesh(ball(0.32, 1), blue, 0, 0.97, 0); shoulders.scale.set(1, 0.32, 0.82); body.add(shoulders);
+  const band = mesh(new THREE.CylinderGeometry(0.375, 0.375, 0.08, 12), blueD, 0, 0.5, 0); band.scale.z = 0.82; body.add(band);
+  body.add(mesh(rb(0.32, 0.15, 0.06, 0.025), blueD, 0, 0.62, 0.27));
+  [-0.06, 0.06].forEach(x => body.add(mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.15, 5), white, x, 0.87, 0.27)));
+  const hood = mesh(ball(0.22, 1), blue, 0, 1.0, -0.17); hood.scale.set(1.35, 0.6, 0.8); body.add(hood);
   // arms: blue sleeves and white paws, pivot at the shoulder
   const arms = [];
-  [-1, 1].forEach((sd, i) => {
+  [-1, 1].forEach(sd => {
     const arm = new THREE.Group(); arm.position.set(sd * 0.36, 0.92, 0); arm.rotation.z = sd * 0.28; body.add(arm); arms.push(arm);
-    arm.add(mesh(F(box(0.16, 0.34, 0.17), 0.02, 30 + i), blue, 0, -0.16, 0));
-    arm.add(mesh(F(new THREE.DodecahedronGeometry(0.1, 0), 0.015, 32 + i), white, 0, -0.38, 0.01));
+    arm.add(mesh(rb(0.17, 0.36, 0.18, 0.07), blue, 0, -0.16, 0));
+    arm.add(mesh(ball(0.1, 1), white, 0, -0.38, 0.01));
   });
-  // yellow bandana: collar, front triangle, two flared tips
-  const collar = mesh(new THREE.CylinderGeometry(0.25, 0.28, 0.09, 8), yellow, 0, 0.99, 0); collar.scale.z = 0.85; body.add(collar);
-  const tri = (w, h) => { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(0, -h); s.lineTo(-w / 2, 0); const geo = new THREE.ExtrudeGeometry(s, { depth: 0.04, bevelEnabled: false }); geo.translate(0, 0, -0.02); return geo; };
-  const front = mesh(tri(0.44, 0.26), yellow, 0, 1.01, 0.29); front.rotation.x = 0.22; body.add(front);
-  [0, 1].forEach(k => { const tip = mesh(tri(0.16, 0.3), yellow, 0.27, 1.02 - k * 0.04, -0.12 - k * 0.08); tip.rotation.set(0, -0.5 - k * 0.5, Math.PI / 2 + 0.25 - k * 0.35); body.add(tip); });
+  // yellow bandana: collar, front triangle, two tips to the side
+  const collar = mesh(new THREE.TorusGeometry(0.25, 0.055, 6, 12), yellow, 0, 1.0, 0); collar.rotation.x = Math.PI / 2; collar.scale.y = 0.85; body.add(collar);
+  const tri = (w, h) => { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(0, -h); s.lineTo(-w / 2, 0); const geo = new THREE.ExtrudeGeometry(s, { depth: 0.03, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.015, bevelSegments: 1 }); geo.translate(0, 0, -0.015); return geo; };
+  const front = mesh(tri(0.42, 0.24), yellow, 0, 1.0, 0.3); front.rotation.x = 0.22; body.add(front);
+  [0, 1].forEach(k => { const tip = mesh(tri(0.15, 0.28), yellow, 0.27, 1.02 - k * 0.04, -0.12 - k * 0.08); tip.rotation.set(0, -0.5 - k * 0.5, Math.PI / 2 + 0.25 - k * 0.35); body.add(tip); });
   // green backpack with flap, buckle and shoulder straps
-  body.add(mesh(F(box(0.46, 0.46, 0.22), 0.025, 34), green, 0, 0.76, -0.36));
-  body.add(mesh(F(box(0.48, 0.15, 0.25), 0.02, 35), greenD, 0, 0.95, -0.36));
-  body.add(mesh(box(0.1, 0.06, 0.03), '#3f6e22', 0, 0.86, -0.49));
-  [-0.18, 0.18].forEach(x => body.add(mesh(box(0.07, 0.06, 0.56), greenD, x, 0.97, -0.08)));
+  body.add(mesh(rb(0.46, 0.46, 0.22, 0.08), green, 0, 0.76, -0.37));
+  body.add(mesh(rb(0.48, 0.15, 0.25, 0.05), greenD, 0, 0.95, -0.37));
+  body.add(mesh(rb(0.1, 0.06, 0.03, 0.01), '#3f6e22', 0, 0.86, -0.49));
+  [-0.18, 0.18].forEach(x => body.add(mesh(rb(0.07, 0.05, 0.56, 0.02), greenD, x, 1.0, -0.08)));
   // head
   const head = new THREE.Group(); head.position.y = 1.47; body.add(head);
-  const skull = mesh(F(new THREE.IcosahedronGeometry(0.46, 1), 0.07, 40), black, 0, 0, 0); skull.scale.set(1.14, 0.92, 0.95); head.add(skull);
-  const muzzle = mesh(F(new THREE.IcosahedronGeometry(0.22, 1), 0.03, 41), white, 0, -0.17, 0.31); muzzle.scale.set(1.45, 0.85, 0.75); head.add(muzzle);
-  const chin = mesh(F(new THREE.IcosahedronGeometry(0.17, 0), 0.015, 42), white, 0, -0.27, 0.25); chin.scale.set(1.3, 0.6, 0.8); head.add(chin);
-  [-1, 1].forEach((sd, i) => {
-    const eye = new THREE.Group(); eye.position.set(sd * 0.19, 0.04, 0.38); eye.rotation.y = sd * 0.38; head.add(eye);
-    const iris = mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.04, 10), '#a6d83a', 0, 0, 0); iris.rotation.x = Math.PI / 2; eye.add(iris);
-    const pupil = mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.02, 10), '#111114', 0, 0, 0.022); pupil.rotation.x = Math.PI / 2; eye.add(pupil);
-    const glint = mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.01, 6), '#ffffff', -0.025, 0.03, 0.034); glint.rotation.x = Math.PI / 2; eye.add(glint);
-    const ear = mesh(F(new THREE.ConeGeometry(0.2, 0.42, 4), 0.02, 44 + i), black, sd * 0.3, 0.4, -0.04); ear.rotation.set(0, Math.PI / 4, -sd * 0.3); head.add(ear);
-    const inner = mesh(new THREE.ConeGeometry(0.13, 0.3, 3), pink, sd * 0.3, 0.38, 0.1); inner.scale.z = 0.3; inner.rotation.set(0.12, 0, -sd * 0.3); head.add(inner);
+  const skull = mesh(ball(0.46, 2), black, 0, 0, 0); skull.scale.set(1.14, 0.92, 0.95); head.add(skull);
+  const muzzle = mesh(ball(0.22, 1), white, 0, -0.17, 0.3); muzzle.scale.set(1.45, 0.85, 0.75); head.add(muzzle);
+  const chin = mesh(ball(0.17, 1), white, 0, -0.27, 0.24); chin.scale.set(1.3, 0.6, 0.8); head.add(chin);
+  [-1, 1].forEach(sd => {
+    const ear = mesh(new THREE.ConeGeometry(0.2, 0.42, 6), black, sd * 0.3, 0.4, -0.04); ear.rotation.set(0, 0, -sd * 0.3); head.add(ear);
+    const inner = mesh(new THREE.ConeGeometry(0.1, 0.24, 6), pink, sd * 0.3, 0.36, 0.05); inner.scale.z = 0.35; inner.rotation.set(0.12, 0, -sd * 0.3); head.add(inner);
   });
-  const nose = mesh(new THREE.ConeGeometry(0.04, 0.05, 3), pink, 0, -0.08, 0.5); nose.rotation.x = Math.PI; nose.position.z = 0.47; head.add(nose);
+  // eyes and nose sit exactly on the head surface (found by casting a ray at the head), so nothing pokes through
+  head.updateMatrixWorld(true);
+  const rc = new THREE.Raycaster(), onHead = (x, y, target) => {
+    rc.set(new THREE.Vector3(x, y, 3), new THREE.Vector3(0, 0, -1));
+    const hit = rc.intersectObjects(target, false)[0]; if (!hit) return null;
+    const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+    return { p: head.worldToLocal(hit.point.clone()), n };
+  };
+  [-1, 1].forEach(sd => {
+    const h = onHead(sd * 0.2, 1.47 + 0.04, [skull]); if (!h) return;
+    const eye = new THREE.Group(); eye.position.copy(h.p); eye.lookAt(h.p.clone().add(h.n)); head.add(eye);
+    const dome = (r, col, z, x, y) => { const m = mesh(new THREE.SphereGeometry(r, 12, 8), col, x || 0, y || 0, z); m.scale.z = 0.22; m.castShadow = false; eye.add(m); };
+    dome(0.12, '#a6d83a', 0); dome(0.066, '#111114', 0.014); dome(0.022, '#ffffff', 0.03, -0.025, 0.03);
+  });
+  const nh = onHead(0, 1.47 - 0.1, [muzzle]);
+  const nose = mesh(new THREE.ConeGeometry(0.042, 0.05, 3), pink, 0, -0.1, 0.48); nose.rotation.x = Math.PI;
+  if (nh) nose.position.copy(nh.p).add(new THREE.Vector3(0, 0, 0.012));
+  head.add(nose);
   // tail: black, curls back and up, white tip
   const tail = new THREE.Group(); tail.position.set(0.14, 0.5, -0.2); tail.rotation.y = 0.9; body.add(tail);
   let parent = tail;
   for (let k = 0; k < 6; k++) {
     const seg = new THREE.Group(); seg.position.set(0, k ? 0.16 : 0, 0); seg.rotation.x = k === 0 ? -2.0 : (k < 3 ? 0.45 : 0.2); parent.add(seg);
-    seg.add(mesh(F(box(0.15 - k * 0.006, 0.19, 0.15 - k * 0.006), 0.012, 50 + k), black, 0, 0.08, 0)); parent = seg;
+    const rr = 0.075 - k * 0.003;
+    seg.add(mesh(new THREE.CylinderGeometry(rr, rr + 0.004, 0.2, 7), black, 0, 0.08, 0));
+    seg.add(mesh(ball(rr, 1), black, 0, 0.18, 0)); parent = seg;
   }
-  parent.add(mesh(F(new THREE.DodecahedronGeometry(0.15, 0), 0.03, 48), white, 0, 0.26, 0));
+  parent.add(mesh(ball(0.14, 1), white, 0, 0.26, 0));
   g.userData = { body, tail, head, legs, arms };
   g.scale.setScalar(0.82);
   g.traverse(o => { if (o.isMesh) o.castShadow = true; });
@@ -551,7 +572,10 @@ function build() {
     const g = new THREE.Group(); g.position.set(l.x, 0, l.z); g.userData.id = l.id;
     g.add(islandBase(l.r, 11 + k * 17));
     const lm = LANDMARK[l.id](); lm.position.z = -l.r * 0.15; lm.traverse(o => { if (o.isMesh) o.userData.lm = true; }); g.add(lm);
-    addTrees(g, l.r, 5 + k * 31, (x, z) => (Math.abs(x) < l.r * 0.62 && z < l.r * 0.25) || (Math.abs(x) < 0.7 && z > 0));
+    // keep trees off the paths from Boba's spot to both bridges
+    const N = LEVELS.length, sp = [0, l.r * 0.45], ends = [LEVELS[(k + 1) % N], LEVELS[(k + N - 1) % N]].map(b => { const dx = b.x - l.x, dz = b.z - l.z, d = Math.hypot(dx, dz); return [dx / d * l.r, dz / d * l.r]; });
+    const nearSeg = (x, z, a, b) => { const vx = b[0] - a[0], vz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * vx + (z - a[1]) * vz) / (vx * vx + vz * vz))); return Math.hypot(x - a[0] - vx * t, z - a[1] - vz * t) < 0.85; };
+    addTrees(g, l.r, 5 + k * 31, (x, z) => (Math.abs(x) < l.r * 0.62 && z < l.r * 0.25) || (Math.abs(x) < 0.7 && z > 0) || ends.some(e => nearSeg(x, z, sp, e)));
     // lock shown on locked islands
     const lock = new THREE.Group();
     lock.add(mesh(box(0.9, 0.75, 0.4), '#9aa5b1', 0, 1.0, 0));
@@ -563,8 +587,8 @@ function build() {
   });
 
   // bridges between levels
-  for (let k = 0; k < LEVELS.length - 1; k++) {
-    const a = LEVELS[k], b = LEVELS[k + 1];
+  for (let k = 0; k < LEVELS.length; k++) {
+    const a = LEVELS[k], b = LEVELS[(k + 1) % LEVELS.length];
     const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz), ux = dx / d, uz = dz / d;
     const s = a.r * 0.85, e = d - b.r * 0.85, len = e - s, ang = Math.atan2(dx, dz);
     const br = new THREE.Group(); br.position.set(a.x + ux * s, 0, a.z + uz * s); br.rotation.y = ang;
@@ -576,7 +600,7 @@ function build() {
 
   // scenery: islets, mountains, Taipei skyline, clouds, boats
   const r = rnd(99);
-  [[-20, -4, 2], [18, -8, 2.4], [-18, -24, 1.6], [20, -32, 2], [-22, -44, 2.2], [16, 2, 1.4], [-14, 6, 1.2], [14, -48, 1.6]].forEach(([x, z, s], k) => {
+  [[-24, -4, 2], [24, -10, 2.4], [-25, -24, 1.6], [25, -30, 2], [-20, -40, 2.2], [20, 7, 1.4], [-17, 9, 1.2], [14, -44, 1.6]].forEach(([x, z, s], k) => {
     const g = new THREE.Group(); g.position.set(x, 0, z); g.add(islandBase(s, 300 + k * 7)); addTrees(g, s, 400 + k, () => false); scene.add(g);
   });
   for (let k = 0; k < 9; k++) {
@@ -594,7 +618,7 @@ function build() {
     c.position.set(-40 + r() * 80, 15 + r() * 4, -30 - r() * 45); c.scale.setScalar(0.7); c.userData.v = 0.4 + r() * 0.5; c.traverse(o => { o.castShadow = false; });
     clouds.push(c); scene.add(c);
   }
-  [[-12, -12, '#f59aa6'], [12, -2, '#ffd166'], [-3, -50, '#7fd3f0'], [15, -40, '#9be29b']].forEach(([x, z, sail], k) => {
+  [[-3, -10, '#f59aa6'], [3, -16, '#ffd166'], [-20, -30, '#7fd3f0'], [19, 3, '#9be29b']].forEach(([x, z, sail], k) => {
     const b = new THREE.Group();
     b.add(mesh(box(1.3, 0.3, 0.5), '#9b5a35', 0, 0, 0));
     b.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.5, 4), '#6b4a33', 0, 0.85, 0));
@@ -618,10 +642,10 @@ function build() {
   controls = new MapControls(camera, renderer.domElement);
   controls.enableDamping = true; controls.dampingFactor = 0.08; controls.screenSpacePanning = false;
   controls.minDistance = 8; controls.maxDistance = 45; controls.maxPolarAngle = 1.15; controls.minPolarAngle = 0.5;
-  controls.target.set(0, 0, -4);
+  controls.target.set(0, 0, -6);
   controls.addEventListener('change', () => { // keep the camera over the islands
     const t = controls.target;
-    const cx = Math.max(-16, Math.min(16, t.x)), cz = Math.max(-48, Math.min(6, t.z));
+    const cx = Math.max(-20, Math.min(20, t.x)), cz = Math.max(-30, Math.min(8, t.z));
     if (cx !== t.x || cz !== t.z) { camera.position.x += cx - t.x; camera.position.z += cz - t.z; t.x = cx; t.z = cz; }
   });
 
@@ -663,9 +687,12 @@ function focusOn(l, now) {
 }
 let camAnim = null;
 function walkTo(l, then) {
-  const from = LEVELS.indexOf(BY[S.at] || LEVELS[0]), to = LEVELS.indexOf(l);
-  const path = []; const step = to > from ? 1 : -1;
-  for (let k = from; k !== to; k += step) path.push(stand(LEVELS[k + step]));
+  const N = LEVELS.length, from = LEVELS.indexOf(BY[S.at] || LEVELS[0]), to = LEVELS.indexOf(l);
+  const fwd = (to - from + N) % N, step = fwd <= N / 2 ? 1 : -1, path = [];
+  for (let k = from; k !== to; k = (k + step + N) % N) {
+    const a = LEVELS[k], b = LEVELS[(k + step + N) % N], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz), ux = dx / d, uz = dz / d;
+    path.push(new THREE.Vector3(a.x + ux * a.r * 0.8, TOP, a.z + uz * a.r * 0.8), new THREE.Vector3(b.x - ux * b.r * 0.8, TOP, b.z - uz * b.r * 0.8), stand(b));
+  }
   if (!path.length) { if (then) then(); return; }
   if (reduce) { boba.position.copy(path[path.length - 1]); S.at = l.id; save(S); if (then) then(); return; }
   walk = { pts: path, i: 0, then, dist: 0 }; S.at = l.id; save(S);
