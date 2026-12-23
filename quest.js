@@ -290,7 +290,7 @@ function mesh(geo, color, x, y, z, extra) {
 }
 const box = (w, h, d) => SMOOTH ? new RoundedBoxGeometry(w, h, d, 3, Math.min(w, h, d) * 0.22) : new THREE.BoxGeometry(w, h, d);
 
-let renderer, scene, camera, controls, sea, seaBase, clock, boba, marker, raycaster, pointer, beam, plane3d, swimRing;
+let renderer, scene, camera, controls, sea, seaBase, clock, boba, raycaster, pointer, beam, plane3d, swimRing;
 const isletGroups = [], LANDS = []; // small scenery islands Boba can also visit
 const islandGroups = [], labels = [], clouds = [], boats = [];
 const TOP = 0.3; // height of the grass
@@ -780,9 +780,6 @@ function build() {
 
   boba = makeBoba(); scene.add(boba);
   snapAvatar();
-  marker = new THREE.Group();
-  marker.add(mesh(new THREE.OctahedronGeometry(0.4, 0), '#ffd166', 0, 0, 0, { emissive: '#e0a400', emissiveIntensity: 0.45 }));
-  scene.add(marker);
 
   controls = new MapControls(camera, renderer.domElement);
   controls.enableDamping = true; controls.dampingFactor = 0.08; controls.screenSpacePanning = false;
@@ -906,10 +903,6 @@ function tick() {
     controls.target.copy(nt); camera.position.copy(nt).add(off);
     if (camAnim.t >= 1) camAnim = null;
   }
-  // marker over the level to play
-  const cur = currentLevel(); marker.visible = unlocked(cur) && !(cur.final && isCleared(cur.id));
-  marker.position.set(cur.x, 4.6 + Math.sin(t * 2.5) * 0.25 + (cur.id === 'home' ? 1.2 : 0), cur.z - cur.r * 0.15);
-  marker.rotation.y = t * 1.8;
   // little things that move
   islandGroups.forEach(g => g.traverse(o => {
     if (o.userData.flag) o.rotation.y = Math.sin(t * 4 + g.position.x) * 0.35;
