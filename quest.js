@@ -477,7 +477,62 @@ const LANDMARK = {
 };
 
 /* ---------- Boba the cat, made of polygons ---------- */
+// isometric style: a round, all-black cartoon cat (cream eyes, pink ears and nose, tail wrapped around)
+function makeChubbyCat() {
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+  const fur = '#3b3337', fur2 = '#463e42', pink = '#efa3a8', soft = { flatShading: false, roughness: 0.75 };
+  const S = (geo, col, x, y, z) => mesh(geo, M(col, soft), x, y, z);
+  const ball = (r, d) => new THREE.IcosahedronGeometry(r, d == null ? 3 : d);
+  const torso = S(ball(0.5), fur, 0, 0.47, 0); torso.scale.set(1.15, 0.95, 0.92); body.add(torso);
+  [-1, 1].forEach(sd => { const hip = S(ball(0.24), fur, sd * 0.34, 0.2, -0.02); hip.scale.set(0.9, 0.75, 1.15); body.add(hip); });
+  const legs = [];
+  [-1, 1].forEach(sd => {
+    const leg = new THREE.Group(); leg.position.set(sd * 0.16, 0.32, 0.34); body.add(leg); legs.push(leg);
+    const arm = S(ball(0.11), fur, 0, -0.12, 0.04); arm.scale.set(1, 1.6, 1); leg.add(arm);
+    const paw = S(ball(0.11), fur2, 0, -0.26, 0.08); paw.scale.set(1.05, 0.7, 1.2); leg.add(paw);
+  });
+  // tail curling round the front on the ground
+  const tail = new THREE.Group(); tail.position.set(0, 0.07, 0); body.add(tail);
+  const tg = new THREE.TorusGeometry(0.5, 0.085, 10, 28, Math.PI * 0.95);
+  const tm = S(tg, fur, 0, 0, 0); tm.rotation.set(Math.PI / 2, 0, -0.15); tail.add(tm);
+  tail.add(S(ball(0.088), fur, Math.cos(Math.PI * 0.95 - 0.15) * 0.5, 0, Math.sin(Math.PI * 0.95 - 0.15) * 0.5));
+  // head
+  const head = new THREE.Group(); head.position.y = 1.1; body.add(head);
+  const skull = S(ball(0.5), fur, 0, 0.04, 0); skull.scale.set(1.26, 1.0, 1.02); head.add(skull);
+  [-1, 1].forEach(sd => {
+    const earGeo = s => new THREE.LatheGeometry([[0.2, 0], [0.19, 0.08], [0.16, 0.17], [0.11, 0.25], [0.05, 0.3], [0, 0.32]].map(p => new THREE.Vector2(p[0] * s, p[1] * s)), 12);
+    const ear = S(earGeo(1.08), fur, sd * 0.37, 0.31, -0.06); ear.rotation.set(0, 0, -sd * 0.42); ear.scale.z = 0.7; head.add(ear);
+    const inner = S(earGeo(0.68), pink, sd * 0.39, 0.35, 0.02); inner.rotation.set(0.15, 0, -sd * 0.42); inner.scale.z = 0.35; head.add(inner);
+  });
+  head.updateMatrixWorld(true);
+  const rc = new THREE.Raycaster(), onHead = (x, y) => {
+    rc.set(new THREE.Vector3(x, 1.1 + y, 3), new THREE.Vector3(0, 0, -1));
+    const hit = rc.intersectObject(skull, false)[0]; if (!hit) return null;
+    const n = hit.face.normal.clone().transformDirection(skull.matrixWorld);
+    return { p: head.worldToLocal(hit.point.clone()), n };
+  };
+  const stick = (x, y) => { const h = onHead(x, y); const o = new THREE.Group(); if (h) { o.position.copy(h.p); o.lookAt(h.p.clone().add(h.n)); } head.add(o); return o; };
+  const dome = (grp, r, col, z, x, y) => { const m = mesh(new THREE.SphereGeometry(r, 16, 10), M(col, soft), x || 0, y || 0, z); m.scale.z = 0.25; m.castShadow = false; grp.add(m); };
+  [-1, 1].forEach(sd => {
+    const eye = stick(sd * 0.27, 0.04);
+    dome(eye, 0.128, '#f3d98f', 0);                                  // cream iris
+    dome(eye, 0.094, '#2a1f1d', 0.02, -sd * 0.022, 0.012);             // big dark pupil, looking in and up
+    dome(eye, 0.03, '#ffffff', 0.036, -sd * 0.022 + 0.035, 0.045);    // highlight
+  });
+  const nose = stick(0, -0.13); const nm = mesh(new THREE.ConeGeometry(0.045, 0.05, 3), M('#c9787e', soft), 0, 0, 0.012); nm.rotation.x = -Math.PI / 2; nm.rotation.z = Math.PI; nm.scale.set(1.3, 1, 0.5); nose.add(nm);
+  const mouth = stick(0, -0.2);
+  [-1, 1].forEach(sd => { const a = mesh(new THREE.TorusGeometry(0.035, 0.008, 4, 10, Math.PI), M('#1a1416', soft), sd * 0.035, 0.012, 0.006); a.rotation.z = Math.PI; mouth.add(a); });
+  [-1, 1].forEach(sd => [-0.06, 0, 0.06].forEach((dy, i) => {
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.32, 4), new THREE.MeshBasicMaterial({ color: '#5a5256' }));
+    w.position.set(sd * 0.68, -0.14 + dy * 0.6, 0.12); w.rotation.z = Math.PI / 2 + sd * (dy * 2.2); head.add(w);
+  }));
+  g.userData = { body, tail, head, legs, arms: [new THREE.Group(), new THREE.Group()] };
+  g.scale.setScalar(0.82);
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
 function makeBoba() {
+  if (STYLE === 'iso') return makeChubbyCat();
   // Boba: low-poly tuxedo cat with softened edges (big head, green eyes, blue hoodie, yellow bandana, green backpack)
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
   const black = '#26262c', white = '#f4f1ea', blue = '#5aa9e6', blueD = '#4a95d2', yellow = '#f4c430', green = '#6aaa3c', greenD = '#558f2f', pink = '#e98a8a';
