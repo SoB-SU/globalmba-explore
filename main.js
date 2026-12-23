@@ -7,7 +7,7 @@
   // Text shared by every page (header + footer)
   var SHARED = {
     en: {
-      navHome: 'Explore Map', navBefore: 'Before You Come', navArrival: 'Arrival',
+      navHome: 'Quest Map', navBefore: 'Before You Come', navArrival: 'Arrival',
       navDaily: 'Daily Life', navMap: 'Map', navHelp: 'Help',
       langLabel: 'Language', mainNav: 'Main',
       disc: 'This website is for reference only. Please refer to the respective official websites for the latest information.',
@@ -15,7 +15,7 @@
       comingSoon: 'Content coming soon.'
     },
     zh: {
-      navHome: '探索地圖', navBefore: '行前準備', navArrival: '抵達台灣',
+      navHome: '闖關地圖', navBefore: '行前準備', navArrival: '抵達台灣',
       navDaily: '日常生活', navMap: '地圖', navHelp: 'Help',
       langLabel: '語言', mainNav: '主選單',
       disc: '本網站僅供參考，最新資訊請以各官方網站公告為準。',
