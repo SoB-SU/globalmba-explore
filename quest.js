@@ -1,5 +1,5 @@
 /* GlobalMBA Quest — a low-poly 3D level map for GlobalMBA students.
-   Levels follow the guide: Home Base → Before You Come → Arrival → Daily Life → Campus Map → Help → Final Quiz. */
+   Levels follow the guide: Checklist (centre) → Before You Come → Arrival → Daily Life → Campus Map → Help → Final Quiz. */
 import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -59,7 +59,7 @@ const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => o[k]);
 /* ======================= levels ======================= */
 const LEVELS = [
   { id: 'home', n: 0, c: '#c8102e', x: 0, z: 0, r: 3.6,
-    en: { t: 'Home Base', tag: 'Your adventure starts here' }, zh: { t: '出發基地', tag: '冒險從這裡開始' } },
+    en: { t: 'Checklist', tag: 'Your to-do list before you arrive' }, zh: { t: '待辦清單', tag: '出發前要完成的事' } },
   { id: 'before', n: 1, c: '#e8833a', x: -7.5, z: -7, r: 3, page: 'before.html', src: 'before',
     en: { t: 'Before You Come', tag: 'Visa, weather, plugs, SIM & bank',
       f: [['Visa', 'Make sure your visa-free stay covers your whole exchange period.', 'Visa'],
@@ -118,10 +118,15 @@ const LEVELS = [
   { id: 'quiz', n: 6, c: '#e0a400', x: 0.5, z: -42.5, r: 3.4, page: 'quiz.html', final: true,
     en: { t: 'Final Lighthouse', tag: 'The final challenge' }, zh: { t: '終點燈塔', tag: '最終挑戰' } }
 ];
-// islands sit on a ring around a lagoon, Home Base nearest the viewer
+// the Checklist island sits in the middle; the six topic islands form a ring around it
 const RING = { x: 0, z: -13, r: 13 };
-LEVELS.forEach((l, k) => { const a = Math.PI / 2 + k * 2 * Math.PI / LEVELS.length; l.x = RING.x + Math.cos(a) * RING.r; l.z = RING.z + Math.sin(a) * RING.r; });
+LEVELS.forEach((l, k) => { if (!k) { l.x = RING.x; l.z = RING.z; return; } const a = Math.PI / 2 + Math.PI / 6 + (k - 1) * Math.PI / 3; l.x = RING.x + Math.cos(a) * RING.r; l.z = RING.z + Math.sin(a) * RING.r; });
 const BY = {}; LEVELS.forEach(l => { BY[l.id] = l; });
+// roads: the outer ring first (so routes prefer it), then a spoke from the centre to every island
+const LINKS = [];
+for (let k = 1; k < LEVELS.length; k++) LINKS.push([k, k % (LEVELS.length - 1) + 1]);
+for (let k = 1; k < LEVELS.length; k++) LINKS.push([0, k]);
+const NEI = LEVELS.map(() => []); LINKS.forEach(([a, b]) => { NEI[a].push(b); NEI[b].push(a); });
 const PLAY = LEVELS.filter(l => l.n > 0);
 
 // extra questions so every island has at least three
@@ -716,7 +721,7 @@ function build() {
     g.add(islandBase(l.r, 11 + k * 17));
     const lm = LANDMARK[l.id](); lm.position.z = -l.r * 0.15; lm.traverse(o => { if (o.isMesh) o.userData.lm = true; }); g.add(lm);
     // keep trees off the paths from Boba's spot to both bridges
-    const N = LEVELS.length, sp = [0, l.r * 0.45], ends = [LEVELS[(k + 1) % N], LEVELS[(k + N - 1) % N]].map(b => { const dx = b.x - l.x, dz = b.z - l.z, d = Math.hypot(dx, dz); return [dx / d * l.r, dz / d * l.r]; });
+    const sp = [0, l.r * 0.45], ends = NEI[k].map(j => LEVELS[j]).map(b => { const dx = b.x - l.x, dz = b.z - l.z, d = Math.hypot(dx, dz); return [dx / d * l.r, dz / d * l.r]; });
     const nearSeg = (x, z, a, b) => { const vx = b[0] - a[0], vz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * vx + (z - a[1]) * vz) / (vx * vx + vz * vz))); return Math.hypot(x - a[0] - vx * t, z - a[1] - vz * t) < 0.85; };
     addTrees(g, l.r, 5 + k * 31, (x, z) => (Math.abs(x) < l.r * 0.62 && z < l.r * 0.25) || (Math.abs(x) < 0.7 && z > 0) || ends.some(e => nearSeg(x, z, sp, e)));
     // lock shown on locked islands
@@ -730,8 +735,8 @@ function build() {
   });
 
   // bridges between levels
-  for (let k = 0; k < LEVELS.length; k++) {
-    const a = LEVELS[k], b = LEVELS[(k + 1) % LEVELS.length];
+  LINKS.forEach(([ia, ib]) => {
+    const a = LEVELS[ia], b = LEVELS[ib];
     const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz), ux = dx / d, uz = dz / d;
     const s = a.r * 0.85, e = d - b.r * 0.85, len = e - s, ang = Math.atan2(dx, dz);
     const br = new THREE.Group(); br.position.set(a.x + ux * s, 0, a.z + uz * s); br.rotation.y = ang;
@@ -739,7 +744,7 @@ function build() {
     for (let i = 0; i < n; i++) { const p = mesh(box(1.1, 0.08, 0.26), i % 2 ? '#b88552' : '#a8743f', 0, 0.12 + Math.sin(i / n * Math.PI) * 0.15, i * 0.32 + 0.16); p.rotation.y = (i % 3 - 1) * 0.04; br.add(p); }
     [-0.55, 0.55].forEach(x => { for (let i = 0; i <= n; i += 4) br.add(mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.9, 5), '#7a5226', x, -0.1, i * 0.32)); });
     scene.add(br);
-  }
+  });
 
   // scenery: islets, mountains, Taipei skyline, clouds, boats
   const r = rnd(99);
@@ -765,7 +770,7 @@ function build() {
   }
   }
   }
-  [[-3, -10, '#f59aa6'], [3, -16, '#ffd166'], [-20, -30, '#7fd3f0'], [19, 3, '#9be29b']].filter(p => !DIORAMA || (Math.abs(p[0]) < 18 && Math.abs(p[1] - RING.z) < 18)).forEach(([x, z, sail], k) => {
+  [[0, 4, '#f59aa6'], [0, -31, '#ffd166'], [-20, -30, '#7fd3f0'], [19, 3, '#9be29b']].filter(p => !DIORAMA || (Math.abs(p[0]) < 18 && Math.abs(p[1] - RING.z) < 18)).forEach(([x, z, sail], k) => {
     const b = new THREE.Group();
     b.add(mesh(box(1.3, 0.3, 0.5), '#9b5a35', 0, 0, 0));
     b.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.5, 4), '#6b4a33', 0, 0.85, 0));
@@ -806,7 +811,11 @@ function build() {
     pointer.set((e.clientX - rc.left) / rc.width * 2 - 1, -(e.clientY - rc.top) / rc.height * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
     const hit = raycaster.intersectObjects(islandGroups, true)[0];
-    if (hit) tapLevel(BY[hit.object.userData.level]);
+    if (hit && hit.object.userData.lm) tapLevel(BY[hit.object.userData.level]); // a building: go there and open the level
+    else if (hit) { // anywhere else on an island: just walk there
+      const l = BY[hit.object.userData.level], dx = hit.point.x - l.x, dz = hit.point.z - l.z, d = Math.hypot(dx, dz), m = Math.min(1, l.r * 0.82 / (d || 1));
+      walkTo(l, null, new THREE.Vector3(l.x + dx * m, TOP, l.z + dz * m));
+    }
     else if (raycaster.intersectObject(boba, true).length) hopBoba();
   });
   window.addEventListener('resize', resize);
@@ -836,18 +845,36 @@ function focusOn(l, now) {
   camAnim = { from: controls.target.clone(), to: new THREE.Vector3(tx, 0, tz), t: 0 };
 }
 let camAnim = null;
-function walkTo(l, then) {
-  const N = LEVELS.length, from = LEVELS.indexOf(BY[S.at] || LEVELS[0]), to = LEVELS.indexOf(l);
-  const fwd = (to - from + N) % N, step = fwd <= N / 2 ? 1 : -1, path = [];
-  for (let k = from; k !== to; k = (k + step + N) % N) {
-    const a = LEVELS[k], b = LEVELS[(k + step + N) % N], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz), ux = dx / d, uz = dz / d;
-    path.push(new THREE.Vector3(a.x + ux * a.r * 0.8, TOP, a.z + uz * a.r * 0.8), new THREE.Vector3(b.x - ux * b.r * 0.8, TOP, b.z - uz * b.r * 0.8), stand(b));
+// shortest chain of islands between two islands, along the roads
+function route(a, b) {
+  const prev = { [a]: -1 }, q = [a];
+  while (q.length) { const c = q.shift(); if (c === b) break; NEI[c].forEach(n => { if (!(n in prev)) { prev[n] = c; q.push(n); } }); }
+  const out = []; for (let c = b; c !== -1 && c !== undefined; c = prev[c]) out.unshift(c);
+  return out[0] === a ? out : [a];
+}
+// a point on an island's walking circle, in a given direction from its centre
+const rim = (l, ang, k) => new THREE.Vector3(l.x + Math.cos(ang) * l.r * k, TOP, l.z + Math.sin(ang) * l.r * k);
+// walk across one island from p to q, curving round the buildings in the middle when needed
+function crossIsland(l, p, q, out) {
+  const a0 = Math.atan2(p.z - l.z, p.x - l.x), a1 = Math.atan2(q.z - l.z, q.x - l.x);
+  let da = a1 - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+  if (Math.abs(da) > 0.9) { const n = Math.ceil(Math.abs(da) / 0.45); for (let i = 0; i <= n; i++) out.push(rim(l, a0 + da * i / n, 0.72)); }
+  out.push(q);
+}
+function walkTo(l, then, dest) {
+  const fromI = LEVELS.indexOf(BY[S.at] || LEVELS[0]), toI = LEVELS.indexOf(l), chain = route(fromI, toI), path = [];
+  dest = dest || stand(l);
+  let p = boba.position.clone(); p.y = TOP;
+  for (let k = 0; k < chain.length - 1; k++) {
+    const a = LEVELS[chain[k]], b = LEVELS[chain[k + 1]], ang = Math.atan2(b.z - a.z, b.x - a.x);
+    const exit = rim(a, ang, 0.82), entry = rim(b, ang + Math.PI, 0.82);
+    crossIsland(a, p, exit, path); path.push(entry); p = entry;
   }
-  if (!path.length) { if (then) then(); return; }
-  if (reduce) { boba.position.copy(path[path.length - 1]); S.at = l.id; save(S); if (then) then(); return; }
-  walk = { pts: path, i: 0, then, dist: 0 }; S.at = l.id; save(S);
-  focusOn(l);
-  say(U().talkGo, 'talkGo');
+  crossIsland(l, p, dest, path);
+  S.at = l.id; save(S);
+  if (reduce) { boba.position.copy(dest); if (then) then(); return; }
+  walk = { pts: path, i: 0, then, dist: 0 };
+  if (chain.length > 1) { focusOn(l); say(U().talkGo, 'talkGo'); }
 }
 function hopBoba() { if (!walk) jump = 1; }
 let jump = 0;
@@ -863,7 +890,7 @@ function tick() {
   // walking
   if (walk) {
     const tgt = walk.pts[walk.i], d = tgt.clone().sub(boba.position); d.y = 0;
-    const len = d.length(), mv = 4.2 * dt;
+    const len = d.length(), mv = 11 * dt;
     if (len > 0.001) boba.rotation.y = Math.atan2(d.x, d.z);
     if (len <= mv) { boba.position.x = tgt.x; boba.position.z = tgt.z; walk.i++; }
     else { boba.position.addScaledVector(d.normalize(), mv); }
