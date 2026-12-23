@@ -537,8 +537,9 @@ function makeBoba() {
     const eye = new THREE.Group(); eye.position.copy(h.p); eye.lookAt(h.p.clone().add(h.n)); head.add(eye);
     const dome = (r, col, z, x, y) => { const m = mesh(new THREE.SphereGeometry(r, 12, 8), col, x || 0, y || 0, z); m.scale.z = 0.22; m.castShadow = false; eye.add(m); };
     dome(0.12, '#a6d83a', 0);
-    if (STYLE !== 'poly') dome(0.092, '#111114', 0.014); // low-poly Boba has all-green eyes
-    dome(STYLE === 'poly' ? 0.034 : 0.028, '#ffffff', 0.032, -0.035, 0.04);
+    if (STYLE === 'poly') { // cartoon eyes: thin green ring, big black pupil, two white highlights
+      dome(0.095, '#111114', 0.012); dome(0.036, '#ffffff', 0.03, -0.03, 0.035); dome(0.016, '#ffffff', 0.03, 0.035, -0.03);
+    } else { dome(0.092, '#111114', 0.014); dome(0.028, '#ffffff', 0.032, -0.03, 0.035); }
   });
   const nh = onHead(0, 1.47 - 0.1, [muzzle]);
   const nose = mesh(new THREE.ConeGeometry(0.042, 0.05, 3), pink, 0, -0.1, 0.48); nose.rotation.x = Math.PI;
