@@ -438,7 +438,6 @@ function makeBoba() {
   // yellow bandana: collar, front triangle, two tips to the side
   const collar = mesh(new THREE.TorusGeometry(0.25, 0.055, 6, 12), yellow, 0, 1.0, 0); collar.rotation.x = Math.PI / 2; collar.scale.y = 0.85; body.add(collar);
   const tri = (w, h) => { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(0, -h); s.lineTo(-w / 2, 0); const geo = new THREE.ExtrudeGeometry(s, { depth: 0.03, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.015, bevelSegments: 1 }); geo.translate(0, 0, -0.015); return geo; };
-  const front = mesh(tri(0.42, 0.24), yellow, 0, 1.0, 0.3); front.rotation.x = 0.22; body.add(front);
   [0, 1].forEach(k => { const tip = mesh(tri(0.15, 0.28), yellow, 0.27, 1.02 - k * 0.04, -0.12 - k * 0.08); tip.rotation.set(0, -0.5 - k * 0.5, Math.PI / 2 + 0.25 - k * 0.35); body.add(tip); });
   // green backpack with flap, buckle and shoulder straps
   body.add(mesh(rb(0.46, 0.46, 0.22, 0.08), green, 0, 0.76, -0.37));
@@ -451,8 +450,9 @@ function makeBoba() {
   const muzzle = mesh(ball(0.22, 1), white, 0, -0.17, 0.3); muzzle.scale.set(1.45, 0.85, 0.75); head.add(muzzle);
   const chin = mesh(ball(0.17, 1), white, 0, -0.27, 0.24); chin.scale.set(1.3, 0.6, 0.8); head.add(chin);
   [-1, 1].forEach(sd => {
-    const ear = mesh(new THREE.ConeGeometry(0.2, 0.42, 6), black, sd * 0.3, 0.4, -0.04); ear.rotation.set(0, 0, -sd * 0.3); head.add(ear);
-    const inner = mesh(new THREE.ConeGeometry(0.1, 0.24, 6), pink, sd * 0.3, 0.36, 0.05); inner.scale.z = 0.35; inner.rotation.set(0.12, 0, -sd * 0.3); head.add(inner);
+    const earGeo = s => new THREE.LatheGeometry([[0.19, 0], [0.18, 0.08], [0.15, 0.16], [0.1, 0.24], [0.05, 0.29], [0, 0.31]].map(p => new THREE.Vector2(p[0] * s, p[1] * s)), 8);
+    const ear = mesh(earGeo(1), black, sd * 0.3, 0.24, -0.04); ear.rotation.set(0, 0, -sd * 0.3); ear.scale.z = 0.75; head.add(ear);
+    const inner = mesh(earGeo(0.6), pink, sd * 0.32, 0.29, 0.05); inner.scale.z = 0.35; inner.rotation.set(0.12, 0, -sd * 0.3); head.add(inner);
   });
   // eyes and nose sit exactly on the head surface (found by casting a ray at the head), so nothing pokes through
   head.updateMatrixWorld(true);
@@ -466,7 +466,7 @@ function makeBoba() {
     const h = onHead(sd * 0.2, 1.47 + 0.04, [skull]); if (!h) return;
     const eye = new THREE.Group(); eye.position.copy(h.p); eye.lookAt(h.p.clone().add(h.n)); head.add(eye);
     const dome = (r, col, z, x, y) => { const m = mesh(new THREE.SphereGeometry(r, 12, 8), col, x || 0, y || 0, z); m.scale.z = 0.22; m.castShadow = false; eye.add(m); };
-    dome(0.12, '#a6d83a', 0); dome(0.066, '#111114', 0.014); dome(0.022, '#ffffff', 0.03, -0.025, 0.03);
+    dome(0.12, '#a6d83a', 0); dome(0.092, '#111114', 0.014); dome(0.028, '#ffffff', 0.032, -0.03, 0.035);
   });
   const nh = onHead(0, 1.47 - 0.1, [muzzle]);
   const nose = mesh(new THREE.ConeGeometry(0.042, 0.05, 3), pink, 0, -0.1, 0.48); nose.rotation.x = Math.PI;
