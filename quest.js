@@ -713,7 +713,7 @@ function tick() {
   // walking
   if (walk) {
     const tgt = walk.pts[walk.i], d = tgt.clone().sub(boba.position); d.y = 0;
-    const len = d.length(), mv = 11 * dt;
+    const len = d.length(), mv = 22 * dt;
     if (len > 0.001) boba.rotation.y = Math.atan2(d.x, d.z);
     if (len <= mv) { boba.position.x = tgt.x; boba.position.z = tgt.z; walk.i++; }
     else { boba.position.addScaledVector(d.normalize(), mv); }
