@@ -159,16 +159,7 @@
       en: { t: 'Quiz Lighthouse', tag: 'Think you’re ready for Taipei? Take the quiz and find out!' },
       zh: { t: '測驗燈塔', tag: '準備好來台北了嗎？做個小測驗就知道！' } }
   ];
-  // the islands sit where they are drawn in the map picture (assets/explore-map.jpg, shown at 1.5x)
-  var MAP = {
-    home: [533, 540, 148, 60, 0, 60, 132], arrival: [535, 300, 120, 42, -5, 54, 100], before: [245, 372, 115, 50, 2, 74, 166],
-    daily: [830, 385, 125, 50, 8, 61, 130], campus: [850, 690, 130, 50, -5, 57, 148], help: [532, 768, 118, 45, 4, 67, 92],
-    quiz: [227, 672, 122, 50, 1, 75, 162]
-  };
-  ISL.forEach(function (i) {
-    var m = MAP[i.id];
-    i.x = m[0] * 1.5; i.y = m[1] * 1.5; i.rx = m[2] * 1.5; i.ry = m[3] * 1.5; i.lx = m[4] * 1.5; i.ly = m[5] * 1.5; i.lw = m[6] * 1.5;
-  });
+  ISL.forEach(function (i) { i.rx = Math.round(i.rx * 1.2); i.ry = Math.round(i.ry * 1.18); });
   var BY = {}; ISL.forEach(function (i) { BY[i.id] = i; });
   var RING = ['before', 'arrival', 'daily', 'campus', 'help', 'quiz'];
   var EDGES = [];
@@ -235,14 +226,19 @@
   };
   function state() { var s = X.load(); s.visited = s.visited || {}; s.stars = s.stars || {}; return s; }
 
-  /* ================= drawing (the artwork is the map picture) ================= */
+  /* ================= drawing (artwork lives in explore-art.js) ================= */
+  var ART = window.XP_ART;
 
   function drawIsland(i, parent) {
     var g = el('g', { class: 'isl', 'data-id': i.id, transform: 'translate(' + i.x + ' ' + i.y + ')', tabindex: '0', role: 'button' }, parent);
     var bob = el('g', { class: 'isl-bob', style: 'animation-delay:-' + (Math.abs(i.x * 7 + i.y) % 40) / 10 + 's' }, g);
-    svg(bob, '<ellipse class="isl-hit" cx="0" cy="-20" rx="' + i.rx + '" ry="' + (i.ry + 40) + '"/><ellipse class="isl-ring" cx="0" cy="0" rx="' + (i.rx + 10) + '" ry="' + (i.ry + 10) + '" stroke="' + i.c + '"/>');
+    svg(bob, ART.island(i));
+    svg(bob, ART.trees(i, true)).setAttribute('class', 'trees');
+    var lm = el('g', { class: 'lm', transform: 'translate(0 ' + (-i.ry * 0.12) + ') scale(1.15)' }, bob);
+    lm.innerHTML = ART.landmark(i.id);
+    svg(bob, ART.trees(i, false)).setAttribute('class', 'trees');
     // label
-    var lab = el('g', { class: 'isl-lab', transform: 'translate(' + i.lx + ' ' + i.ly + ') scale(1.32)' }, g);
+    var lab = el('g', { class: 'isl-lab', transform: 'translate(0 ' + (i.ry + 56) + ') scale(1.3)' }, g);
     el('rect', { class: 'lab-bg', x: -80, y: -19, width: 160, height: 38, rx: 19 }, lab);
     el('circle', { class: 'lab-num', cx: -60, cy: 0, r: 14, fill: i.c }, lab);
     var n = el('text', { class: 'lab-n', x: -60, y: 5, 'text-anchor': 'middle' }, lab); n.textContent = i.n;
@@ -258,7 +254,7 @@
     t.textContent = T(i).t;
     var w = 0;
     try { w = t.getComputedTextLength(); } catch (e) { w = T(i).t.length * 9; }
-    var full = Math.max(w + 74, i.lw / 1.32 + 6);
+    var full = w + 74;
     lab.querySelector('.lab-bg').setAttribute('x', -full / 2);
     lab.querySelector('.lab-bg').setAttribute('width', full);
     lab.querySelector('.lab-num').setAttribute('cx', -full / 2 + 20);
@@ -283,24 +279,25 @@
   /* ================= camera ================= */
   var cam = { x: 0, y: 0, k: 1 };
   var W = 0, H = 0, camEl, svgEl;
-  var WORLD = { x0: 0, y0: 0, x1: 1608, y1: 1488 };
+  var WORLD = { x0: -200, y0: -340, x1: 1800, y1: 1150 };
 
   function fitK() {
-    var k = Math.max(W / 1608, H / 1488);
+    var k = Math.min(W / 1640, H / 1290);
+    if (W < 700) k = Math.max(k, 0.42);
     return k;
   }
   function applyCam() {
     camEl.setAttribute('transform', 'translate(' + cam.x.toFixed(1) + ' ' + cam.y.toFixed(1) + ') scale(' + cam.k.toFixed(4) + ')');
   }
   function clampCam() {
-    var mx = 0, my = 0;
+    var mx = W * 0.5, my = H * 0.5;
     var maxX = mx - WORLD.x0 * cam.k, minX = W - mx - WORLD.x1 * cam.k;
     var maxY = my - WORLD.y0 * cam.k, minY = H - my - WORLD.y1 * cam.k;
     cam.x = minX > maxX ? (minX + maxX) / 2 : Math.min(maxX, Math.max(minX, cam.x));
     cam.y = minY > maxY ? (minY + maxY) / 2 : Math.min(maxY, Math.max(minY, cam.y));
   }
   function zoomAt(k, sx, sy) {
-    k = Math.min(fitK() * 2, Math.max(fitK(), k));
+    k = Math.min(3, Math.max(0.3, k));
     var wx = (sx - cam.x) / cam.k, wy = (sy - cam.y) / cam.k;
     cam.k = k; cam.x = sx - wx * k; cam.y = sy - wy * k;
     clampCam(); applyCam();
@@ -320,7 +317,7 @@
       if (p < 1) camAnim = requestAnimationFrame(step);
     })(t0);
   }
-  function fit(ms) { camTo(804, 800, fitK(), ms); }
+  function fit(ms) { camTo(800, 440, fitK(), ms); }
   function follow() {
     // keep Boba inside the middle of the screen while walking
     var sx = cam.x + boba.x * cam.k, sy = cam.y + boba.y * cam.k;
@@ -332,11 +329,11 @@
   }
 
   /* ================= Boba ================= */
-  var boba = { x: 800, y: 848, face: 1, at: 'home', hop: 0, jump: 0, walking: false };
+  var boba = { x: 800, y: 540, face: 1, at: 'home', hop: 0, jump: 0, walking: false };
   var bobaEl, bobaBody;
   function drawBoba() {
     bobaEl = $('xp-boba');
-    bobaEl.innerHTML = '<ellipse class="boba-sh" cx="0" cy="2" rx="18" ry="6"/><g class="boba-b"><g class="boba-legs"><path d="M-8 0v-10M8 0v-10" stroke="#f2a65a" stroke-width="7" stroke-linecap="round"/><path d="M-11 0h6M5 0h6" stroke="#fff6ea" stroke-width="5" stroke-linecap="round"/></g><use href="#boba-art" x="-42" y="-106" width="84" height="98"/></g>';
+    bobaEl.innerHTML = '<ellipse class="boba-sh" cx="0" cy="2" rx="18" ry="6"/><g class="boba-b"><g class="boba-legs"><path d="M-8 0v-10M8 0v-10" stroke="#f2a65a" stroke-width="7" stroke-linecap="round"/><path d="M-11 0h6M5 0h6" stroke="#fff6ea" stroke-width="5" stroke-linecap="round"/></g><use href="#boba-art" x="-32" y="-82" width="64" height="75"/></g>';
     bobaBody = bobaEl.querySelector('.boba-b');
     placeBoba();
   }
@@ -848,6 +845,10 @@
   var started = false;
   function start() {
     svgEl = $('xp-svg'); camEl = $('xp-cam');
+    svg($('xp-back'), ART.backdrop());
+    svg($('xp-deco'), ART.deco());
+    svg($('xp-front'), ART.foreground());
+    drawBridges($('xp-bridges'));
     ISL.forEach(function (i) { drawIsland(i, $('xp-islands')); });
     drawBoba();
     if (window.XP_FX) XP_FX.init({ islands: ISL });
@@ -862,7 +863,7 @@
       setTimeout(checkHere, 50);
     } else {
       var hp = stand(BY.home); boba.x = hp.x; boba.y = hp.y + 6; placeBoba();
-      if (W < 860) camTo(800, 800, fitK(), 0); else { camTo(804, 760, fitK() * 1.25, 0); fit(1400); }
+      if (W < 860) camTo(800, 520, fitK(), 0); else { camTo(800, 470, fitK() * 1.3, 0); fit(1400); }
     }
     bindPointer(); bindKeys(); bindUI();
     updateProgress();

@@ -16,36 +16,27 @@
   function rnd(a, b) { return a + Math.random() * (b - a); }
 
   // places that are open sea (not islands, islets or the trees at the bottom corners)
-  var BLOCK = [[0, 260, 200, 410], [0, 505, 160, 595], [1380, 280, 1608, 385], [1410, 1085, 1608, 1210],
-    [1180, 1210, 1440, 1350], [0, 1130, 240, 1330], [0, 1300, 490, 1488], [1240, 1340, 1608, 1488], [1440, 440, 1580, 500]];
+  var BLOCK = [[-240, 280, 0, 380], [1610, 370, 1850, 470], [-210, 960, 90, 1100], [1520, 950, 1800, 1080], [1440, 80, 1600, 160], [-10, 80, 150, 160],
+    [-400, 1080, 320, 1400], [1280, 1080, 2000, 1400]];
   function isSea(x, y) {
-    if (y < 390 || y > 1470 || x < 10 || x > 1598) return false;
+    if (y < 80 || y > 1130 || x < -300 || x > 1900) return false;
     for (var k = 0; k < BLOCK.length; k++) { var b = BLOCK[k]; if (x > b[0] && x < b[2] && y > b[1] && y < b[3]) return false; }
     return !api.islands.some(function (i) {
       var dx = (x - i.x) / (i.rx * 1.18), dy = (y - i.y - 10) / (i.ry * 1.7);
       return dx * dx + dy * dy < 1;
     });
   }
-  function seaPoint() { for (var t = 0; t < 200; t++) { var x = rnd(20, 1590), y = rnd(400, 1460); if (isSea(x, y)) return [x, y]; } return [800, 1400]; }
+  function seaPoint() { for (var t = 0; t < 200; t++) { var x = rnd(-180, 1780), y = rnd(90, 1120); if (isSea(x, y)) return [x, y]; } return [800, 1400]; }
 
   /* ---------- islands that lift when you point at them ---------- */
   function liftIslands() {
-    var defs = document.querySelector('#xp-svg defs');
-    // draw the lower islands first, so a lifted island never covers the name tag of the one above it
+    // draw the lower islands first, so an island never covers the name tag of the one above it
     var box = document.getElementById('xp-islands');
     api.islands.slice().sort(function (a, b) { return b.y - a.y; }).forEach(function (i) { box.appendChild(i.g); });
     api.islands.forEach(function (i) {
-      var id = 'lift-' + i.id;
-      el('clipPath', { id: id }, defs,
-        '<ellipse cx="0" cy="8" rx="' + (i.rx * 1.06) + '" ry="' + (i.ry * 1.3) + '"/>' +
-        '<rect x="' + (-i.rx * 0.6) + '" y="' + (-i.ry - 190) + '" width="' + (i.rx * 1.2) + '" height="' + (i.ry + 190) + '" rx="40"/>');
-      var bob = i.g.querySelector('.isl-bob');
-      var g = el('g', { class: 'isl-lift' });
-      bob.insertBefore(g, bob.firstChild);
-      bob.insertBefore(el('ellipse', { class: 'isl-shadow', cx: 0, cy: i.ry * 0.35, rx: i.rx * 1.02, ry: i.ry * 1.05 }), g);
-      el('image', { class: 'map-img', href: 'assets/explore-map.jpg?v=2', x: -i.x, y: -i.y, width: 1608, height: 1488, preserveAspectRatio: 'none', 'clip-path': 'url(#' + id + ')' }, g);
+      if (i.id === 'home') return;
       // quest marker: shows until the island has been explored
-      el('g', { class: 'quest', transform: 'translate(' + (i.rx * 0.62) + ' ' + (-i.ry - 70) + ')' }, i.g,
+      el('g', { class: 'quest', transform: 'translate(' + (i.rx * 0.7) + ' ' + (-i.ry - 70) + ')' }, i.g,
         '<g class="quest-b"><path d="M0 26l-9-12h18z" fill="#e0a400"/><circle r="19" fill="#ffd166" stroke="#e0a400" stroke-width="3"/>' +
         '<text y="8" text-anchor="middle" font-size="24" font-weight="800" fill="#7a4d00" font-family="Poppins,Arial">!</text></g>');
     });
@@ -71,9 +62,9 @@
   }
   function sky() {
     for (var k = 0; k < 26; k++) {
-      el('circle', { class: 'fx-star', cx: rnd(10, 1600).toFixed(0), cy: rnd(10, 300).toFixed(0), r: rnd(1.2, 2.8).toFixed(1), style: 'animation-delay:-' + rnd(0, 3).toFixed(1) + 's' }, back);
+      el('circle', { class: 'fx-star', cx: rnd(-300, 1900).toFixed(0), cy: rnd(-330, 10).toFixed(0), r: rnd(1.2, 2.8).toFixed(1), style: 'animation-delay:-' + rnd(0, 3).toFixed(1) + 's' }, back);
     }
-    [[0.9, 90, 0], [0.6, 40, 0.45], [1.1, 230, 0.75], [0.5, 150, 0.2]].forEach(function (c) {
+    [[0.9, -200, 0], [0.6, -280, 0.45], [1.1, -120, 0.75], [0.5, -40, 0.2]].forEach(function (c) {
       var g = el('g', { class: 'fx-cloud' }, front, cloudPath(c[0]));
       movers.push({ g: g, x: c[2] * 1800 - 150, y: c[1], v: rnd(0.008, 0.016), kind: 'cloud' });
     });
@@ -84,11 +75,11 @@
       '<g transform="rotate(-6)"><path d="M-40 0c0-6 5-9 12-9h50c9 0 16 4 16 9s-7 9-16 9h-50c-7 0-12-3-12-9z" fill="#fff"/>' +
       '<path d="M-6-6l-14-24h9l24 24zM-6 6l-14 24h9l24-24z" fill="#3f8fd0"/><path d="M-38-4l-9-16h7l11 16z" fill="#c8102e"/><path d="M30-4c4 0 7 2 8 4h-10z" fill="#6fb3de"/>' +
       '<g fill="#7fb7e6"><circle cx="-14" cy="-1" r="2"/><circle cx="-6" cy="-1" r="2"/><circle cx="2" cy="-1" r="2"/><circle cx="10" cy="-1" r="2"/></g></g>');
-    movers.push({ g: pl, x: -400, y: 200, v: 0.32, kind: 'plane', wait: 3000 });
+    movers.push({ g: pl, x: -400, y: -150, v: 0.32, kind: 'plane', wait: 3000 });
     // gulls
     for (var n = 0; n < 4; n++) {
       var gl = el('g', { class: 'fx-gull' }, front, '<path style="animation-delay:-' + rnd(0, 1).toFixed(2) + 's" d="M-12 0q6-8 12 0q6-8 12 0"/>');
-      movers.push({ g: gl, x: rnd(0, 1600), y: rnd(330, 900), v: rnd(0.04, 0.07) * (n % 2 ? -1 : 1), kind: 'gull', ph: rnd(0, 6) });
+      movers.push({ g: gl, x: rnd(0, 1600), y: rnd(120, 900), v: rnd(0.04, 0.07) * (n % 2 ? -1 : 1), kind: 'gull', ph: rnd(0, 6) });
     }
   }
 
@@ -98,7 +89,7 @@
       '<path d="M-24 0h48l-9 11h-30z" fill="#9b5a35"/><path d="M0-2v-46l22 42z" fill="#fff"/><path d="M-2-2v-36l-18 34z" fill="' + c + '"/><rect x="-1" y="-50" width="2" height="48" fill="#6b4a33"/></g>';
   }
   function boats() {
-    [[520, 1180, 1368, '#f59aa6', 0.03], [40, 300, 770, '#7fd3f0', 0.022], [1290, 1580, 840, '#ffd166', 0.025], [700, 1000, 1318, '#9be29b', 0.02]].forEach(function (b) {
+    [[500, 1100, 1070, '#f59aa6', 0.03], [-150, 180, 520, '#7fd3f0', 0.022], [1440, 1700, 560, '#ffd166', 0.025], [150, 450, 1010, '#9be29b', 0.02]].forEach(function (b) {
       var g = el('g', { class: 'fx-boat' }, back, sailboat(b[3]));
       movers.push({ g: g, x: rnd(b[0], b[1]), y: b[2], x0: b[0], x1: b[1], v: b[4] * (Math.random() < 0.5 ? -1 : 1), kind: 'boat', ph: rnd(0, 6) });
     });
@@ -117,7 +108,7 @@
         m.x += m.v * dt; m.g.style.opacity = 1;
         var y = m.y - (m.x / 1608) * 90;
         m.g.setAttribute('transform', 'translate(' + m.x.toFixed(1) + ' ' + y.toFixed(1) + ')');
-        if (m.x > 1900) { m.x = -400; m.y = rnd(140, 260); m.wait = rnd(9000, 16000); }
+        if (m.x > 1900) { m.x = -400; m.y = rnd(-230, -110); m.wait = rnd(9000, 16000); }
       } else if (m.kind === 'gull') {
         m.x += m.v * dt; m.ph += dt * 0.0015;
         if (m.x > 1700) m.x = -100; if (m.x < -100) m.x = 1700;
@@ -160,7 +151,7 @@
   function init(a) {
     api = a;
     var cam = document.getElementById('xp-cam'), isl = document.getElementById('xp-islands');
-    el('clipPath', { id: 'fx-world' }, document.querySelector('#xp-svg defs'), '<rect x="0" y="0" width="1608" height="1488"/>');
+    el('clipPath', { id: 'fx-world' }, document.querySelector('#xp-svg defs'), '<rect x="-1600" y="-1800" width="4800" height="4400"/>');
     back = el('g', { id: 'fx-back', 'clip-path': 'url(#fx-world)' }); cam.insertBefore(back, isl);
     mid = el('g', { id: 'fx-mid' }); cam.insertBefore(mid, document.getElementById('xp-boba'));
     front = el('g', { id: 'fx-front', 'clip-path': 'url(#fx-world)' }); cam.appendChild(front);

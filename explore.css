@@ -301,18 +301,10 @@ body.xp{height:100vh;height:100dvh;min-height:0;overflow:hidden}
 
 /* the map is one picture; blurred copy fills the screen edges */
 .xp-world>svg{position:relative}
-.isl-hit{fill:transparent}
-.isl-bob{animation:none}
 .night .map-img{filter:brightness(.5) saturate(.8) hue-rotate(12deg)}
-.sea{fill:transparent}
 
 /* ---------- game effects ---------- */
 .isl{cursor:pointer}
-.isl-lift{transition:transform .25s cubic-bezier(.3,1.6,.5,1),filter .25s}
-.isl:hover .isl-lift,.isl:focus-visible .isl-lift,.isl.sel .isl-lift{transform:translateY(-8px)}
-.isl-shadow{fill:#0a3a66;opacity:0;transition:opacity .25s}
-.isl:hover .isl-shadow,.isl:focus-visible .isl-shadow,.isl.sel .isl-shadow{opacity:.28}
-.isl:active .isl-lift{transform:translateY(-4px)}
 .isl-ring{animation:fx-dash 1.2s linear infinite}
 @keyframes fx-dash{to{stroke-dashoffset:-48}}
 .isl-lab{transition:filter .2s}
@@ -344,3 +336,6 @@ body.xp{height:100vh;height:100dvh;min-height:0;overflow:hidden}
 .night .fx-boat,.night .fx-plane,.night .fx-gull{filter:brightness(.6)}
 @media (prefers-reduced-motion:reduce){.fx-sheen,.fx-wave,.quest-b,.isl-ring{animation:none}}
 .fx-sheen-wrap{pointer-events:none}
+.isl-bob{transition:translate .25s cubic-bezier(.3,1.6,.5,1)}
+.isl:hover .isl-bob,.isl:focus-visible .isl-bob,.isl.sel .isl-bob{translate:0 -10px}
+.isl:active .isl-bob{translate:0 -4px}
