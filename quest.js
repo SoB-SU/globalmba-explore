@@ -291,6 +291,7 @@ function mesh(geo, color, x, y, z, extra) {
 const box = (w, h, d) => SMOOTH ? new RoundedBoxGeometry(w, h, d, 3, Math.min(w, h, d) * 0.22) : new THREE.BoxGeometry(w, h, d);
 
 let renderer, scene, camera, controls, sea, seaBase, clock, boba, marker, raycaster, pointer, beam, plane3d, swimRing;
+const isletGroups = [], LANDS = []; // small scenery islands Boba can also visit
 const islandGroups = [], labels = [], clouds = [], boats = [];
 const TOP = 0.3; // height of the grass
 
@@ -742,7 +743,7 @@ function build() {
   const r = rnd(99);
   if (!DIORAMA) {
   [[-24, -4, 2], [24, -10, 2.4], [-25, -24, 1.6], [25, -30, 2], [-20, -40, 2.2], [20, 7, 1.4], [-17, 9, 1.2], [14, -44, 1.6]].forEach(([x, z, s], k) => {
-    const g = new THREE.Group(); g.position.set(x, 0, z); g.add(islandBase(s, 300 + k * 7)); addTrees(g, s, 400 + k, () => false); scene.add(g);
+    const g = new THREE.Group(); g.position.set(x, 0, z); g.add(islandBase(s, 300 + k * 7)); addTrees(g, s, 400 + k, () => false); scene.add(g); isletGroups.push(g); LANDS.push({ x, z, r: s });
   });
   if (STYLE !== 'iso') { // far mountains, skyline and clouds do not suit the flat isometric camera
   for (let k = 0; k < 9; k++) {
@@ -802,11 +803,11 @@ function build() {
     const rc = canvas.getBoundingClientRect();
     pointer.set((e.clientX - rc.left) / rc.width * 2 - 1, -(e.clientY - rc.top) / rc.height * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
-    const hit = raycaster.intersectObjects(islandGroups, true)[0];
+    const hit = raycaster.intersectObjects(islandGroups.concat(isletGroups, [sea]), true)[0];
     if (hit && hit.object.userData.lm) tapLevel(BY[hit.object.userData.level]); // a building: go there and open the level
-    else if (hit) { // anywhere else on an island: just walk there
-      const l = BY[hit.object.userData.level], dx = hit.point.x - l.x, dz = hit.point.z - l.z, d = Math.hypot(dx, dz), m = Math.min(1, l.r * 0.82 / (d || 1));
-      walkTo(l, null, new THREE.Vector3(l.x + dx * m, TOP, l.z + dz * m));
+    else if (hit) { // anywhere else, land or water: Boba goes straight there
+      const l = BY[hit.object.userData.level] || null;
+      walkTo(l, null, new THREE.Vector3(Math.max(-60, Math.min(60, hit.point.x)), TOP, Math.max(-70, Math.min(40, hit.point.z))));
     }
     else if (raycaster.intersectObject(boba, true).length) hopBoba();
   });
@@ -853,20 +854,16 @@ function crossIsland(l, p, q, out) {
   if (Math.abs(da) > 0.9) { const n = Math.ceil(Math.abs(da) / 0.45); for (let i = 0; i <= n; i++) out.push(rim(l, a0 + da * i / n, 0.72)); }
   out.push(q);
 }
+const isLand = (x, z) => LEVELS.concat(LANDS).some(l => Math.hypot(x - l.x, z - l.z) < l.r * 0.93);
 function walkTo(l, then, dest) {
-  const fromI = LEVELS.indexOf(BY[S.at] || LEVELS[0]), toI = LEVELS.indexOf(l), chain = route(fromI, toI), path = [];
+  // Boba goes in a straight line to wherever was tapped, swimming over water on the way
   dest = dest || stand(l);
-  let p = boba.position.clone(); p.y = TOP;
-  for (let k = 0; k < chain.length - 1; k++) {
-    const a = LEVELS[chain[k]], b = LEVELS[chain[k + 1]], ang = Math.atan2(b.z - a.z, b.x - a.x);
-    const exit = rim(a, ang, 0.82), entry = rim(b, ang + Math.PI, 0.82);
-    crossIsland(a, p, exit, path); path.push(entry); p = entry;
-  }
-  crossIsland(l, p, dest, path);
-  S.at = l.id; save(S);
+  const far = Math.hypot(dest.x - boba.position.x, dest.z - boba.position.z) > 8;
+  if (l) { S.at = l.id; save(S); }
   if (reduce) { boba.position.copy(dest); if (then) then(); return; }
-  walk = { pts: path, i: 0, then, dist: 0 };
-  if (chain.length > 1) { focusOn(l); say(U().talkGo, 'talkGo'); }
+  walk = { pts: [dest], i: 0, then, dist: 0 };
+  if (l && far) focusOn(l);
+  if (far) say(U().talkGo, 'talkGo');
 }
 function hopBoba() { if (!walk) jump = 1; }
 let jump = 0;
@@ -888,10 +885,10 @@ function tick() {
     else { boba.position.addScaledVector(d.normalize(), mv); }
     walk.dist += mv;
     // swim when Boba is off an island: sink into the water and paddle
-    const onLand = LEVELS.some(l => Math.hypot(boba.position.x - l.x, boba.position.z - l.z) < l.r * 0.93);
+    const onLand = isLand(boba.position.x, boba.position.z);
     boba.position.y += ((onLand ? TOP : -0.95) - boba.position.y) * Math.min(1, dt * 12);
     boba.userData.body.position.y = Math.abs(Math.sin(walk.dist * 3.2)) * 0.22;
-    if (walk.i >= walk.pts.length) { const cb = walk.then; walk = null; boba.userData.body.position.y = 0; boba.position.y = TOP; boba.rotation.y = 0; if (cb) cb(); }
+    if (walk.i >= walk.pts.length) { const cb = walk.then; walk = null; boba.userData.body.position.y = 0; boba.position.y = isLand(boba.position.x, boba.position.z) ? TOP : -0.95; boba.rotation.y = 0; if (cb) cb(); }
   } else if (jump > 0) {
     jump = Math.max(0, jump - dt * 2.2); boba.userData.body.position.y = Math.sin(jump * Math.PI) * 0.7;
   } else {
