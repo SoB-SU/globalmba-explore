@@ -304,6 +304,45 @@ body.xp{height:100vh;height:100dvh;min-height:0;overflow:hidden}
 .xp-world>svg{position:relative}
 .isl-hit{fill:transparent}
 .isl-bob{animation:none}
-.night #xp-map{filter:brightness(.5) saturate(.8) hue-rotate(12deg)}
+.night .map-img{filter:brightness(.5) saturate(.8) hue-rotate(12deg)}
 .night .xp-world::before{filter:blur(28px) brightness(.4)}
 .sea{fill:transparent}
+
+/* ---------- game effects ---------- */
+.isl{cursor:pointer}
+.isl-lift{transition:transform .25s cubic-bezier(.3,1.6,.5,1),filter .25s}
+.isl:hover .isl-lift,.isl:focus-visible .isl-lift,.isl.sel .isl-lift{transform:translateY(-8px)}
+.isl-shadow{fill:#0a3a66;opacity:0;transition:opacity .25s}
+.isl:hover .isl-shadow,.isl:focus-visible .isl-shadow,.isl.sel .isl-shadow{opacity:.28}
+.isl:active .isl-lift{transform:translateY(-4px)}
+.isl-ring{animation:fx-dash 1.2s linear infinite}
+@keyframes fx-dash{to{stroke-dashoffset:-48}}
+.isl-lab{transition:filter .2s}
+.isl:hover .isl-lab{filter:drop-shadow(0 6px 6px rgba(0,50,90,.3))}
+.quest-b{animation:fx-quest 1.4s ease-in-out infinite}
+@keyframes fx-quest{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.isl.done .quest{display:none}
+.fx-sheen{animation:fx-sheen 11s linear infinite;mix-blend-mode:soft-light}
+@keyframes fx-sheen{from{transform:skewX(-20deg) translateX(-200px)}to{transform:skewX(-20deg) translateX(2600px)}}
+.fx-wave{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;opacity:0;animation:fx-wave 5s ease-in-out infinite}
+@keyframes fx-wave{0%{opacity:0;transform:translateX(-8px)}40%{opacity:.85}100%{opacity:0;transform:translateX(14px)}}
+.fx-star{fill:#fff;opacity:0}
+.night .fx-star{animation:fx-twinkle 2.6s ease-in-out infinite}
+@keyframes fx-twinkle{0%,100%{opacity:.2}50%{opacity:1}}
+.fx-cloud{opacity:.92;pointer-events:none}
+.fx-trail{stroke:#fff;stroke-width:4;stroke-linecap:round;opacity:.7;fill:none}
+.fx-gull path{fill:none;stroke:#4a5560;stroke-width:2.4;stroke-linecap:round;animation:fx-flap .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes fx-flap{to{transform:scaleY(.35)}}
+.fx-boat{cursor:pointer}
+.fx-wake{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;opacity:.75}
+.fx-rip{fill:none;stroke:#fff;stroke-width:3;animation:fx-rip 1.2s ease-out forwards;transform-box:fill-box;transform-origin:center}
+.fx-rip2{animation-delay:.25s;opacity:0}
+@keyframes fx-rip{0%{transform:scale(.2);opacity:1}100%{transform:scale(2.2);opacity:0}}
+.fx-fish{animation:fx-jump 1.2s ease-out forwards}
+@keyframes fx-jump{0%{transform:translate(0,0) rotate(-40deg);opacity:0}15%{opacity:1}50%{transform:translate(22px,-60px) rotate(10deg)}100%{transform:translate(44px,0) rotate(60deg);opacity:0}}
+.fx-dust{fill:#fff6dc;opacity:.9;animation:fx-dust .7s ease-out forwards;transform-box:fill-box;transform-origin:center}
+@keyframes fx-dust{to{transform:scale(2.4) translateY(-6px);opacity:0}}
+.night .fx-cloud{opacity:.35}
+.night .fx-boat,.night .fx-plane,.night .fx-gull{filter:brightness(.6)}
+@media (prefers-reduced-motion:reduce){.fx-sheen,.fx-wave,.quest-b,.isl-ring{animation:none}}
+.fx-sheen-wrap{pointer-events:none}

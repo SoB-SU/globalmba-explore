@@ -407,7 +407,7 @@
       if (d <= mv) { boba.x = b.x; boba.y = b.y; seg++; }
       else { boba.x += dx / d * mv; boba.y += dy / d * mv; }
       dist += mv; boba.hop = Math.abs(Math.sin(dist / 22)) * 7;
-      placeBoba(); follow();
+      placeBoba(); follow(); if (window.XP_FX) XP_FX.dust(boba.x, boba.y);
       if (seg < pts.length) requestAnimationFrame(step);
       else { boba.walking = false; boba.hop = 0; boba.at = id; placeBoba(); if (then) then(); }
       void a;
@@ -436,7 +436,7 @@
     if (!vx && !vy) { kbLoop = null; boba.hop = 0; placeBoba(); checkHere(); return; }
     var n = Math.hypot(vx, vy), sp = 0.36 * dt;
     var nx = boba.x + vx / n * sp, ny = boba.y + vy / n * sp;
-    if (walkable({ x: nx, y: ny })) { boba.x = nx; boba.y = ny; }
+    if (walkable({ x: nx, y: ny })) { boba.x = nx; boba.y = ny; if (window.XP_FX) XP_FX.dust(nx, ny); }
     else if (walkable({ x: nx, y: boba.y })) boba.x = nx;
     else if (walkable({ x: boba.x, y: ny })) boba.y = ny;
     if (vx) boba.face = vx > 0 ? 1 : -1;
@@ -685,6 +685,8 @@
           var g = downT.closest && downT.closest('.isl');
           if (g) goIsland(g.getAttribute('data-id'));
           else if (downT.closest && downT.closest('#xp-boba')) jump();
+          else if (window.XP_FX && downT.closest && downT.closest('.fx-boat')) XP_FX.poke(downT.closest('.fx-boat'));
+          else if (window.XP_FX) { var sr = svgEl.getBoundingClientRect(); XP_FX.tap((e.clientX - sr.left - cam.x) / cam.k, (e.clientY - sr.top - cam.y) / cam.k); }
         }
         drag = null; pinch = null; downT = null;
       }
@@ -849,6 +851,7 @@
     svgEl = $('xp-svg'); camEl = $('xp-cam');
     ISL.forEach(function (i) { drawIsland(i, $('xp-islands')); });
     drawBoba();
+    if (window.XP_FX) XP_FX.init({ islands: ISL });
     var r = svgEl.getBoundingClientRect(); W = r.width; H = r.height;
     try { if (localStorage.getItem('gmba-explore-night')) setNight(true); } catch (e) {}
     // arriving back from a content page: stand on that island
@@ -860,7 +863,7 @@
       setTimeout(checkHere, 50);
     } else {
       var hp = stand(BY.home); boba.x = hp.x; boba.y = hp.y + 6; placeBoba();
-      if (W < 860) camTo(800, 800, fitK(), 0); else fit(0);
+      if (W < 860) camTo(800, 800, fitK(), 0); else { camTo(804, 700, fitK() * 1.25, 0); fit(1400); }
     }
     bindPointer(); bindKeys(); bindUI();
     updateProgress();
