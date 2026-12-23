@@ -160,3 +160,6 @@ body.q-open .q-talk{display:none}
   .q-cert-x{display:none}
 }
 @media (prefers-reduced-motion:reduce){.q-lab.cur,.q-panel,.q-talk.pop .q-talk-t{animation:none}}
+.q-back{display:inline-flex;align-items:center;gap:4px;margin:0 0 12px;padding:6px 12px;border:2px solid #e3ebf2;border-radius:999px;background:#fff;color:#14304d;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.q-back:hover{border-color:#2a8fd6;background:#f5fafe}
+.q-back span{font-size:18px;line-height:1}

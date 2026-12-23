@@ -12,7 +12,7 @@ const UI = {
     resetQ: 'Start over? Your stars and cleared levels will be erased.',
     level: 'Level {n}', locked: 'Locked', lockedMsg: 'Clear the level before to unlock this island.',
     brief: 'Mission briefing', briefSub: 'Tap a card to show or hide the details.',
-    start: 'Start the challenge', open: 'Open the full guide', close: 'Close',
+    start: 'Start the challenge', backInfo: 'Back to the info', close: 'Close',
     qOf: 'Question {n} of {t}', next: 'Next', finish: 'See my result', right: 'Correct!', wrong: 'Not quite.',
     passT: 'Level cleared!', failT: 'Almost there!', score: 'You got {c} of {t} right.',
     needs: 'You need {p} correct answers to clear this level.', retry: 'Try again', nextLvl: 'Next level', back: 'Back to the map',
@@ -33,7 +33,7 @@ const UI = {
     resetQ: '確定要重新開始嗎？星星和通關紀錄都會清除。',
     level: '第 {n} 關', locked: '未解鎖', lockedMsg: '先通過前一關，才能解鎖這座島。',
     brief: '任務簡報', briefSub: '點一下卡片即可展開或收合詳細內容。',
-    start: '開始挑戰', open: '打開完整說明', close: '關閉',
+    start: '開始挑戰', backInfo: '回到資訊頁面', close: '關閉',
     qOf: '第 {n} 題／共 {t} 題', next: '下一題', finish: '看結果', right: '答對了！', wrong: '差一點！',
     passT: '過關！', failT: '再接再厲！', score: '答對 {c} 題，共 {t} 題。',
     needs: '答對 {p} 題才能過關。', retry: '再挑戰一次', nextLvl: '前往下一關', back: '回到地圖',
@@ -809,7 +809,7 @@ const EMBED = {
 function toggleFact(btn) {
   const li = btn.parentElement, box = li.querySelector('.q-fx-b'), open = btn.getAttribute('aria-expanded') !== 'true', l = BY[openId];
   btn.setAttribute('aria-expanded', open ? 'true' : 'false'); li.classList.toggle('open', open); box.hidden = !open;
-  btn.querySelector('i').textContent = open ? '\u2212' : '+';
+  btn.querySelector('i').textContent = open ? '\u2227' : '\u2228';
   if (open && !box.firstChild && l && EMBED[l.id]) {
     const f = document.createElement('iframe'); f.className = 'q-fx-frame'; f.title = btn.querySelector('b').textContent; f.setAttribute('scrolling', 'no');
     f.src = l.page + '?embed=' + encodeURIComponent(EMBED[l.id][+btn.dataset.fx]); box.appendChild(f);
@@ -823,14 +823,14 @@ window.addEventListener('message', e => {
 function briefHTML(l) {
   const u = U(), T = l[L()];
   return '<h3>' + esc(u.brief) + '</h3><p class="q-muted">' + esc(u.briefSub) + '</p><ul class="q-facts">' +
-    T.f.map((f, k) => '<li class="q-fx"><button type="button" class="q-fx-h" aria-expanded="false" data-fx="' + k + '"><b>' + esc(f[0]) + '</b><span>' + esc(f[1]) + '</span><i aria-hidden="true">+</i></button><div class="q-fx-b" hidden></div></li>').join('') +
+    T.f.map((f, k) => '<li class="q-fx"><button type="button" class="q-fx-h" aria-expanded="false" data-fx="' + k + '"><b>' + esc(f[0]) + '</b><span>' + esc(f[1]) + '</span><i aria-hidden="true">\u2228</i></button><div class="q-fx-b" hidden></div></li>').join('') +
     '</ul><p class="q-muted">' + esc(fmt(u.needs, { p: PASS(l) })) + '</p><div class="q-act"><button class="q-btn" data-act="start">' + esc(u.start) + '</button></div>';
 }
 function startRun(l) { run = { l, qs: questionsFor(l), i: 0, c: 0, picked: null }; renderQ(); }
 function renderQ() {
   if (run.done) return renderResult();
   const u = U(), r = run, q = r.qs[r.i], Q = q[L()];
-  let h = '<div class="q-prog"><span>' + esc(fmt(u.qOf, { n: r.i + 1, t: r.qs.length })) + '</span><div class="q-dots">' + r.qs.map((x, k) => '<i class="' + (k < r.i ? 'd' : k === r.i ? 'n' : '') + '"></i>').join('') + '</div></div>';
+  let h = '<button type="button" class="q-back" data-act="brief"><span aria-hidden="true">\u2039</span> ' + esc(u.backInfo) + '</button>' + '<div class="q-prog"><span>' + esc(fmt(u.qOf, { n: r.i + 1, t: r.qs.length })) + '</span><div class="q-dots">' + r.qs.map((x, k) => '<i class="' + (k < r.i ? 'd' : k === r.i ? 'n' : '') + '"></i>').join('') + '</div></div>';
   h += '<p class="q-q">' + esc(Q.q) + '</p><div class="q-opts">' + Q.o.map((o, k) => {
     let cls = ''; if (r.picked !== null) { if (k === q.ans) cls = ' ok'; else if (k === r.picked) cls = ' no'; }
     return '<button type="button" class="q-opt' + cls + '" data-opt="' + k + '"' + (r.picked !== null ? ' disabled' : '') + '><span>' + 'ABCD'[k] + '</span>' + esc(o) + '</button>';
@@ -901,6 +901,7 @@ function bindUI() {
     else if (act === 'home') { S.home = 1; save(S); relabel(); closePanel(); burst(30); const n = LEVELS[1]; say(U().talkPass, 'talkPass'); setTimeout(() => tapLevel(n), 400); }
     else if (act === 'nextlvl') { closePanel(); const n = LEVELS[l.n + 1]; if (n) setTimeout(() => tapLevel(n), 300); }
     else if (act === 'cert') showCert();
+    else if (act === 'brief') openLevel(l);
   });
   $('q-p-body').addEventListener('change', e => {
     const c = e.target.closest('[data-ck]'); if (!c) return;
