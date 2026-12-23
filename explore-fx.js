@@ -43,7 +43,7 @@
       var g = el('g', { class: 'isl-lift' });
       bob.insertBefore(g, bob.firstChild);
       bob.insertBefore(el('ellipse', { class: 'isl-shadow', cx: 0, cy: i.ry * 0.35, rx: i.rx * 1.02, ry: i.ry * 1.05 }), g);
-      el('image', { class: 'map-img', href: 'assets/explore-map.jpg', x: -i.x, y: -i.y, width: 1608, height: 1488, preserveAspectRatio: 'none', 'clip-path': 'url(#' + id + ')' }, g);
+      el('image', { class: 'map-img', href: 'assets/explore-map.jpg?v=2', x: -i.x, y: -i.y, width: 1608, height: 1488, preserveAspectRatio: 'none', 'clip-path': 'url(#' + id + ')' }, g);
       // quest marker: shows until the island has been explored
       el('g', { class: 'quest', transform: 'translate(' + (i.rx * 0.62) + ' ' + (-i.ry - 70) + ')' }, i.g,
         '<g class="quest-b"><path d="M0 26l-9-12h18z" fill="#e0a400"/><circle r="19" fill="#ffd166" stroke="#e0a400" stroke-width="3"/>' +
@@ -57,8 +57,6 @@
     el('linearGradient', { id: 'fx-sheen', x1: '0', y1: '0', x2: '1', y2: '0' }, defs,
       '<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>');
     el('clipPath', { id: 'fx-seaclip' }, defs, '<rect x="0" y="372" width="1608" height="1116"/>');
-    var sh = el('g', { 'clip-path': 'url(#fx-seaclip)', class: 'fx-sheen-wrap' }, front);
-    el('rect', { class: 'fx-sheen', x: -500, y: 372, width: 420, height: 1116, fill: 'url(#fx-sheen)', transform: 'skewX(-20)' }, sh);
     for (var k = 0; k < 46; k++) {
       var p = seaPoint(), s = rnd(0.8, 1.5);
       el('g', { transform: 'translate(' + p[0].toFixed(0) + ' ' + p[1].toFixed(0) + ') scale(' + s.toFixed(2) + ')' }, back,
@@ -162,11 +160,11 @@
   function init(a) {
     api = a;
     var cam = document.getElementById('xp-cam'), isl = document.getElementById('xp-islands');
-    back = el('g', { id: 'fx-back' }); cam.insertBefore(back, isl);
+    el('clipPath', { id: 'fx-world' }, document.querySelector('#xp-svg defs'), '<rect x="0" y="0" width="1608" height="1488"/>');
+    back = el('g', { id: 'fx-back', 'clip-path': 'url(#fx-world)' }); cam.insertBefore(back, isl);
     mid = el('g', { id: 'fx-mid' }); cam.insertBefore(mid, document.getElementById('xp-boba'));
-    front = el('g', { id: 'fx-front' }); cam.appendChild(front);
+    front = el('g', { id: 'fx-front', 'clip-path': 'url(#fx-world)' }); cam.appendChild(front);
     water(); boats(); sky(); liftIslands();
-    front.insertBefore(front.querySelector('.fx-sheen-wrap'), front.firstChild);
     requestAnimationFrame(loop);
   }
 

@@ -300,12 +300,10 @@ body.xp{height:100vh;height:100dvh;min-height:0;overflow:hidden}
 .night #xp-front,.night #xp-deco{filter:brightness(.55) saturate(.8)}
 
 /* the map is one picture; blurred copy fills the screen edges */
-.xp-world::before{content:"";position:absolute;inset:-40px;background:url(assets/explore-map.jpg) center/cover;filter:blur(28px) saturate(1.1);opacity:.9;pointer-events:none}
 .xp-world>svg{position:relative}
 .isl-hit{fill:transparent}
 .isl-bob{animation:none}
 .night .map-img{filter:brightness(.5) saturate(.8) hue-rotate(12deg)}
-.night .xp-world::before{filter:blur(28px) brightness(.4)}
 .sea{fill:transparent}
 
 /* ---------- game effects ---------- */

@@ -286,22 +286,21 @@
   var WORLD = { x0: 0, y0: 0, x1: 1608, y1: 1488 };
 
   function fitK() {
-    var k = Math.min(W / 1608, H / 1488);
-    if (W < 700) k = Math.max(k, 0.5);
+    var k = Math.max(W / 1608, H / 1488);
     return k;
   }
   function applyCam() {
     camEl.setAttribute('transform', 'translate(' + cam.x.toFixed(1) + ' ' + cam.y.toFixed(1) + ') scale(' + cam.k.toFixed(4) + ')');
   }
   function clampCam() {
-    var mx = W * 0.5, my = H * 0.5;
+    var mx = 0, my = 0;
     var maxX = mx - WORLD.x0 * cam.k, minX = W - mx - WORLD.x1 * cam.k;
     var maxY = my - WORLD.y0 * cam.k, minY = H - my - WORLD.y1 * cam.k;
     cam.x = minX > maxX ? (minX + maxX) / 2 : Math.min(maxX, Math.max(minX, cam.x));
     cam.y = minY > maxY ? (minY + maxY) / 2 : Math.min(maxY, Math.max(minY, cam.y));
   }
   function zoomAt(k, sx, sy) {
-    k = Math.min(1.5, Math.max(0.25, k));
+    k = Math.min(fitK() * 2, Math.max(fitK(), k));
     var wx = (sx - cam.x) / cam.k, wy = (sy - cam.y) / cam.k;
     cam.k = k; cam.x = sx - wx * k; cam.y = sy - wy * k;
     clampCam(); applyCam();
@@ -321,7 +320,7 @@
       if (p < 1) camAnim = requestAnimationFrame(step);
     })(t0);
   }
-  function fit(ms) { camTo(804, 744, fitK(), ms); }
+  function fit(ms) { camTo(804, 800, fitK(), ms); }
   function follow() {
     // keep Boba inside the middle of the screen while walking
     var sx = cam.x + boba.x * cam.k, sy = cam.y + boba.y * cam.k;
@@ -863,7 +862,7 @@
       setTimeout(checkHere, 50);
     } else {
       var hp = stand(BY.home); boba.x = hp.x; boba.y = hp.y + 6; placeBoba();
-      if (W < 860) camTo(800, 800, fitK(), 0); else { camTo(804, 700, fitK() * 1.25, 0); fit(1400); }
+      if (W < 860) camTo(800, 800, fitK(), 0); else { camTo(804, 760, fitK() * 1.25, 0); fit(1400); }
     }
     bindPointer(); bindKeys(); bindUI();
     updateProgress();
