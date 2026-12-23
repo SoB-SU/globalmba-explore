@@ -477,7 +477,6 @@ const LANDMARK = {
     beam.rotation.z = Math.PI / 2; beam.position.set(3, 0, 0);
     const pivot = new THREE.Group(); pivot.position.y = 3.32; pivot.add(beam); pivot.userData.beamPivot = true; lh.add(pivot);
     g.add(lh);
-    const q = mesh(new THREE.OctahedronGeometry(0.35, 0), '#ffd166', 1.2, 1.2, 0.4, { emissive: '#e0a400', emissiveIntensity: 0.3 }); q.userData.spin = true; g.add(q);
     return g;
   }
 };
