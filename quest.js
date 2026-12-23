@@ -404,33 +404,84 @@ const LANDMARK = {
 
 /* ---------- Boba the cat, made of polygons ---------- */
 function makeBoba() {
+  // Boba: low-poly tuxedo cat (big faceted head, green eyes, blue hoodie, yellow bandana, green backpack)
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
-  const black = '#22222a', white = COL.white;
-  const legs = new THREE.Group(); body.add(legs);
-  [-0.14, 0.14].forEach(x => { legs.add(mesh(box(0.14, 0.28, 0.14), black, x, 0.18, 0)); legs.add(mesh(box(0.17, 0.08, 0.2), white, x, 0.04, 0.03)); });
-  body.add(mesh(box(0.56, 0.5, 0.4), '#9cc3ea', 0, 0.55, 0));                     // hoodie
-  body.add(mesh(box(0.3, 0.12, 0.02), '#86b0dc', 0, 0.45, 0.205));                // pocket
-  body.add(mesh(box(0.46, 0.42, 0.2), '#7fa35a', 0, 0.58, -0.28));               // backpack
-  [-0.33, 0.33].forEach(x => { body.add(mesh(box(0.13, 0.38, 0.15), '#9cc3ea', x, 0.55, 0)); body.add(mesh(box(0.14, 0.12, 0.15), white, x, 0.32, 0.02)); });
-  const scarf = mesh(new THREE.TorusGeometry(0.24, 0.06, 4, 8), '#f5c242', 0, 0.82, 0); scarf.rotation.x = Math.PI / 2; body.add(scarf);
-  body.add(mesh(box(0.1, 0.24, 0.04), '#f5c242', 0.16, 0.7, 0.2));
-  const head = new THREE.Group(); head.position.y = 1.12; body.add(head);
-  const h = mesh(facet(new THREE.IcosahedronGeometry(0.34, 1), 0.02, 3), black, 0, 0, 0); h.scale.set(1.1, 0.95, 1); head.add(h);
-  const muzzle = mesh(new THREE.IcosahedronGeometry(0.16, 0), white, 0, -0.1, 0.26); muzzle.scale.set(1.2, 0.85, 0.7); head.add(muzzle);
-  head.add(mesh(box(0.07, 0.22, 0.05), white, 0, 0.1, 0.33));
-  [-0.13, 0.13].forEach(x => {
-    head.add(mesh(new THREE.IcosahedronGeometry(0.07, 0), white, x, 0.04, 0.29));
-    head.add(mesh(new THREE.IcosahedronGeometry(0.048, 0), '#6dbb3a', x, 0.04, 0.33));
-    head.add(mesh(new THREE.IcosahedronGeometry(0.024, 0), '#111', x, 0.04, 0.37));
-    const ear = mesh(new THREE.ConeGeometry(0.11, 0.22, 4), black, x * 1.7, 0.33, 0); ear.rotation.z = -x * 2.2; head.add(ear);
-    const inner = mesh(new THREE.ConeGeometry(0.06, 0.13, 4), '#f4a9b4', x * 1.7, 0.31, 0.05); inner.rotation.z = -x * 2.2; head.add(inner);
+  const black = '#26262c', white = '#f4f1ea', blue = '#5aa9e6', blueD = '#4a95d2', yellow = '#f4c430', green = '#6aaa3c', greenD = '#558f2f', pink = '#e98a8a';
+  const F = (geo, a, s) => facet(geo, a, s);
+  // legs: black trousers and big white feet, pivot at the hip so they can swing
+  const legs = [];
+  [-0.13, 0.13].forEach((x, i) => {
+    const leg = new THREE.Group(); leg.position.set(x, 0.48, 0); body.add(leg); legs.push(leg);
+    leg.add(mesh(F(box(0.18, 0.34, 0.19), 0.02, 20 + i), black, 0, -0.19, 0));
+    leg.add(mesh(F(box(0.22, 0.13, 0.3), 0.025, 22 + i), white, 0, -0.41, 0.04));
   });
-  head.add(mesh(new THREE.ConeGeometry(0.03, 0.04, 3), '#ef7a8a', 0, -0.06, 0.36));
-  const tail = new THREE.Group(); tail.position.set(0, 0.42, -0.2); body.add(tail);
-  for (let k = 0; k < 5; k++) { const seg = mesh(box(0.08, 0.08, 0.14), k === 4 ? white : black, 0, k * 0.09, -k * 0.07); seg.rotation.x = -k * 0.25; tail.add(seg); }
-  g.userData = { body, legs, tail, head };
+  body.add(mesh(F(box(0.44, 0.14, 0.3), 0.02, 25), black, 0, 0.47, 0));
+  // hoodie
+  const torso = mesh(F(new THREE.CylinderGeometry(0.32, 0.37, 0.5, 7), 0.03, 26), blue, 0, 0.74, 0); torso.scale.z = 0.82; body.add(torso);
+  const band = mesh(new THREE.CylinderGeometry(0.375, 0.375, 0.08, 7), blueD, 0, 0.5, 0); band.scale.z = 0.82; body.add(band);
+  body.add(mesh(F(box(0.32, 0.15, 0.05), 0.015, 27), blueD, 0, 0.62, 0.26));
+  [-0.06, 0.06].forEach(x => body.add(mesh(box(0.025, 0.15, 0.025), white, x, 0.86, 0.255)));
+  const hood = mesh(F(new THREE.IcosahedronGeometry(0.22, 0), 0.02, 28), blue, 0, 1.0, -0.17); hood.scale.set(1.35, 0.6, 0.8); body.add(hood);
+  // arms: blue sleeves and white paws, pivot at the shoulder
+  const arms = [];
+  [-1, 1].forEach((sd, i) => {
+    const arm = new THREE.Group(); arm.position.set(sd * 0.36, 0.92, 0); arm.rotation.z = sd * 0.28; body.add(arm); arms.push(arm);
+    arm.add(mesh(F(box(0.16, 0.34, 0.17), 0.02, 30 + i), blue, 0, -0.16, 0));
+    arm.add(mesh(F(new THREE.DodecahedronGeometry(0.1, 0), 0.015, 32 + i), white, 0, -0.38, 0.01));
+  });
+  // yellow bandana: collar, front triangle, two flared tips
+  const collar = mesh(new THREE.CylinderGeometry(0.25, 0.28, 0.09, 8), yellow, 0, 0.99, 0); collar.scale.z = 0.85; body.add(collar);
+  const tri = (w, h) => { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(0, -h); s.lineTo(-w / 2, 0); const geo = new THREE.ExtrudeGeometry(s, { depth: 0.04, bevelEnabled: false }); geo.translate(0, 0, -0.02); return geo; };
+  const front = mesh(tri(0.44, 0.26), yellow, 0, 1.01, 0.29); front.rotation.x = 0.22; body.add(front);
+  [0, 1].forEach(k => { const tip = mesh(tri(0.16, 0.3), yellow, 0.27, 1.02 - k * 0.04, -0.12 - k * 0.08); tip.rotation.set(0, -0.5 - k * 0.5, Math.PI / 2 + 0.25 - k * 0.35); body.add(tip); });
+  // green backpack with flap, buckle and shoulder straps
+  body.add(mesh(F(box(0.46, 0.46, 0.22), 0.025, 34), green, 0, 0.76, -0.36));
+  body.add(mesh(F(box(0.48, 0.15, 0.25), 0.02, 35), greenD, 0, 0.95, -0.36));
+  body.add(mesh(box(0.1, 0.06, 0.03), '#3f6e22', 0, 0.86, -0.49));
+  [-0.18, 0.18].forEach(x => body.add(mesh(box(0.07, 0.06, 0.56), greenD, x, 0.97, -0.08)));
+  // head
+  const head = new THREE.Group(); head.position.y = 1.47; body.add(head);
+  const skull = mesh(F(new THREE.IcosahedronGeometry(0.46, 1), 0.07, 40), black, 0, 0, 0); skull.scale.set(1.14, 0.92, 0.95); head.add(skull);
+  const muzzle = mesh(F(new THREE.IcosahedronGeometry(0.22, 1), 0.03, 41), white, 0, -0.17, 0.31); muzzle.scale.set(1.45, 0.85, 0.75); head.add(muzzle);
+  const chin = mesh(F(new THREE.IcosahedronGeometry(0.17, 0), 0.015, 42), white, 0, -0.27, 0.25); chin.scale.set(1.3, 0.6, 0.8); head.add(chin);
+  [-1, 1].forEach((sd, i) => {
+    const eye = new THREE.Group(); eye.position.set(sd * 0.19, 0.04, 0.38); eye.rotation.y = sd * 0.38; head.add(eye);
+    const iris = mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.04, 10), '#a6d83a', 0, 0, 0); iris.rotation.x = Math.PI / 2; eye.add(iris);
+    const pupil = mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.02, 10), '#111114', 0, 0, 0.022); pupil.rotation.x = Math.PI / 2; eye.add(pupil);
+    const glint = mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.01, 6), '#ffffff', -0.025, 0.03, 0.034); glint.rotation.x = Math.PI / 2; eye.add(glint);
+    const ear = mesh(F(new THREE.ConeGeometry(0.2, 0.42, 4), 0.02, 44 + i), black, sd * 0.3, 0.4, -0.04); ear.rotation.set(0, Math.PI / 4, -sd * 0.3); head.add(ear);
+    const inner = mesh(new THREE.ConeGeometry(0.13, 0.3, 3), pink, sd * 0.3, 0.38, 0.1); inner.scale.z = 0.3; inner.rotation.set(0.12, 0, -sd * 0.3); head.add(inner);
+  });
+  const nose = mesh(new THREE.ConeGeometry(0.04, 0.05, 3), pink, 0, -0.08, 0.5); nose.rotation.x = Math.PI; nose.position.z = 0.47; head.add(nose);
+  // tail: black, curls back and up, white tip
+  const tail = new THREE.Group(); tail.position.set(0.14, 0.5, -0.2); tail.rotation.y = 0.9; body.add(tail);
+  let parent = tail;
+  for (let k = 0; k < 6; k++) {
+    const seg = new THREE.Group(); seg.position.set(0, k ? 0.16 : 0, 0); seg.rotation.x = k === 0 ? -2.0 : (k < 3 ? 0.45 : 0.2); parent.add(seg);
+    seg.add(mesh(F(box(0.15 - k * 0.006, 0.19, 0.15 - k * 0.006), 0.012, 50 + k), black, 0, 0.08, 0)); parent = seg;
+  }
+  parent.add(mesh(F(new THREE.DodecahedronGeometry(0.15, 0), 0.03, 48), white, 0, 0.26, 0));
+  g.userData = { body, tail, head, legs, arms };
+  g.scale.setScalar(0.82);
   g.traverse(o => { if (o.isMesh) o.castShadow = true; });
   return g;
+}
+
+
+/* draw a small picture of the 3D Boba for the speech bubble */
+function snapAvatar() {
+  try {
+    const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    r.setSize(160, 160); r.outputColorSpace = THREE.SRGBColorSpace;
+    const s = new THREE.Scene(), b = makeBoba(); b.scale.setScalar(1); b.rotation.y = -0.35; s.add(b);
+    s.add(new THREE.HemisphereLight('#ffffff', '#8a9aa8', 1.3));
+    const l = new THREE.DirectionalLight('#fff4dc', 2); l.position.set(2, 3, 4); s.add(l);
+    const c = new THREE.PerspectiveCamera(30, 1, 0.1, 50); c.position.set(0.25, 1.4, 2.9); c.lookAt(0, 1.22, 0);
+    r.render(s, c);
+    const img = new Image(); img.src = r.domElement.toDataURL('image/png'); img.alt = ''; img.width = 56; img.height = 56;
+    const av = $('q-talk-av'); av.innerHTML = ''; av.appendChild(img);
+    r.dispose(); r.forceContextLoss();
+  } catch (e) { /* keep the drawn avatar */ }
 }
 
 /* ---------- labels drawn as HTML on top of the canvas ---------- */
@@ -559,6 +610,7 @@ function build() {
   scene.add(plane3d);
 
   boba = makeBoba(); scene.add(boba);
+  snapAvatar();
   marker = new THREE.Group();
   marker.add(mesh(new THREE.OctahedronGeometry(0.4, 0), '#ffd166', 0, 0, 0, { emissive: '#e0a400', emissiveIntensity: 0.45 }));
   scene.add(marker);
@@ -646,6 +698,8 @@ function tick() {
   } else {
     boba.userData.body.position.y = Math.abs(Math.sin(t * 2)) * 0.03;
   }
+  { const sw = walk ? Math.sin(walk.dist * 6.4) * 0.6 : 0, u = boba.userData;
+    u.legs[0].rotation.x = sw; u.legs[1].rotation.x = -sw; u.arms[0].rotation.x = -sw * 0.8; u.arms[1].rotation.x = sw * 0.8; }
   boba.userData.tail.rotation.z = Math.sin(t * 3) * 0.3;
   boba.userData.head.rotation.z = Math.sin(t * 1.3) * 0.06;
   // camera glide
