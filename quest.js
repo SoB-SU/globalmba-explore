@@ -538,7 +538,7 @@ function makeBoba() {
     const dome = (r, col, z, x, y) => { const m = mesh(new THREE.SphereGeometry(r, 12, 8), col, x || 0, y || 0, z); m.scale.z = 0.22; m.castShadow = false; eye.add(m); };
     dome(0.12, '#a6d83a', 0);
     if (STYLE === 'poly') { // cartoon eyes: thin green ring, big white centre, no highlights
-      dome(0.095, '#ffffff', 0.012);
+      dome(0.088, '#ffffff', 0.012, -sd * 0.022, -0.004); // white centre nudged toward the nose
     } else { dome(0.092, '#111114', 0.014); dome(0.028, '#ffffff', 0.032, -0.03, 0.035); }
   });
   const nh = onHead(0, 1.47 - 0.1, [muzzle]);
