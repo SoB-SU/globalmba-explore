@@ -631,7 +631,7 @@ function build() {
   const bgt = new THREE.CanvasTexture(bg); bgt.colorSpace = THREE.SRGBColorSpace; scene.background = bgt;
   if (!DIORAMA) scene.fog = new THREE.Fog(COL.sky2, 45, 110);
   const narrow = $('q-world').clientWidth < 700;
-  if (STYLE === 'iso') { camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 400); camera.position.set(34, 40, 28); }
+  if (STYLE === 'iso') { camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 400); camera.position.set(0, 40, 36); }
   else { camera = new THREE.PerspectiveCamera(40, 1, 0.1, 400); camera.position.set(0, narrow ? 25 : 18, narrow ? 28 : 20); }
   if (STYLE === 'ceramic') { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; }
 
