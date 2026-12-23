@@ -3,8 +3,6 @@
 import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 /* ======================= text ======================= */
 const UI = {
@@ -213,52 +211,10 @@ const COL = {
   trunk: '#8a5a3a', leaf: '#4f9b4a', leaf2: '#6cb653', white: '#f7f7f2', brick: '#c45a3f', roof: '#6b3a30', glass: '#9fd3f0', navy: '#1f3b73'
 };
 
-/* ---------- art styles (preview switcher) ---------- */
-const STYLES = ['poly', 'iso', 'clay', 'brick', 'ceramic', 'pixel'];
-let STYLE = new URLSearchParams(location.search).get('style');
-try { if (STYLE) localStorage.setItem('gmba-quest-style', STYLE); else STYLE = localStorage.getItem('gmba-quest-style'); } catch (e) {}
-if (STYLES.indexOf(STYLE) < 0) STYLE = 'poly';
-document.body.classList.add('st-' + STYLE);
-const SMOOTH = STYLE === 'clay' || STYLE === 'ceramic';
-const DIORAMA = { brick: 'square', ceramic: 'disc' }[STYLE] || null; // small world on a base instead of open sea
-const FACET = { poly: 1, iso: 0, clay: 0.7, brick: 0, ceramic: 0.12, pixel: 0.7 }[STYLE];
-Object.assign(COL, {
-  iso: { sky1: '#eceae6', sky2: '#eceae6', sea: '#8fd3dc', grass: '#a3d18c', grass2: '#8cc277', sand: '#f2dcae', leaf: '#5aa56a', leaf2: '#7cbf6c', rock: '#b8aa98', rock2: '#cbbfae' },
-  clay: { sky1: '#f2e3cf', sky2: '#efe0cb', sea: '#8cbfdc', grass: '#a2c47c', grass2: '#8fb46c', sand: '#e8cc9c', leaf: '#6e9d58', leaf2: '#8cb468', rock: '#a39383', rock2: '#b8a898', white: '#f3ece0' },
-  brick: { sky1: '#d4e6f6', sky2: '#eef4fa', sea: '#1f6fd1', grass: '#4bb34b', grass2: '#3f9e3f', sand: '#e4cd9e', leaf: '#237841', leaf2: '#4bb34b', rock: '#a0a5a9', rock2: '#6b6e70', trunk: '#7c5032' },
-  ceramic: { sky1: '#efe7dc', sky2: '#e3d6c4', sea: '#2f6fae', grass: '#7cb866', grass2: '#6aa856', sand: '#f0dcb4', leaf: '#3f8a52', leaf2: '#5ea860', rock: '#b9ab9b', rock2: '#d2c6b8', white: '#fbf8f2' },
-  pixel: { sky1: '#4aa3ff', sky2: '#a6dcff', sea: '#2b6fd6', grass: '#5cc04a', grass2: '#46a63a', sand: '#f4d68a', leaf: '#2f8f3a', leaf2: '#55b947', rock: '#8a8a9a', rock2: '#a8a8b8' }
-}[STYLE] || {});
-// soft fingerprint-like bumps for the clay look
-function clayTexture() {
-  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
-  x.fillStyle = '#808080'; x.fillRect(0, 0, 256, 256); const r = rnd(5);
-  for (let i = 0; i < 2600; i++) { x.fillStyle = 'rgba(' + (r() > 0.5 ? '255,255,255' : '0,0,0') + ',' + (0.04 + r() * 0.06) + ')'; x.beginPath(); x.arc(r() * 256, r() * 256, 1 + r() * 4, 0, 7); x.fill(); }
-  x.lineWidth = 1.2;
-  for (let p = 0; p < 7; p++) {
-    const cx = r() * 256, cy = r() * 256, a = r() * 3;
-    for (let k = 3; k < 34; k += 3) for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) {
-      x.strokeStyle = 'rgba(0,0,0,0.13)'; x.beginPath(); x.ellipse(cx + ox, cy + oy, k, k * 0.7, a, 0, Math.PI * 1.6); x.stroke();
-    }
-  }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
-}
-const TOON = (() => { if (STYLE !== 'pixel') return null; const d = new Uint8Array([90, 170, 255]); const t = new THREE.DataTexture(d, 3, 1, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
-const CLAYTEX = STYLE === 'clay' ? clayTexture() : null;
+/* ---------- low-poly materials ---------- */
 function makeMat(color, extra) {
   extra = extra || {};
-  const keep = {}; ['emissive', 'emissiveIntensity', 'side', 'transparent', 'opacity'].forEach(k => { if (k in extra) keep[k] = extra[k]; });
-  if (STYLE === 'pixel') return new THREE.MeshToonMaterial(Object.assign({ color, gradientMap: TOON }, keep));
-  if (STYLE === 'clay') return new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.78, metalness: 0, flatShading: false, bumpMap: CLAYTEX, bumpScale: 3.5 }, keep));
-  if (STYLE === 'ceramic') return new THREE.MeshPhysicalMaterial(Object.assign({ color, roughness: 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05, flatShading: false }, keep));
-  if (STYLE === 'brick') return new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.33, metalness: 0, flatShading: true }, keep));
   return new THREE.MeshStandardMaterial(Object.assign({ color, flatShading: true, roughness: 0.85, metalness: 0 }, extra));
-}
-// world-scale texture coordinates so clay bumps look the same size on every object
-function posUV(geo) {
-  const p = geo.attributes.position, uv = new Float32Array(p.count * 2);
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); uv[i * 2] = (x * 0.9 + z * 0.6) * 0.45; uv[i * 2 + 1] = (y * 0.9 + z * 0.35 + x * 0.2) * 0.45; }
-  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
 }
 const mats = {};
 function M(color, extra) {
@@ -269,7 +225,6 @@ function M(color, extra) {
 function rnd(seed) { let s = seed % 2147483647; if (s <= 0) s += 2147483646; return () => (s = s * 16807 % 2147483647, (s - 1) / 2147483646); }
 // rough up a geometry so every face catches the light a bit differently
 function facet(geo, amt, seed, keepTop) {
-  amt *= FACET;
   geo = geo.clone(); geo.deleteAttribute('normal'); geo.deleteAttribute('uv');
   geo = mergeVertices(geo, 0.001);
   const p = geo.attributes.position, r = rnd(seed || 7);
@@ -278,17 +233,16 @@ function facet(geo, amt, seed, keepTop) {
     const y = p.getY(i), flat = keepTop && Math.abs(y - top) < 1e-3;
     p.setXYZ(i, p.getX(i) + (r() - 0.5) * amt, flat ? y + (r() - 0.5) * amt * 0.15 : y + (r() - 0.5) * amt * 0.6, p.getZ(i) + (r() - 0.5) * amt);
   }
-  if (!SMOOTH) geo = geo.toNonIndexed();
+  geo = geo.toNonIndexed();
   geo.computeVertexNormals();
   return geo;
 }
 function mesh(geo, color, x, y, z, extra) {
-  if (CLAYTEX) posUV(geo);
   const m = new THREE.Mesh(geo, typeof color === 'string' ? M(color, extra) : color);
   m.position.set(x || 0, y || 0, z || 0); m.castShadow = true; m.receiveShadow = true;
   return m;
 }
-const box = (w, h, d) => SMOOTH ? new RoundedBoxGeometry(w, h, d, 3, Math.min(w, h, d) * 0.22) : new THREE.BoxGeometry(w, h, d);
+const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 
 let renderer, scene, camera, controls, sea, seaBase, clock, boba, raycaster, pointer, beam, plane3d, swimRing;
 const isletGroups = [], LANDS = []; // small scenery islands Boba can also visit
@@ -299,39 +253,21 @@ function tree(seed) {
   const r = rnd(seed), g = new THREE.Group(), tall = r() > 0.45, s = 0.75 + r() * 0.5;
   g.add(mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.5, 5), COL.trunk, 0, 0.25, 0));
   if (tall) {
-    g.add(mesh(facet(new THREE.ConeGeometry(0.55, 1.1, SMOOTH ? 12 : 6), 0.08, seed), r() > 0.5 ? COL.leaf : COL.leaf2, 0, 0.95, 0));
-    g.add(mesh(facet(new THREE.ConeGeometry(0.42, 0.8, SMOOTH ? 12 : 6), 0.06, seed + 1), COL.leaf2, 0, 1.45, 0));
+    g.add(mesh(facet(new THREE.ConeGeometry(0.55, 1.1, 6), 0.08, seed), r() > 0.5 ? COL.leaf : COL.leaf2, 0, 0.95, 0));
+    g.add(mesh(facet(new THREE.ConeGeometry(0.42, 0.8, 6), 0.06, seed + 1), COL.leaf2, 0, 1.45, 0));
   } else {
-    g.add(mesh(facet(new THREE.IcosahedronGeometry(0.55, SMOOTH ? 2 : 0), 0.12, seed), r() > 0.5 ? COL.leaf : COL.leaf2, 0, 0.95, 0));
+    g.add(mesh(facet(new THREE.IcosahedronGeometry(0.55, 0), 0.12, seed), r() > 0.5 ? COL.leaf : COL.leaf2, 0, 0.95, 0));
   }
   g.scale.setScalar(s); g.rotation.y = r() * 6;
   return g;
 }
-function rock(seed, s) { const m = mesh(facet(new THREE.DodecahedronGeometry(0.35, SMOOTH ? 1 : 0), 0.12, seed), rnd(seed)() > 0.5 ? COL.rock : COL.rock2, 0, 0, 0); m.scale.set(s, s * 0.7, s); return m; }
+function rock(seed, s) { const m = mesh(facet(new THREE.DodecahedronGeometry(0.35, 0), 0.12, seed), rnd(seed)() > 0.5 ? COL.rock : COL.rock2, 0, 0, 0); m.scale.set(s, s * 0.7, s); return m; }
 
-// toy-brick island: stacked plates with studs on top
-function studs(w, d, y, color, step) {
-  step = step || 0.42; const nx = Math.max(1, Math.floor(w / step)), nz = Math.max(1, Math.floor(d / step));
-  const im = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.12, 0.12, 0.1, 10), M(color), nx * nz), o = new THREE.Object3D();
-  let i = 0; for (let a = 0; a < nx; a++) for (let b = 0; b < nz; b++) { o.position.set(-w / 2 + (a + 0.5) * w / nx, y + 0.05, -d / 2 + (b + 0.5) * d / nz); o.updateMatrix(); im.setMatrixAt(i++, o.matrix); }
-  im.castShadow = true; im.receiveShadow = true; return im;
-}
-function brickIsland(r) {
-  const g = new THREE.Group(), s = r * 1.95;
-  g.add(mesh(box(s * 0.8, 1.2, s * 0.8), COL.rock2, 0, -1.6, 0));
-  g.add(mesh(box(s, 0.5, s), COL.rock, 0, -0.75, 0));
-  g.add(mesh(box(s * 1.08, 0.35, s * 1.08), COL.sand, 0, -0.32, 0));
-  g.add(studs(s * 1.08, s * 1.08, -0.15, COL.sand));
-  g.add(mesh(box(s * 0.9, 0.3, s * 0.9), COL.grass, 0, 0.15, 0));
-  g.add(studs(s * 0.9, s * 0.9, 0.3, COL.grass));
-  return g;
-}
 function islandBase(r, seed) {
-  if (STYLE === 'brick') return brickIsland(r);
   const g = new THREE.Group();
-  g.add(mesh(facet(new THREE.CylinderGeometry(r * 1.1, r * 0.55, 2.4, SMOOTH ? 22 : 9, 2), 0.35, seed), COL.rock, 0, -1.75, 0));
-  g.add(mesh(facet(new THREE.CylinderGeometry(r * 1.12, r * 1.2, 0.5, SMOOTH ? 24 : 10, SMOOTH ? 2 : 1), 0.3, seed + 1, true), COL.sand, 0, -0.35, 0));
-  g.add(mesh(facet(new THREE.CylinderGeometry(r * 0.9, r * 0.98, 0.5, SMOOTH ? 22 : 9, SMOOTH ? 2 : 1), 0.28, seed + 2, true), COL.grass, 0, 0.05, 0));
+  g.add(mesh(facet(new THREE.CylinderGeometry(r * 1.1, r * 0.55, 2.4, 9, 2), 0.35, seed), COL.rock, 0, -1.75, 0));
+  g.add(mesh(facet(new THREE.CylinderGeometry(r * 1.12, r * 1.2, 0.5, 10, 1), 0.3, seed + 1, true), COL.sand, 0, -0.35, 0));
+  g.add(mesh(facet(new THREE.CylinderGeometry(r * 0.9, r * 0.98, 0.5, 9, 1), 0.28, seed + 2, true), COL.grass, 0, 0.05, 0));
   const r2 = rnd(seed + 3);
   for (let k = 0; k < 5; k++) { const a = r2() * 6.28, d = r * (1.05 + r2() * 0.12); const rk = rock(seed + k, 0.6 + r2() * 0.8); rk.position.set(Math.cos(a) * d, -0.15, Math.sin(a) * d); g.add(rk); }
   return g;
@@ -482,12 +418,11 @@ const LANDMARK = {
 };
 
 /* ---------- Boba the cat, made of polygons ---------- */
-// isometric style: a round, all-black cartoon cat (cream eyes, pink ears and nose, tail wrapped around)
+// a round, all-black cartoon cat (cream eyes, pink ears and nose, tail behind)
 function makeChubbyCat() {
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
-  const fur = '#3b3337', fur2 = '#463e42', pink = '#efa3a8', soft = { flatShading: false, roughness: 0.75 };
-  // same cat in every style: materials and roundness follow the current style
-  const CM = col => STYLE === 'iso' ? M(col, soft) : M(col), DET = { poly: 1, brick: 2, pixel: 1 }[STYLE] || 3;
+  const fur = '#3b3337', fur2 = '#463e42', pink = '#efa3a8';
+  const CM = col => M(col), DET = 1; // low-poly: faceted balls, flat shading
   const S = (geo, col, x, y, z) => mesh(geo, CM(col), x, y, z);
   const ball = (r, d) => new THREE.IcosahedronGeometry(r, d == null ? DET : Math.min(d, DET));
   const torso = S(ball(0.5), fur, 0, 0.47, 0); torso.scale.set(1.15, 0.95, 0.92); body.add(torso);
@@ -514,7 +449,6 @@ function makeChubbyCat() {
     const ear = S(earGeo(1.08), fur, sd * 0.37, 0.31, -0.06); ear.rotation.set(0, 0, -sd * 0.42); ear.scale.z = 0.7; head.add(ear);
     const inner = S(earGeo(0.68), pink, sd * 0.39, 0.35, 0.02); inner.rotation.set(0.15, 0, -sd * 0.42); inner.scale.z = 0.35; head.add(inner);
   });
-  if (STYLE === 'brick') head.add(S(new THREE.CylinderGeometry(0.13, 0.13, 0.08, 16), fur, 0, 0.55, 0)); // toy-brick stud on top
   head.updateMatrixWorld(true);
   const rc = new THREE.Raycaster(), onHead = (x, y) => {
     rc.set(new THREE.Vector3(x, 1.1 + y, 3), new THREE.Vector3(0, 0, -1));
@@ -588,7 +522,6 @@ function relabel(skipPanel) {
   $('q-bar').style.width = (clearedCount() / PLAY.length * 100) + '%';
   $('q-focus').lastChild.textContent = ' ' + u.focus; $('q-reset').lastChild.textContent = ' ' + u.reset;
   $('q-hint').textContent = u.hint;
-  renderStyles();
   if (!skipPanel && !$('q-panel').hidden && openId) openLevel(BY[openId], true);
   islandGroups.forEach(g => setLocked(g, !unlocked(BY[g.userData.id])));
 }
@@ -600,37 +533,27 @@ function setLocked(g, lock) {
 /* ---------- build everything ---------- */
 function build() {
   const canvas = $('q-canvas');
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: STYLE !== 'pixel' });
-  renderer.setPixelRatio(STYLE === 'pixel' ? 0.3 : Math.min(2, window.devicePixelRatio || 1));
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   scene = new THREE.Scene();
   const bg = document.createElement('canvas'); bg.width = 2; bg.height = 256;
   const cx = bg.getContext('2d'), gr = cx.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, COL.sky1); gr.addColorStop(1, COL.sky2);
   cx.fillStyle = gr; cx.fillRect(0, 0, 2, 256);
-  if (STYLE === 'pixel') { const a = new THREE.Color(COL.sky1), b = new THREE.Color(COL.sky2); for (let k = 0; k < 6; k++) { cx.fillStyle = '#' + a.clone().lerp(b, k / 5).getHexString(); cx.fillRect(0, k * 256 / 6, 2, 256 / 6 + 1); } }
   const bgt = new THREE.CanvasTexture(bg); bgt.colorSpace = THREE.SRGBColorSpace; scene.background = bgt;
-  if (!DIORAMA && STYLE !== 'iso') scene.fog = new THREE.Fog(COL.sky2, 45, 110);
+  scene.fog = new THREE.Fog(COL.sky2, 45, 110);
   const narrow = $('q-world').clientWidth < 700;
-  if (STYLE === 'iso') { camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 400); camera.position.set(0, 40, 36); }
-  else { camera = new THREE.PerspectiveCamera(40, 1, 0.1, 400); camera.position.set(0, narrow ? 25 : 18, narrow ? 28 : 20); }
-  if (STYLE === 'ceramic') { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; }
+  camera = new THREE.PerspectiveCamera(40, 1, 0.1, 400); camera.position.set(0, narrow ? 25 : 18, narrow ? 28 : 20);
 
-  scene.add(new THREE.HemisphereLight('#e8f6ff', '#5f8a5a', STYLE === 'ceramic' ? 0.5 : STYLE === 'iso' ? 1.7 : STYLE === 'clay' ? 1.6 : 1.1));
-  const sun = new THREE.DirectionalLight(STYLE === 'clay' ? '#ffe6c4' : '#fff4dc', STYLE === 'ceramic' ? 1.6 : 2.1); sun.position.set(14, 26, 12); sun.castShadow = true;
+  scene.add(new THREE.HemisphereLight('#e8f6ff', '#5f8a5a', 1.1));
+  const sun = new THREE.DirectionalLight('#fff4dc', 2.1); sun.position.set(14, 26, 12); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 90 });
   sun.target.position.set(0, 0, -20); scene.add(sun, sun.target);
 
   // faceted sea
-  const sg = DIORAMA === 'square' ? new THREE.PlaneGeometry(46, 46, 30, 30) : DIORAMA === 'disc' ? new THREE.RingGeometry(0.01, 24, 72, 24) : new THREE.PlaneGeometry(220, 220, 70, 70); sg.rotateX(-Math.PI / 2);
-  sea = new THREE.Mesh(SMOOTH ? sg : sg.toNonIndexed(), M(COL.sea, { roughness: 0.55 })); sea.position.set(0, -0.6, DIORAMA ? RING.z : -20); sea.receiveShadow = true;
-  if (DIORAMA) { // the base the little world stands on
-    const base = DIORAMA === 'disc' ? mesh(new THREE.CylinderGeometry(24.6, 25.6, 2.2, 72), COL.white, 0, -2.0, RING.z) : mesh(box(46, 3, 46), STYLE === 'brick' ? '#1a5fb4' : '#6aaebb', 0, -2.15, RING.z);
-    scene.add(base);
-    if (STYLE === 'brick') { const st = studs(46, 46, -0.6, COL.sea, 0.9); st.position.z = RING.z; scene.add(st); }
-    if (DIORAMA === 'disc') { const rim = mesh(new THREE.TorusGeometry(24.4, 0.55, 12, 120), COL.white, 0, -0.7, RING.z); rim.rotation.x = Math.PI / 2; scene.add(rim); }
-    if (STYLE === 'iso') scene.add(mesh(box(46.4, 0.5, 46.4), '#d9cfc0', 0, -3.9, RING.z));
-  }
+  const sg = new THREE.PlaneGeometry(220, 220, 70, 70); sg.rotateX(-Math.PI / 2);
+  sea = new THREE.Mesh(sg.toNonIndexed(), M(COL.sea, { roughness: 0.55 })); sea.position.set(0, -0.6, -20); sea.receiveShadow = true;
   seaBase = Float32Array.from(sea.geometry.attributes.position.array); scene.add(sea);
 
   // islands
@@ -658,11 +581,9 @@ function build() {
 
   // scenery: islets, mountains, Taipei skyline, clouds, boats
   const r = rnd(99);
-  if (!DIORAMA) {
   [[-24, -4, 2], [24, -10, 2.4], [-25, -24, 1.6], [25, -30, 2], [-20, -40, 2.2], [20, 7, 1.4], [-17, 9, 1.2], [14, -44, 1.6]].forEach(([x, z, s], k) => {
     const g = new THREE.Group(); g.position.set(x, 0, z); g.add(islandBase(s, 300 + k * 7)); addTrees(g, s, 400 + k, () => false); scene.add(g); isletGroups.push(g); LANDS.push({ x, z, r: s });
   });
-  if (STYLE !== 'iso') { // far mountains, skyline and clouds do not suit the flat isometric camera
   for (let k = 0; k < 9; k++) {
     const m = mesh(facet(new THREE.ConeGeometry(8 + r() * 7, 10 + r() * 9, 7), 1.2, 500 + k), k % 2 ? '#6e9f7a' : '#5a8c6a', -60 + k * 15 + r() * 6, 2, -100 - r() * 10);
     scene.add(m);
@@ -678,9 +599,7 @@ function build() {
     c.position.set(-40 + r() * 80, 15 + r() * 4, -30 - r() * 45); c.scale.setScalar(0.7); c.userData.v = 0.4 + r() * 0.5; c.traverse(o => { o.castShadow = false; });
     clouds.push(c); scene.add(c);
   }
-  }
-  }
-  [[0, 4, '#f59aa6'], [0, -31, '#ffd166'], [-20, -30, '#7fd3f0'], [19, 3, '#9be29b']].filter(p => !DIORAMA || (Math.abs(p[0]) < 18 && Math.abs(p[1] - RING.z) < 18)).forEach(([x, z, sail], k) => {
+  [[0, 4, '#f59aa6'], [0, -31, '#ffd166'], [-20, -30, '#7fd3f0'], [19, 3, '#9be29b']].forEach(([x, z, sail], k) => {
     const b = new THREE.Group();
     b.add(mesh(box(1.3, 0.3, 0.5), '#9b5a35', 0, 0, 0));
     b.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.5, 4), '#6b4a33', 0, 0.85, 0));
@@ -701,7 +620,6 @@ function build() {
   controls = new MapControls(camera, renderer.domElement);
   controls.enableDamping = true; controls.dampingFactor = 0.08; controls.screenSpacePanning = false;
   controls.minDistance = 8; controls.maxDistance = 45; controls.maxPolarAngle = 1.15; controls.minPolarAngle = 0.5;
-  if (STYLE === 'iso') { controls.minZoom = 0.6; controls.maxZoom = 3; }
   controls.target.set(0, 0, -6);
   controls.addEventListener('change', () => { // keep the camera over the islands
     const t = controls.target;
@@ -739,8 +657,7 @@ function build() {
 function resize() {
   const w = $('q-world').clientWidth, h = $('q-world').clientHeight;
   renderer.setSize(w, h, false);
-  if (camera.isOrthographicCamera) { const vh = w < 700 ? 50 : 38, a = w / h; Object.assign(camera, { left: -vh * a / 2, right: vh * a / 2, top: vh / 2, bottom: -vh / 2 }); }
-  else { camera.aspect = w / h; camera.fov = w < 700 ? 52 : 40; }
+  camera.aspect = w / h; camera.fov = w < 700 ? 52 : 40;
   camera.updateProjectionMatrix();
 }
 
@@ -788,7 +705,7 @@ let jump = 0;
 function tick() {
   const dt = clock ? Math.min(0.05, clock.getDelta()) : 0.016, t = clock ? clock.elapsedTime : 0;
   // sea
-  if (!reduce && STYLE !== 'brick') {
+  if (!reduce) {
     const p = sea.geometry.attributes.position.array;
     for (let i = 0; i < p.length; i += 3) { const x = seaBase[i], z = seaBase[i + 2]; p[i + 1] = Math.sin(x * 0.45 + t * 1.2) * 0.12 + Math.cos(z * 0.5 + t * 0.9) * 0.12; }
     sea.geometry.attributes.position.needsUpdate = true; sea.geometry.computeVertexNormals();
@@ -972,11 +889,6 @@ function bindUI() {
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { if (!$('q-cert').hidden) $('q-cert').hidden = true; else if (openId) closePanel(); }
   });
-}
-const STYLE_NAMES = { poly: ['Low-poly', '低多邊形'], iso: ['Isometric', '等角插畫'], clay: ['Clay', '黏土定格'], brick: ['Bricks', '積木玩具'], ceramic: ['Ceramic', '陶瓷公仔'], pixel: ['Pixel', '像素'] };
-function renderStyles() {
-  const z = L() === 'zh' ? 1 : 0;
-  $('q-styles').innerHTML = '<span>' + (z ? '風格' : 'Style') + '</span>' + STYLES.map(s => '<a href="?style=' + s + '"' + (s === STYLE ? ' aria-current="true"' : '') + '>' + STYLE_NAMES[s][z] + '</a>').join('');
 }
 function fallback() {
   const u = U();
