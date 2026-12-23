@@ -11,7 +11,7 @@ const UI = {
     cleared: 'Levels cleared', stars: 'Stars', focus: 'Go to my level', reset: 'Start over',
     resetQ: 'Start over? Your stars and cleared levels will be erased.',
     level: 'Level {n}', locked: 'Locked', lockedMsg: 'Clear the level before to unlock this island.',
-    brief: 'Mission briefing', briefSub: 'Read these first. Tap one to open the full guide.',
+    brief: 'Mission briefing', briefSub: 'Tap a card to show or hide the details.',
     start: 'Start the challenge', open: 'Open the full guide', close: 'Close',
     qOf: 'Question {n} of {t}', next: 'Next', finish: 'See my result', right: 'Correct!', wrong: 'Not quite.',
     passT: 'Level cleared!', failT: 'Almost there!', score: 'You got {c} of {t} right.',
@@ -32,7 +32,7 @@ const UI = {
     cleared: '已通關', stars: '星星', focus: '前往目前關卡', reset: '重新開始',
     resetQ: '確定要重新開始嗎？星星和通關紀錄都會清除。',
     level: '第 {n} 關', locked: '未解鎖', lockedMsg: '先通過前一關，才能解鎖這座島。',
-    brief: '任務簡報', briefSub: '先看這些重點，點一下可以打開完整說明。',
+    brief: '任務簡報', briefSub: '點一下卡片即可展開或收合詳細內容。',
     start: '開始挑戰', open: '打開完整說明', close: '關閉',
     qOf: '第 {n} 題／共 {t} 題', next: '下一題', finish: '看結果', right: '答對了！', wrong: '差一點！',
     passT: '過關！', failT: '再接再厲！', score: '答對 {c} 題，共 {t} 題。',
@@ -798,11 +798,33 @@ function homeHTML() {
     '</ul><p><a class="q-link" href="' + ROUTE + '" target="_blank" rel="noopener">' + esc(u.route) + ' ↗</a></p>' +
     '<div class="q-act"><button class="q-btn" data-act="home">' + esc(u.go) + '</button></div>';
 }
+// which part of each guide page every briefing card shows when opened (see embed mode in main.js)
+const EMBED = {
+  before: ['#b-visa', '#b-weather', '#b-power', '#b-mobile', '#b-money'],
+  arrival: ['.way-h2|.tgrid', '#route-mrt', '#route-bus', '#route-taxi'],
+  daily: ['.dcard.intro', '[data-anchor=mrt]', '[data-anchor=bus]', '[data-anchor=youbike]'],
+  campus: ['.rg', '.addr', 'range:[data-i18n=imT]', 'range:[data-i18n=bmT]'],
+  help: ['range:#emergency', 'range:#medical', 'range:#insurance']
+};
+function toggleFact(btn) {
+  const li = btn.parentElement, box = li.querySelector('.q-fx-b'), open = btn.getAttribute('aria-expanded') !== 'true', l = BY[openId];
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false'); li.classList.toggle('open', open); box.hidden = !open;
+  btn.querySelector('i').textContent = open ? '\u2212' : '+';
+  if (open && !box.firstChild && l && EMBED[l.id]) {
+    const f = document.createElement('iframe'); f.className = 'q-fx-frame'; f.title = btn.querySelector('b').textContent; f.setAttribute('scrolling', 'no');
+    f.src = l.page + '?embed=' + encodeURIComponent(EMBED[l.id][+btn.dataset.fx]); box.appendChild(f);
+  }
+}
+// embedded guide parts report their height so each card grows to fit
+window.addEventListener('message', e => {
+  if (!e.data || !e.data.gmbaEmbedH) return;
+  document.querySelectorAll('.q-fx-frame').forEach(f => { if (f.contentWindow === e.source) f.style.height = e.data.gmbaEmbedH + 'px'; });
+});
 function briefHTML(l) {
   const u = U(), T = l[L()];
   return '<h3>' + esc(u.brief) + '</h3><p class="q-muted">' + esc(u.briefSub) + '</p><ul class="q-facts">' +
-    T.f.map(f => '<li><a href="' + l.page + (f[2].charAt(0) === '#' ? f[2] : '#find=' + encodeURIComponent(f[2])) + '"><b>' + esc(f[0]) + '</b><span>' + esc(f[1]) + '</span><i aria-hidden="true">→</i></a></li>').join('') +
-    '</ul><p class="q-muted">' + esc(fmt(u.needs, { p: PASS(l) })) + '</p><div class="q-act"><button class="q-btn" data-act="start">' + esc(u.start) + '</button><a class="q-btn ghost" href="' + l.page + '">' + esc(u.open) + '</a></div>';
+    T.f.map((f, k) => '<li class="q-fx"><button type="button" class="q-fx-h" aria-expanded="false" data-fx="' + k + '"><b>' + esc(f[0]) + '</b><span>' + esc(f[1]) + '</span><i aria-hidden="true">+</i></button><div class="q-fx-b" hidden></div></li>').join('') +
+    '</ul><p class="q-muted">' + esc(fmt(u.needs, { p: PASS(l) })) + '</p><div class="q-act"><button class="q-btn" data-act="start">' + esc(u.start) + '</button></div>';
 }
 function startRun(l) { run = { l, qs: questionsFor(l), i: 0, c: 0, picked: null }; renderQ(); }
 function renderQ() {
@@ -870,6 +892,7 @@ function bindUI() {
   $('q-reset').addEventListener('click', () => { if (confirm(U().resetQ)) { S = { stars: {} }; save(S); placeBobaAt(LEVELS[0]); focusOn(LEVELS[0]); relabel(); say(U().talk0, 'talk0'); } });
   $('q-talk-av').addEventListener('click', hopBoba);
   $('q-p-body').addEventListener('click', e => {
+    const fx = e.target.closest('.q-fx-h'); if (fx) return toggleFact(fx);
     const o = e.target.closest('[data-opt]'); if (o) return pick(+o.dataset.opt);
     const a = e.target.closest('[data-act]'); if (!a) return;
     const l = BY[openId], act = a.dataset.act;

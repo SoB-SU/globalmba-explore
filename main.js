@@ -587,3 +587,52 @@
     });
   }
 })();
+
+/* GlobalMBA Quest — embed mode: page.html?embed=<spec> shows only one part of the page,
+   so a quest island card can show the guide's own content (same styles, highlights and scripts).
+   spec: CSS selectors separated by "|"; "range:<sel>" = that heading plus everything after it up to the next heading of the same kind */
+(function () {
+  'use strict';
+  var m = location.search.match(/[?&]embed=([^&]+)/);
+  if (!m) return;
+  var spec; try { spec = decodeURIComponent(m[1]); } catch (e) { return; }
+  document.documentElement.classList.add('embed');
+  var st = document.createElement('style');
+  st.textContent = 'html.embed,html.embed body{background:transparent!important;margin:0;padding:0;overflow:hidden}' +
+    'html.embed body>*:not(main){display:none!important}html.embed main{padding:0!important;margin:0!important}' +
+    'html.embed .in{padding-left:2px!important;padding-right:2px!important;max-width:none!important}' +
+    'html.embed section{padding-top:0!important;padding-bottom:0!important;margin:0!important}html.embed .q-gone{display:none!important}';
+  document.head.appendChild(st);
+  function targets() {
+    var out = [];
+    spec.split('|').forEach(function (s) {
+      var range = s.indexOf('range:') === 0, sel = range ? s.slice(6) : s, el;
+      try { el = document.querySelector(sel); } catch (e) { el = null; }
+      if (!el) return;
+      out.push(el);
+      if (range) for (var n = el.nextElementSibling; n && !(n.tagName === el.tagName && n.className === el.className); n = n.nextElementSibling) out.push(n);
+    });
+    return out;
+  }
+  function apply() {
+    var keep = targets(); if (!keep.length) return;
+    var path = new Set();
+    keep.forEach(function (el) { for (var p = el; p && p !== document.body; p = p.parentElement) path.add(p); });
+    path.forEach(function (el) {
+      var par = el.parentElement; if (!par || par === document.body) return;
+      Array.prototype.forEach.call(par.children, function (c) { if (!path.has(c)) c.classList.add('q-gone'); });
+    });
+    var main = document.querySelector('main');
+    if (main) Array.prototype.forEach.call(main.children, function (c) { if (!path.has(c)) c.classList.add('q-gone'); });
+    send();
+  }
+  function send() { if (window.parent !== window) window.parent.postMessage({ gmbaEmbedH: Math.ceil(document.documentElement.scrollHeight) }, '*'); }
+  // links inside the embedded part open in a new tab so the quest stays put
+  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href]'); if (a && a.getAttribute('href').charAt(0) !== '#') a.target = '_blank'; });
+  document.addEventListener('DOMContentLoaded', function () {
+    apply();
+    if (window.ResizeObserver) new ResizeObserver(send).observe(document.body);
+    window.addEventListener('load', send);
+    document.addEventListener('gmba:langchange', function () { setTimeout(send, 50); });
+  });
+})();
