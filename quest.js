@@ -800,10 +800,13 @@ function build() {
     pointer.set((e.clientX - rc.left) / rc.width * 2 - 1, -(e.clientY - rc.top) / rc.height * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
     const hit = raycaster.intersectObjects(islandGroups.concat(isletGroups, [sea]), true)[0];
-    if (hit && hit.object.userData.lm) tapLevel(BY[hit.object.userData.level]); // a building: go there and open the level
-    else if (hit) { // anywhere else, land or water: Boba goes straight there
-      const l = BY[hit.object.userData.level] || null;
-      walkTo(l, null, new THREE.Vector3(Math.max(-60, Math.min(60, hit.point.x)), TOP, Math.max(-70, Math.min(40, hit.point.z))));
+    const lvl = hit && BY[hit.object.userData.level];
+    if (lvl && hit.object.userData.lm) tapLevel(lvl); // a building: go to the stand point and open the level
+    else if (lvl) { // anywhere on a level island: walk to that spot, then open its mission card
+      const dx = hit.point.x - lvl.x, dz = hit.point.z - lvl.z, d = Math.hypot(dx, dz), m = Math.min(1, lvl.r * 0.82 / (d || 1));
+      walkTo(lvl, () => openLevel(lvl), new THREE.Vector3(lvl.x + dx * m, TOP, lvl.z + dz * m));
+    } else if (hit) { // water or a scenery islet: Boba goes straight there
+      walkTo(null, null, new THREE.Vector3(Math.max(-60, Math.min(60, hit.point.x)), TOP, Math.max(-70, Math.min(40, hit.point.z))));
     }
     else if (raycaster.intersectObject(boba, true).length) hopBoba();
   });
