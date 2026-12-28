@@ -7,7 +7,7 @@ import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 /* ======================= text ======================= */
 const UI = {
   en: {
-    title: 'GlobalMBA Quest', sub: 'Explore the islands and get Taipei-ready',
+    title: 'GlobalMBA Program', sub: 'Explore the islands and get Taipei-ready',
     cleared: 'Levels cleared', stars: 'Stars', focus: 'Go to my level', reset: 'Start over',
     resetQ: 'Start over? Your stars and cleared levels will be erased.',
     level: 'Level {n}', locked: 'Locked', lockedMsg: 'Clear the level before to unlock this island.',
@@ -28,7 +28,7 @@ const UI = {
     loading: 'Loading the islands…'
   },
   zh: {
-    title: 'GlobalMBA 探索島', sub: '探索每一座島，準備好來台北',
+    title: 'GlobalMBA Program', sub: '探索每一座島，準備好來台北',
     cleared: '已通關', stars: '星星', focus: '前往目前關卡', reset: '重新開始',
     resetQ: '確定要重新開始嗎？星星和通關紀錄都會清除。',
     level: '第 {n} 關', locked: '未解鎖', lockedMsg: '先通過前一關，才能解鎖這座島。',

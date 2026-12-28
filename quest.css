@@ -213,3 +213,10 @@ body.q-open .q-talk{display:none}
 .q-zv-r::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #2a5d8a;box-shadow:0 1px 4px rgba(0,0,0,.3)}
 .q-zv-r::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #2a5d8a}
 @media (max-width:640px){.q-zv-r{width:80px}}
+
+/* header removed on the quest page: logo in the HUD, language switch top-right */
+.q-hud .q-logo{display:block;height:34px;width:auto;margin:0 0 10px}
+.q .q-top{display:flex;align-items:center;gap:8px;min-height:0;padding:0;margin:0;max-width:none}
+.q .q-top .lang{background:#fff;box-shadow:0 4px 0 rgba(20,48,77,.12),0 8px 18px rgba(20,48,77,.16)}
+.q .q-top .gs-open{margin:0;box-shadow:0 4px 0 rgba(20,48,77,.12),0 8px 18px rgba(20,48,77,.16)}
+@media (max-width:860px){ .q-hud{width:calc(100% - 192px);min-width:150px} .q-hud .q-logo{height:auto;width:100%;max-width:180px;margin-bottom:6px} .q .q-top{gap:6px} .q .q-top .gs-open{width:38px;height:38px} }
