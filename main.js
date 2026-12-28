@@ -661,7 +661,7 @@
         if (boxy && r.height > 0 && r.width > 0) top = Math.min(top, r.top + window.scrollY);
       });
     });
-    if (top !== Infinity && top > 0) main.style.setProperty('margin-top', (-top + 4) + 'px', 'important');
+    if (top !== Infinity) main.style.setProperty('margin-top', (-top + 4 + (keepEls.some(function (e) { return e.classList.contains('addr'); }) ? 10 : 0)) + 'px', 'important');
   }
   function send() { trimTop(); if (window.parent !== window) window.parent.postMessage({ gmbaEmbedH: Math.ceil(document.documentElement.scrollHeight) }, '*'); }
   // links inside the embedded part open in a new tab so the quest stays put
