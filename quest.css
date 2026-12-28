@@ -264,3 +264,4 @@ body.q-open .q-talk{display:none}
 .q-talk-aw{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px}
 .q-talk-name{text-shadow:none;padding:4px 10px;border-radius:12px 12px 4px 12px;background:rgba(255,255,255,.35);box-shadow:0 4px 14px rgba(20,48,77,.12);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .q-talk-name{background:rgba(255,255,255,.9)}
+.q-talk-name{order:-1}
