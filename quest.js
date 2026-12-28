@@ -796,7 +796,7 @@ function tapLevel(l) {
 }
 function shake(l) { const lab = labels.find(x => x.l === l); if (lab) { lab.el.classList.remove('shake'); void lab.el.offsetWidth; lab.el.classList.add('shake'); } }
 let talkKey = null;
-function say(text, key) { if (key) talkKey = key; else talkKey = null; const t = $('q-talk-t'); t.innerHTML = esc(text).replace(/\n/g, '<br>'); const b = $('q-talk'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+function say(text, key) { if (key) talkKey = key; else talkKey = null; const t = $('q-talk-t'); t.innerHTML = esc(text).replace(/\n/g, '<br>'); if (key === 'talk0') t.innerHTML += tryHTML(); const b = $('q-talk'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
 
 function openLevel(l, keep) {
   openId = l.id; const u = U(), T = l[L()];
@@ -951,12 +951,14 @@ const ASK_UI = {
     found: 'Here’s what I found:', none: 'Sorry, I couldn’t find that on the islands.',
     scu: 'Not what you need? Visit the Soochow University English website', scuUrl: 'https://www.scu.edu.tw/ENGLISH/', back: 'Go Back',
     listening: 'I’m listening…', noMic: 'Voice input isn’t supported in this browser. Please type your question.',
-    micErr: 'I didn’t catch that. Try again, or type your question.', micDenied: 'Microphone access is blocked. Please type your question.' },
+    micErr: 'I didn’t catch that. Try again, or type your question.', micDenied: 'Microphone access is blocked. Please type your question.',
+    tryT: 'Try:', tries: ['ambulance', 'EasyCard', 'office hours', 'typhoon', 'SIM card'] },
   zh: { ph: '有問題就問 Boba…', go: '送出', mic: '用語音提問', micStop: '停止聆聽',
     found: '我找到這些內容：', none: '抱歉，島上搜尋不到相關內容。',
     scu: '沒有找到需要的資訊？前往東吳大學官網', scuUrl: 'https://www.scu.edu.tw/', back: '返回',
     listening: '我在聽喔…', noMic: '這個瀏覽器不支援語音輸入，請改用打字提問。',
-    micErr: '沒聽清楚，請再試一次或改用打字。', micDenied: '麥克風權限被封鎖了，請改用打字提問。' }
+    micErr: '沒聽清楚，請再試一次或改用打字。', micDenied: '麥克風權限被封鎖了，請改用打字提問。',
+    tryT: '試試看：', tries: ['救護車', '悠遊卡', '辦公時間', '颱風', 'SIM 卡'] }
 };
 const AU = () => ASK_UI[L()];
 const ASK_SYN = {
@@ -1021,6 +1023,7 @@ function askSearch(q, docs) {
 }
 let askHits = [], askTerms = [], markFor = null;
 const hl = s => { let h = esc(s); askTerms.filter(t => t.length > 1).sort((a, b) => b.length - a.length).forEach(t => { h = h.replace(new RegExp('(' + esc(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![^<]*>)', 'gi'), '<mark>$1</mark>'); }); return h; };
+const tryHTML = () => { const a = AU(); return '<span class="q-try"><span>' + esc(a.tryT) + '</span>' + a.tries.map(x => '<button type="button" class="q-try-c" data-try="' + esc(x) + '">' + esc(x) + '</button>').join('') + '</span>'; };
 const chatBtn = () => '<button type="button" class="q-chat" data-chat="1"><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>' + esc(AU().back) + '</button>';
 function sayHTML(html) { talkKey = null; $('q-talk-t').innerHTML = html; const b = $('q-talk'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
 function ask(q) {
@@ -1079,7 +1082,7 @@ function bindAsk() {
   askLabels();
   $('q-ask').addEventListener('submit', e => { e.preventDefault(); ask($('q-ask-q').value); });
   $('q-ask-mic').addEventListener('click', askVoice);
-  $('q-talk-t').addEventListener('click', e => { if (e.target.closest('[data-chat]')) { $('q-ask-q').value = ''; askTerms = []; say(U().talk0, 'talk0'); return; } const b = e.target.closest('[data-ans]'); if (b && askHits[+b.dataset.ans]) goAnswer(askHits[+b.dataset.ans]); });
+  $('q-talk-t').addEventListener('click', e => { const tb = e.target.closest('[data-try]'); if (tb) { $('q-ask-q').value = tb.dataset.try; ask(tb.dataset.try); return; } if (e.target.closest('[data-chat]')) { $('q-ask-q').value = ''; askTerms = []; say(U().talk0, 'talk0'); return; } const b = e.target.closest('[data-ans]'); if (b && askHits[+b.dataset.ans]) goAnswer(askHits[+b.dataset.ans]); });
   document.addEventListener('gmba:langchange', () => { askLabels(); });
 }
 

@@ -540,7 +540,7 @@
   }
 
   document.addEventListener('gmba:langchange', function () {
-    if (!document.querySelector('.gs-open')) mount(); else labels();
+    /* site search button removed: Boba's ask box replaces it */
     if (!findTarget.done) { findTarget.done = true; setTimeout(findTarget, 60); }
   });
 })();
