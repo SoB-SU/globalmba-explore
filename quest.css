@@ -250,4 +250,4 @@ body.q-open .q-talk{display:none}
 .q-ask .q-try{border-top-color:rgba(20,48,77,.12)}
 /* HUD: a little more see-through than Boba's bubble */
 .q-hud{background:#fff;box-shadow:0 8px 0 rgba(20,48,77,.12),0 16px 30px rgba(20,48,77,.18);-webkit-backdrop-filter:none;backdrop-filter:none}
-.q-talk-av{background:rgba(255,255,255,.55);box-shadow:0 4px 14px rgba(20,48,77,.12);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.q-talk-av{background:rgba(255,255,255,.75);box-shadow:0 4px 14px rgba(20,48,77,.12);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
