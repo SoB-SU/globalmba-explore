@@ -509,7 +509,7 @@ function snapAvatar() {
     r.render(s, c);
     bobaPic = r.domElement.toDataURL('image/png'); document.querySelectorAll('.q-ck-boba').forEach(el => { el.innerHTML = bobaImg(); });
     const img = new Image(); img.src = r.domElement.toDataURL('image/png'); img.alt = ''; img.width = 56; img.height = 56;
-    const av = $('q-talk-av'); av.innerHTML = ''; av.appendChild(img);
+    const av = $('q-talk-av'); av.querySelectorAll('svg, img').forEach(x => x.remove()); av.appendChild(img);
     r.dispose(); r.forceContextLoss();
   } catch (e) { /* keep the drawn avatar */ }
 }
