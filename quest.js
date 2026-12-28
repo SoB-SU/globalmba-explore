@@ -347,7 +347,7 @@ const LANDMARK = {
     const b = mesh(new THREE.SphereGeometry(0.07, 6, 4), '#ff4d4d', 0, 3.15, 0, { emissive: '#ff2222', emissiveIntensity: 1 }); b.userData.beacon = true; tw.add(b);
     g.add(tw);
     // a parked plane, nose pointing right
-    const pl = new THREE.Group(); pl.position.set(0.75, TOP, 0.1); pl.rotation.y = 0.12;
+    const pl = new THREE.Group(); pl.position.set(0.95, TOP, 0.05); pl.rotation.y = 0.5;
     const Y = 0.5;
     const body = mesh(new THREE.CylinderGeometry(0.26, 0.26, 1.9, 8), COL.white, 0, Y, 0); body.rotation.z = Math.PI / 2; pl.add(body);
     const nose = mesh(new THREE.ConeGeometry(0.26, 0.45, 8), COL.white, 1.17, Y, 0); nose.rotation.z = -Math.PI / 2; pl.add(nose);
