@@ -171,3 +171,5 @@ body.q-open .q-talk{display:none}
 .q-fx-h.has-ic{padding-left:64px}
 .q-fx-h.has-ic .q-fx-ic{position:absolute;left:12px;top:12px;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center}
 .q-fx-ic svg{width:22px;height:22px}
+.q-btn.navy{background:linear-gradient(135deg,#14304d,#2a5d8a);color:#fff;box-shadow:0 5px 0 #0b1d31}
+.q-btn.navy:active{box-shadow:0 2px 0 #0b1d31}
