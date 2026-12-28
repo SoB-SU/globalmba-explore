@@ -114,7 +114,7 @@ const LEVELS = [
         ['就醫資訊', '校內醫療服務，以及兩個校區附近的醫院。', '#medical'],
         ['意外保險', '如何申請理賠，理賠大約需要一個月。', '#insurance']] } },
   { id: 'quiz', n: 6, c: '#e0a400', x: 0.5, z: -42.5, r: 3.4, page: 'quiz.html', final: true,
-    en: { t: 'Final Lighthouse', tag: 'The final challenge' }, zh: { t: '終點燈塔', tag: '最終挑戰' } }
+    en: { t: 'Quiz', tag: 'The final challenge' }, zh: { t: '測驗', tag: '最終挑戰' } }
 ];
 // the Checklist island sits in the middle; the six topic islands form a ring around it
 const RING = { x: 0, z: -13, r: 13 };
