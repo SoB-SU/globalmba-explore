@@ -16,7 +16,7 @@ const UI = {
     qOf: 'Question {n} of {t}', next: 'Next', finish: 'See my result', right: 'Correct!', wrong: 'Not quite.',
     passT: 'Level cleared!', failT: 'Almost there!', score: 'You got {c} of {t} right.',
     needs: 'You need {p} correct answers to clear this level.', retry: 'Try again', nextLvl: 'Next level', back: 'Back to the map',
-    homeIntro: 'Welcome to Taipei! Boba will guide you around six islands. Each one teaches you something you need before and after you arrive. Every island is open, so explore them in any order and open any topic you need.',
+    homeIntro: 'Welcome to Taipei!\nBoba will guide you around six islands.\nEach one teaches you something you need before and after you arrive. Every island is open, so explore them in any order and open any topic you need.',
     checklist: 'Your to-do list', route: 'Airport → campus route (Google Maps)', go: 'All done!', ckReset: 'Start over',
     finalIntro: 'The final challenge mixes questions from every island. Get {p} of {t} right to earn your certificate.',
     cert: 'Certificate', certT: 'Taipei-Ready Explorer', certB: 'has cleared every island of the GlobalMBA Quest at the School of Business, Soochow University.',
@@ -37,7 +37,7 @@ const UI = {
     qOf: '第 {n} 題／共 {t} 題', next: '下一題', finish: '看結果', right: '答對了！', wrong: '差一點！',
     passT: '過關！', failT: '再接再厲！', score: '答對 {c} 題，共 {t} 題。',
     needs: '答對 {p} 題才能過關。', retry: '再挑戰一次', nextLvl: '前往下一關', back: '回到地圖',
-    homeIntro: '歡迎來到台北！貓咪 Boba 會帶你走過六座島，每座島都會教你來台灣前後需要知道的事。所有島嶼都已開放，可以依任何順序探索，點開你需要的主題。',
+    homeIntro: '歡迎來到台北！\n貓咪 Boba 會帶你走過六座島。\n每座島都會教你來台灣前後需要知道的事。所有島嶼都已開放，可以依任何順序探索，點開你需要的主題。',
     checklist: '你的待辦清單', route: '機場到學校路線（Google 地圖）', go: '全部完成！', ckReset: '重新開始',
     finalIntro: '最終挑戰會混合每座島的題目，答對 {p} 題（共 {t} 題）就能拿到結業證書。',
     cert: '結業證書', certT: '台北生活準備完成', certB: '已完成東吳大學商學院 GlobalMBA 闖關島的所有關卡。',
@@ -792,7 +792,7 @@ function openLevel(l, keep) {
 function closePanel() { $('q-panel').hidden = true; $('q-dim').hidden = true; openId = null; run = null; document.body.classList.remove('q-open'); }
 function homeHTML() {
   const u = U(); let ck = {}; try { ck = JSON.parse(localStorage.getItem(CK_KEY)) || {}; } catch (e) {}
-  return '<p class="q-intro">' + esc(u.homeIntro) + '</p><h3>' + esc(u.checklist) + '</h3><ul class="q-ck">' +
+  return '<p class="q-intro">' + esc(u.homeIntro).replace(/\n/g, '<br>') + '</p><h3>' + esc(u.checklist) + '</h3><ul class="q-ck">' +
     CK.map(c => '<li><label><input type="checkbox" data-ck="' + c[0] + '"' + (ck[c[0]] ? ' checked' : '') + '><span>' + esc(L() === 'zh' ? c[2] : c[1]) + '</span></label></li>').join('') +
     '</ul><div class="q-act"><button class="q-btn" data-act="home">' + esc(u.go) + '</button><button class="q-btn ghost" data-act="ckreset"><span aria-hidden="true" style="margin-right:6px">↺</span>' + esc(u.ckReset) + '</button></div>';
 }
