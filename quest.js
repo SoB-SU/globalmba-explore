@@ -18,7 +18,7 @@ const UI = {
     needs: 'You need {p} correct answers to clear this level.', retry: 'Try again', nextLvl: 'Next level', back: 'Back to the map',
     homeIntro: 'Welcome to Taipei!\nBoba will guide you around six islands.\nEach one teaches you something you need before and after you arrive. Every island is open, so explore them in any order and open any topic you need.',
     checklist: 'Your to-do list', route: 'Airport → campus route (Google Maps)', go: 'All done!', ckReset: 'Start over',
-    finalIntro: 'The final challenge mixes questions from every island. Get {p} of {t} right to earn your certificate.',
+    finalIntro: 'Test what you have learned on this website.',
     cert: 'Certificate', certT: 'Taipei-Ready Explorer', certB: 'has cleared every island of the GlobalMBA Quest at the School of Business, Soochow University.',
     certName: 'Your name', print: 'Print', allStars: 'Total stars',
     talk0: 'Hi, I’m Boba!\nEvery island is open, tap any one to explore.\nExplore whatever you need, in any order.', talkGo: 'Off we go!', talkLocked: 'That island is still locked. Clear the one before it first!',
@@ -39,7 +39,7 @@ const UI = {
     needs: '答對 {p} 題才能過關。', retry: '再挑戰一次', nextLvl: '前往下一關', back: '回到地圖',
     homeIntro: '歡迎來到台北！\n貓咪 Boba 會帶你走過六座島。\n每座島都會教你來台灣前後需要知道的事。所有島嶼都已開放，可以依任何順序探索，點開你需要的主題。',
     checklist: '你的待辦清單', route: '機場到學校路線（Google 地圖）', go: '全部完成！', ckReset: '重新開始',
-    finalIntro: '最終挑戰會混合每座島的題目，答對 {p} 題（共 {t} 題）就能拿到結業證書。',
+    finalIntro: '測驗一下你在這個網站學到了什麼。',
     cert: '結業證書', certT: '台北生活準備完成', certB: '已完成東吳大學商學院 GlobalMBA 闖關島的所有關卡。',
     certName: '你的名字', print: '列印', allStars: '星星總數',
     talk0: '嗨，我是 Boba！\n每座島都可以隨時點開探索。\n依照自己的需要自由探索吧。', talkGo: '出發囉！', talkLocked: '這座島還沒解鎖，先通過前一關吧！',
@@ -114,7 +114,7 @@ const LEVELS = [
         ['就醫資訊', '校內醫療服務，以及兩個校區附近的醫院。', '#medical'],
         ['意外保險', '如何申請理賠，理賠大約需要一個月。', '#insurance']] } },
   { id: 'quiz', n: 6, c: '#e0a400', x: 0.5, z: -42.5, r: 3.4, page: 'quiz.html', final: true,
-    en: { t: 'Quiz', tag: 'The final challenge' }, zh: { t: '測驗', tag: '最終挑戰' } }
+    en: { t: 'Quiz', tag: 'How ready are you for Taipei?' }, zh: { t: '測驗', tag: '你準備好來台北了嗎？' } }
 ];
 // the Checklist island sits in the middle; the six topic islands form a ring around it
 const RING = { x: 0, z: -13, r: 13 };
