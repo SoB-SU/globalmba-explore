@@ -315,3 +315,4 @@ body.q-open .q-talk{display:none}
 .q-addr-cp{display:inline-flex;align-items:center;gap:6px;margin-left:4px;padding:4px 14px;border:1.5px solid #a9cfe8;border-radius:999px;background:#fff;color:#0055a0;font:700 14px/1.5 var(--f);cursor:pointer;vertical-align:middle}
 .q-addr-cp:hover{background:#f0f7fc}
 .q-addr-cp.done{border-color:#18a36b;color:#138a5a}
+.q-addr-r{margin:6px 0 0;font-size:13px}

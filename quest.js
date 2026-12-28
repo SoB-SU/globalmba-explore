@@ -196,7 +196,7 @@ const ADDR_UI = {
 const CP_IC = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
 function addrHTML() {
   const a = ADDR_UI[L()];
-  return '<div class="q-addr"><span class="q-addr-k">' + esc(a.k) + '</span><h3>' + esc(a.n) + '</h3><p class="q-addr-a">' + esc(a.a) + ' <button type="button" class="q-addr-cp" data-copy="' + esc(a.a) + '">' + CP_IC + '<span>' + esc(a.cp) + '</span></button></p>' + (a.z ? '<p class="q-addr-z" lang="zh-Hant">' + esc(a.z) + '</p>' : '') + '</div>';
+  return '<div class="q-addr"><span class="q-addr-k">' + esc(a.k) + '</span><h3>' + esc(a.n) + '</h3><p class="q-addr-a">' + esc(a.a) + ' <button type="button" class="q-addr-cp" data-copy="' + esc(a.a) + '">' + CP_IC + '<span>' + esc(a.cp) + '</span></button></p>' + (a.z ? '<p class="q-addr-z" lang="zh-Hant">' + esc(a.z) + '</p>' : '') + '<p class="q-addr-r"><a class="q-link" href="' + ROUTE + '" target="_blank" rel="noopener">' + esc(U().route) + ' ↗</a></p></div>';
 }
 const ROUTE = 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent('33758桃園市大園區三石里航站南路9號') +
   '&destination=' + encodeURIComponent('100臺北市中正區建國里貴陽街一段56號') + '&travelmode=transit';
@@ -894,7 +894,7 @@ window.addEventListener('message', e => {
 });
 function briefHTML(l) {
   const u = U(), T = l[L()];
-  return '<p class="q-muted">' + esc(u.briefSub) + '</p>' + (l.id === 'arrival' ? '<p><a class="q-link" href="' + ROUTE + '" target="_blank" rel="noopener">' + esc(u.route) + ' ↗</a></p>' + addrHTML() : '') + '<ul class="q-facts" style="--lc:' + l.c + '">' +
+  return '<p class="q-muted">' + esc(u.briefSub) + '</p>' + (l.id === 'arrival' ? addrHTML() : '') + '<ul class="q-facts" style="--lc:' + l.c + '">' +
     T.f.map((f, k) => '<li class="q-fx"><button type="button" class="q-fx-h" aria-expanded="false" data-fx="' + k + '"><span class="q-fx-ic" aria-hidden="true"></span><b>' + esc(f[0]) + '</b><span>' + esc(f[1]) + '</span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#14304d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></i></button><div class="q-fx-b" hidden></div></li>').join('') +
     '</ul><div class="q-act"><button class="q-btn navy" data-act="top"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:4px"><path d="M12 19V5M6 11l6-6 6 6"/></svg>' + esc(u.toTop) + '</button><button class="q-btn ghost" data-act="collapse"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:4px"><path d="m7 11 5-5 5 5M7 18l5-5 5 5"/></svg>' + esc(u.collapse) + '</button></div>';
 }
