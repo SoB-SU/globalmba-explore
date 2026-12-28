@@ -794,7 +794,7 @@ function homeHTML() {
   const u = U(); let ck = {}; try { ck = JSON.parse(localStorage.getItem(CK_KEY)) || {}; } catch (e) {}
   return '<p class="q-intro">' + esc(u.homeIntro) + '</p><h3>' + esc(u.checklist) + '</h3><ul class="q-ck">' +
     CK.map(c => '<li><label><input type="checkbox" data-ck="' + c[0] + '"' + (ck[c[0]] ? ' checked' : '') + '><span>' + esc(L() === 'zh' ? c[2] : c[1]) + '</span></label></li>').join('') +
-    '</ul><div class="q-act"><button class="q-btn" data-act="home">' + esc(u.go) + '</button><button class="q-btn ghost" data-act="ckreset"><span aria-hidden="true">↺</span> ' + esc(u.ckReset) + '</button></div>';
+    '</ul><div class="q-act"><button class="q-btn" data-act="home">' + esc(u.go) + '</button><button class="q-btn ghost" data-act="ckreset"><span aria-hidden="true" style="margin-right:6px">↺</span>' + esc(u.ckReset) + '</button></div>';
 }
 // which part of each guide page every briefing card shows when opened (see embed mode in main.js)
 const EMBED = {
