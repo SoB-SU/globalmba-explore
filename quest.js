@@ -355,7 +355,7 @@ const LANDMARK = {
   },
   daily() {
     const g = new THREE.Group();
-    const bus = new THREE.Group(); bus.position.set(-0.3, 0, 0); bus.rotation.y = -0.25;
+    const bus = new THREE.Group(); bus.position.set(-0.3, TOP, 0); bus.rotation.y = -0.25;
     bus.add(mesh(box(2.2, 0.9, 0.9), COL.white, 0, 0.6, 0));
     bus.add(mesh(box(2.22, 0.22, 0.92), '#18a36b', 0, 0.42, 0));
     bus.add(mesh(box(2.0, 0.3, 0.02), '#2c4a5c', 0, 0.82, 0.46));
@@ -363,7 +363,7 @@ const LANDMARK = {
     [-0.7, 0.7].forEach(x => [0.42, -0.42].forEach(z => bus.add(mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.12, 8), '#333', x, 0.16, z))));
     bus.children.filter(c => c.geometry.type === 'CylinderGeometry').forEach(c => { c.rotation.x = Math.PI / 2; });
     g.add(bus);
-    const bike = new THREE.Group(); bike.position.set(1.3, 0, 0.7); bike.rotation.y = 0.6;
+    const bike = new THREE.Group(); bike.position.set(1.3, TOP, 0.7); bike.rotation.y = 0.6;
     [-0.3, 0.3].forEach(x => { const w = mesh(new THREE.TorusGeometry(0.2, 0.035, 4, 10), '#333', x, 0.22, 0); bike.add(w); });
     bike.add(mesh(box(0.6, 0.05, 0.05), '#f2b705', 0, 0.36, 0));
     bike.add(mesh(box(0.05, 0.3, 0.05), '#f2b705', -0.05, 0.5, 0));
