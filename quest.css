@@ -306,3 +306,12 @@ body.q-open .q-talk{display:none}
 .q-qz-sum h4{margin:8px 0 2px;font:800 16px var(--f);color:#14304d}
 .q-qz-sum p{margin:0;font-size:14px;line-height:1.5}
 .q-qz-sum .q-act{justify-content:center;margin-top:12px}
+/* campus address block in the Arrival panel */
+.q-addr{margin:4px 0 14px;padding:0 0 14px;border-bottom:1px solid #e3ebf2;font-family:var(--f)}
+.q-addr-k{display:block;font:800 12px/1 var(--f);letter-spacing:1.2px;text-transform:uppercase;color:#6b7785}
+.q-addr h3{margin:6px 0 6px;font:800 22px/1.2 var(--fh);color:#14304d}
+.q-addr-a{margin:0;font-size:15px;line-height:1.7;color:#4a5866}
+.q-addr-z{margin:2px 0 0;font-size:15px;color:#4a5866}
+.q-addr-cp{display:inline-flex;align-items:center;gap:6px;margin-left:4px;padding:4px 14px;border:1.5px solid #a9cfe8;border-radius:999px;background:#fff;color:#0055a0;font:700 14px/1.5 var(--f);cursor:pointer;vertical-align:middle}
+.q-addr-cp:hover{background:#f0f7fc}
+.q-addr-cp.done{border-color:#18a36b;color:#138a5a}

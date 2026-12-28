@@ -189,6 +189,15 @@ const CK = [
   ['wa', 'Join the GlobalMBA WhatsApp group', '加入 GlobalMBA WhatsApp 群組'],
   ['cash', 'Prepare Taiwan dollars (TWD) in cash for Accident Insurance', '準備新台幣現金支付意外保險費']
 ];
+const ADDR_UI = {
+  en: { k: 'Campus address', n: 'Downtown Campus', a: 'No. 56, Sec. 1, Guiyang St., Zhongzheng Dist., Taipei City', z: '臺北市中正區貴陽街一段56號', cp: 'Copy address', ok: 'Copied!' },
+  zh: { k: '校區地址', n: '城中校區', a: '臺北市中正區貴陽街一段56號', z: '', cp: '複製地址', ok: '已複製！' }
+};
+const CP_IC = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+function addrHTML() {
+  const a = ADDR_UI[L()];
+  return '<div class="q-addr"><span class="q-addr-k">' + esc(a.k) + '</span><h3>' + esc(a.n) + '</h3><p class="q-addr-a">' + esc(a.a) + ' <button type="button" class="q-addr-cp" data-copy="' + esc(a.a) + '">' + CP_IC + '<span>' + esc(a.cp) + '</span></button></p>' + (a.z ? '<p class="q-addr-z" lang="zh-Hant">' + esc(a.z) + '</p>' : '') + '</div>';
+}
 const ROUTE = 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent('33758桃園市大園區三石里航站南路9號') +
   '&destination=' + encodeURIComponent('100臺北市中正區建國里貴陽街一段56號') + '&travelmode=transit';
 
@@ -885,7 +894,7 @@ window.addEventListener('message', e => {
 });
 function briefHTML(l) {
   const u = U(), T = l[L()];
-  return '<p class="q-muted">' + esc(u.briefSub) + '</p>' + (l.id === 'arrival' ? '<p><a class="q-link" href="' + ROUTE + '" target="_blank" rel="noopener">' + esc(u.route) + ' ↗</a></p>' : '') + '<ul class="q-facts" style="--lc:' + l.c + '">' +
+  return '<p class="q-muted">' + esc(u.briefSub) + '</p>' + (l.id === 'arrival' ? '<p><a class="q-link" href="' + ROUTE + '" target="_blank" rel="noopener">' + esc(u.route) + ' ↗</a></p>' + addrHTML() : '') + '<ul class="q-facts" style="--lc:' + l.c + '">' +
     T.f.map((f, k) => '<li class="q-fx"><button type="button" class="q-fx-h" aria-expanded="false" data-fx="' + k + '"><span class="q-fx-ic" aria-hidden="true"></span><b>' + esc(f[0]) + '</b><span>' + esc(f[1]) + '</span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#14304d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></i></button><div class="q-fx-b" hidden></div></li>').join('') +
     '</ul><div class="q-act"><button class="q-btn navy" data-act="top"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:4px"><path d="M12 19V5M6 11l6-6 6 6"/></svg>' + esc(u.toTop) + '</button><button class="q-btn ghost" data-act="collapse"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:4px"><path d="m7 11 5-5 5 5M7 18l5-5 5 5"/></svg>' + esc(u.collapse) + '</button></div>';
 }
@@ -1306,6 +1315,7 @@ function bindUI() {
   $('q-talk-av').addEventListener('click', hopBoba);
   $('q-p-body').addEventListener('click', e => {
     if (openId === 'quiz' && quizClick(e)) return;
+    const cpb = e.target.closest('[data-copy]'); if (cpb) { const done = () => { const s = cpb.querySelector('span'); s.textContent = ADDR_UI[L()].ok; cpb.classList.add('done'); setTimeout(() => { s.textContent = ADDR_UI[L()].cp; cpb.classList.remove('done'); }, 1800); }; if (navigator.clipboard) navigator.clipboard.writeText(cpb.dataset.copy).then(done, done); else done(); return; }
     const fx = e.target.closest('.q-fx-h'); if (fx) return toggleFact(fx);
     const o = e.target.closest('[data-opt]'); if (o) return pick(+o.dataset.opt);
     const a = e.target.closest('[data-act]'); if (!a) return;
