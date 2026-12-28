@@ -355,7 +355,7 @@ const LANDMARK = {
   },
   daily() {
     const g = new THREE.Group();
-    const bus = new THREE.Group(); bus.position.set(-0.15, TOP, 0.6); bus.rotation.y = -0.25;
+    const bus = new THREE.Group(); bus.position.set(-0.6, TOP, 0.6); bus.rotation.y = -0.25;
     bus.add(mesh(box(2.2, 0.9, 0.9), COL.white, 0, 0.6, 0));
     bus.add(mesh(box(2.22, 0.22, 0.92), '#18a36b', 0, 0.42, 0));
     bus.add(mesh(box(2.0, 0.3, 0.02), '#2c4a5c', 0, 0.82, 0.46));
@@ -569,7 +569,7 @@ function build() {
       if (left.length) g.remove(left.shift());
       left.forEach((t, i) => t.position.set(-1.55 + i * 0.9, TOP, -1.75));
       // the front-right tree hid the bike: make it smaller
-      g.children.slice(nBefore).forEach(t => { if (t.position.x > 1 && t.position.z > 0.8) t.scale.setScalar(0.6); });
+      g.children.slice(nBefore).forEach(t => { if (t.position.x > 1 && t.position.z > 0.8) { t.scale.setScalar(0.6); t.position.z = 0.35; } });
     }
     // lock shown on locked islands
     const lock = new THREE.Group();
