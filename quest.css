@@ -237,3 +237,7 @@ body.q-open .q-talk{display:none}
 .q-logo-row{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #e3ebf2}
 .q-logo-bar{display:none}
 @media (max-width:860px){ .q-logo-row{padding-bottom:6px;margin-bottom:6px} }
+/* divider spans only the title's width (ends above the final "m") */
+.q-logo-row{border-bottom:0;padding-bottom:0}
+.q-hud h2#q-title{width:fit-content;max-width:100%;padding-top:10px;border-top:1px solid #e3ebf2}
+@media (max-width:860px){ .q-logo-row{padding-bottom:0} .q-hud h2#q-title{padding-top:6px} }
