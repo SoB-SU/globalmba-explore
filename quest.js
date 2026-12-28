@@ -796,7 +796,7 @@ function tapLevel(l) {
 }
 function shake(l) { const lab = labels.find(x => x.l === l); if (lab) { lab.el.classList.remove('shake'); void lab.el.offsetWidth; lab.el.classList.add('shake'); } }
 let talkKey = null;
-function say(text, key) { if (key) talkKey = key; else talkKey = null; const t = $('q-talk-t'); t.innerHTML = esc(text).replace(/\n/g, '<br>'); if (key === 'talk0') t.innerHTML += tryHTML(); const b = $('q-talk'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+function say(text, key) { if (key) talkKey = key; else talkKey = null; const t = $('q-talk-t'); t.innerHTML = esc(text).replace(/\n/g, '<br>'); const b = $('q-talk'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
 
 function openLevel(l, keep) {
   openId = l.id; const u = U(), T = l[L()];
@@ -1023,7 +1023,7 @@ function askSearch(q, docs) {
 }
 let askHits = [], askTerms = [], markFor = null;
 const hl = s => { let h = esc(s); askTerms.filter(t => t.length > 1).sort((a, b) => b.length - a.length).forEach(t => { h = h.replace(new RegExp('(' + esc(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![^<]*>)', 'gi'), '<mark>$1</mark>'); }); return h; };
-const tryHTML = () => { const a = AU(); return '<span class="q-try"><span>' + esc(a.tryT) + '</span>' + a.tries.map(x => '<button type="button" class="q-try-c" data-try="' + esc(x) + '">' + esc(x) + '</button>').join('') + '</span>'; };
+const tryHTML = () => { const a = AU(); return '<span class="q-try-l">' + esc(a.tryT) + '</span>' + a.tries.map(x => '<button type="button" class="q-try-c" data-try="' + esc(x) + '">' + esc(x) + '</button>').join(''); };
 const chatBtn = () => '<button type="button" class="q-chat" data-chat="1"><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>' + esc(AU().back) + '</button>';
 function sayHTML(html) { talkKey = null; $('q-talk-t').innerHTML = html; const b = $('q-talk'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
 function ask(q) {
@@ -1074,15 +1074,16 @@ function askVoice() {
   try { askRec.start(); } catch (e) { askRec = null; say(a.micErr); }
 }
 function askLabels() {
-  const a = AU(); $('q-ask-q').placeholder = a.ph; $('q-ask-q').setAttribute('aria-label', a.ph);
+  const a = AU(); $('q-ask-q').placeholder = a.ph; $('q-ask-q').setAttribute('aria-label', a.ph); $('q-ask-try').innerHTML = tryHTML();
   $('q-ask-mic').setAttribute('aria-label', askRec ? a.micStop : a.mic); $('q-ask-mic').title = a.mic;
   $('q-ask-go').setAttribute('aria-label', a.go); $('q-ask-go').title = a.go;
 }
 function bindAsk() {
+  $('q-ask-try').addEventListener('click', e => { const tb = e.target.closest('[data-try]'); if (tb) { $('q-ask-q').value = tb.dataset.try; ask(tb.dataset.try); } });
   askLabels();
   $('q-ask').addEventListener('submit', e => { e.preventDefault(); ask($('q-ask-q').value); });
   $('q-ask-mic').addEventListener('click', askVoice);
-  $('q-talk-t').addEventListener('click', e => { const tb = e.target.closest('[data-try]'); if (tb) { $('q-ask-q').value = tb.dataset.try; ask(tb.dataset.try); return; } if (e.target.closest('[data-chat]')) { $('q-ask-q').value = ''; askTerms = []; say(U().talk0, 'talk0'); return; } const b = e.target.closest('[data-ans]'); if (b && askHits[+b.dataset.ans]) goAnswer(askHits[+b.dataset.ans]); });
+  $('q-talk-t').addEventListener('click', e => { if (e.target.closest('[data-chat]')) { $('q-ask-q').value = ''; askTerms = []; say(U().talk0, 'talk0'); return; } const b = e.target.closest('[data-ans]'); if (b && askHits[+b.dataset.ans]) goAnswer(askHits[+b.dataset.ans]); });
   document.addEventListener('gmba:langchange', () => { askLabels(); });
 }
 

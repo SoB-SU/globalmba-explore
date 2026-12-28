@@ -223,3 +223,7 @@ body.q-open .q-talk{display:none}
 .q-try{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font:600 12px/1 var(--f);color:var(--soft)}
 .q-try-c{padding:6px 10px;border:1px solid #c9d7e3;border-radius:999px;background:#f3f7fb;color:#14304d;font:700 12px/1 var(--f);cursor:pointer}
 .q-try-c:hover{background:#e3ebf2;border-color:#9fb5c9}
+/* Try keywords live inside the ask box */
+.q-ask{flex-wrap:wrap;border-radius:22px}
+.q-ask .q-try{flex:1 0 100%;margin:2px 0 4px;padding-top:7px;border-top:1px solid #e3ebf2;gap:5px}
+.q-ask .q-try-c{width:auto;height:auto;border-radius:999px;display:inline-block;padding:5px 9px}
