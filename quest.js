@@ -531,7 +531,7 @@ function relabel(skipPanel) {
     el.setAttribute('aria-label', (l.n ? fmt(u.level, { n: l.n }) + ' ' : '') + t + (ok ? '' : ' · ' + u.locked));
   });
   $('q-title').textContent = u.title; $('q-sub').textContent = u.sub;
-  $('q-reset').lastChild.textContent = ' ' + u.reset;
+  if ($('q-reset')) $('q-reset').lastChild.textContent = ' ' + u.reset;
   $('q-hint').textContent = u.hint;
   if (!skipPanel && !$('q-panel').hidden && openId) openLevel(BY[openId], true);
   islandGroups.forEach(g => setLocked(g, !unlocked(BY[g.userData.id])));
@@ -1160,7 +1160,7 @@ function bindUI() {
   bindAsk();
   $('q-p-x').addEventListener('click', closePanel);
   $('q-dim').addEventListener('click', closePanel);
-  $('q-reset').addEventListener('click', () => { if (confirm(U().resetQ)) { S = { stars: {} }; save(S); placeBobaAt(LEVELS[0]); focusOn(LEVELS[0]); relabel(); say(U().talk0, 'talk0'); } });
+  if ($('q-reset')) $('q-reset').addEventListener('click', () => { if (confirm(U().resetQ)) { S = { stars: {} }; save(S); placeBobaAt(LEVELS[0]); focusOn(LEVELS[0]); relabel(); say(U().talk0, 'talk0'); } });
   $('q-talk-av').addEventListener('click', hopBoba);
   $('q-p-body').addEventListener('click', e => {
     const fx = e.target.closest('.q-fx-h'); if (fx) return toggleFact(fx);
