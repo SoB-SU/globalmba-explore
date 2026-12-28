@@ -1043,7 +1043,7 @@ function ask(q) {
 function goAnswer(d) {
   // show the answer right away; Boba hops over to that island afterwards
   if (!unlocked(d.l)) { tapLevel(d.l); return; }
-  openLevel(d.l);
+  openLevel(d.l); $('q-ask-q').blur();
   setTimeout(() => walkTo(d.l), 400);
   if (d.k < 0) return;
   let tries = 0, t = 0;
@@ -1084,6 +1084,7 @@ function askLabels() {
   $('q-ask-go').setAttribute('aria-label', a.go); $('q-ask-go').title = a.go;
 }
 function bindAsk() {
+  $('q-talk-t').addEventListener('mousedown', e => { if (e.target.closest('[data-ans],[data-chat]')) e.preventDefault(); });
   $('q-ask-try').addEventListener('mousedown', e => { if (e.target.closest('[data-try]')) e.preventDefault(); });
   $('q-ask-try').addEventListener('click', e => { const tb = e.target.closest('[data-try]'); if (tb) { $('q-ask-q').value = tb.dataset.try; ask(tb.dataset.try); } });
   askLabels();
