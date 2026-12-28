@@ -809,7 +809,6 @@ const EMBED = {
 function toggleFact(btn) {
   const li = btn.parentElement, box = li.querySelector('.q-fx-b'), open = btn.getAttribute('aria-expanded') !== 'true', l = BY[openId];
   btn.setAttribute('aria-expanded', open ? 'true' : 'false'); li.classList.toggle('open', open); box.hidden = !open;
-  btn.querySelector('i').textContent = open ? '\u2227' : '\u2228';
   if (open && !box.firstChild && l && EMBED[l.id]) {
     const f = document.createElement('iframe'); f.className = 'q-fx-frame'; f.title = btn.querySelector('b').textContent; f.setAttribute('scrolling', 'no');
     f.src = l.page + '?embed=' + encodeURIComponent(EMBED[l.id][+btn.dataset.fx]); box.appendChild(f);
@@ -823,7 +822,7 @@ window.addEventListener('message', e => {
 function briefHTML(l) {
   const u = U(), T = l[L()];
   return '<h3>' + esc(u.brief) + '</h3><p class="q-muted">' + esc(u.briefSub) + '</p><ul class="q-facts">' +
-    T.f.map((f, k) => '<li class="q-fx"><button type="button" class="q-fx-h" aria-expanded="false" data-fx="' + k + '"><b>' + esc(f[0]) + '</b><span>' + esc(f[1]) + '</span><i aria-hidden="true">\u2228</i></button><div class="q-fx-b" hidden></div></li>').join('') +
+    T.f.map((f, k) => '<li class="q-fx"><button type="button" class="q-fx-h" aria-expanded="false" data-fx="' + k + '"><b>' + esc(f[0]) + '</b><span>' + esc(f[1]) + '</span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></i></button><div class="q-fx-b" hidden></div></li>').join('') +
     '</ul><p class="q-muted">' + esc(fmt(u.needs, { p: PASS(l) })) + '</p><div class="q-act"><button class="q-btn" data-act="start">' + esc(u.start) + '</button></div>';
 }
 function startRun(l) { run = { l, qs: questionsFor(l), i: 0, c: 0, picked: null }; renderQ(); }
