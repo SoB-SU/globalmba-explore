@@ -319,3 +319,4 @@ body.q-open .q-talk{display:none}
 .q-addr-h{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:6px 0 4px}
 .q-addr-h h3{margin:0}
 .q-addr-h .q-addr-cp{margin-left:0;padding:2px 12px;font-size:13px}
+.q-addr{margin-top:18px}
