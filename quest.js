@@ -513,7 +513,7 @@ function relabel(skipPanel) {
   labels.forEach(({ l, el }) => {
     const t = l[L()].t, ok = unlocked(l), st = S.stars[l.id] || 0;
     const stars = l.n ? '<span class="q-st">' + '★★★'.slice(0, st) + '<i>' + '★★★'.slice(st) + '</i></span>' : '';
-    el.innerHTML = '<span class="q-n">' + (ok ? String(l.n).padStart(2, '0') : '🔒') + '</span><b>' + esc(t) + '</b>' + (ok && isCleared(l.id) ? stars : '');
+    el.innerHTML = (l.final ? '' : '<span class="q-n">' + (ok ? String(l.n).padStart(2, '0') : '🔒') + '</span>') + '<b>' + esc(t) + '</b>' + (ok && isCleared(l.id) ? stars : '');
     el.classList.toggle('lock', !ok);
     el.classList.toggle('cur', l === currentLevel() && ok);
     el.setAttribute('aria-label', (l.n ? fmt(u.level, { n: l.n }) + ' ' : '') + t + (ok ? '' : ' · ' + u.locked));
