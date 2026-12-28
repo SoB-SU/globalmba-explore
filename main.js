@@ -601,7 +601,8 @@
   st.textContent = 'html.embed,html.embed body{background:transparent!important;margin:0;padding:0;overflow:hidden}' +
     'html.embed body>*:not(main){display:none!important}html.embed main{padding:0!important;margin:0!important}' +
     'html.embed .in{padding-left:2px!important;padding-right:2px!important;max-width:none!important}' +
-    'html.embed section{padding-top:0!important;padding-bottom:0!important;margin:0!important}html.embed .q-gone{display:none!important}';
+    'html.embed section{padding-top:0!important;padding-bottom:0!important;margin:0!important}html.embed .q-gone{display:none!important}' +
+    'html.embed .q-flat{border:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;border-radius:0!important;margin:0 0 10px!important}html.embed .q-flat::before,html.embed .q-flat::after{display:none!important}';
   document.head.appendChild(st);
   function targets() {
     var out = [];
@@ -618,6 +619,13 @@
     var keep = targets(); if (!keep.length) return;
     // the quest card already shows this part's icon next to its title
     if (/[?&]noic=1/.test(location.search)) { var w0 = keep[0].querySelector('.ic, .mi, .tc-ic, .addr-ic, .of-ic'); if (w0) w0.classList.add('q-gone'); }
+    // inside a quest card: no second frame around the text and no repeated title
+    if (/[?&]noic=1/.test(location.search)) {
+      keep.forEach(function (el) { if (!/^H[1-6]$/.test(el.tagName)) el.classList.add('q-flat'); });
+      var t0 = keep[0];
+      if (/^H[1-6]$/.test(t0.tagName)) t0.classList.add('q-gone');
+      else { var h = t0.querySelector(':scope > .bc-head, :scope > .ch, :scope > .rg-t, .rc-title'); if (h) h.classList.add('q-gone'); }
+    }
     var path = new Set();
     keep.forEach(function (el) { for (var p = el; p && p !== document.body; p = p.parentElement) path.add(p); });
     path.forEach(function (el) {
