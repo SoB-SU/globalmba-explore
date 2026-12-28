@@ -561,7 +561,14 @@ function build() {
     // keep trees off the paths from Boba's spot to both bridges
     const sp = [0, l.r * 0.45], ends = NEI[k].map(j => LEVELS[j]).map(b => { const dx = b.x - l.x, dz = b.z - l.z, d = Math.hypot(dx, dz); return [dx / d * l.r, dz / d * l.r]; });
     const nearSeg = (x, z, a, b) => { const vx = b[0] - a[0], vz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * vx + (z - a[1]) * vz) / (vx * vx + vz * vz))); return Math.hypot(x - a[0] - vx * t, z - a[1] - vz * t) < 0.85; };
+    const nBefore = g.children.length;
     addTrees(g, l.r, 5 + k * 31, (x, z) => (Math.abs(x) < l.r * 0.62 && z < l.r * 0.25) || (Math.abs(x) < 0.7 && z > 0) || ends.some(e => nearSeg(x, z, sp, e)));
+    if (l.id === 'daily') {
+      // the trees left of the bus hid its front: keep one fewer and move the rest behind the bus
+      const left = g.children.slice(nBefore).filter(t => t.position.x < -0.9 && t.position.z > -1.6).sort((a, b) => b.position.z - a.position.z);
+      if (left.length) g.remove(left.shift());
+      left.forEach((t, i) => t.position.set(-1.55 + i * 0.9, TOP, -1.75));
+    }
     // lock shown on locked islands
     const lock = new THREE.Group();
     lock.add(mesh(box(0.9, 0.75, 0.4), '#9aa5b1', 0, 1.0, 0));
