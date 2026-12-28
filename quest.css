@@ -227,3 +227,5 @@ body.q-open .q-talk{display:none}
 .q-ask{flex-wrap:wrap;border-radius:22px}
 .q-ask .q-try{flex:1 0 100%;margin:2px 0 4px;padding-top:7px;border-top:1px solid #e3ebf2;gap:5px}
 .q-ask .q-try-c{width:auto;height:auto;border-radius:999px;display:inline-block;padding:5px 9px}
+.q-ask .q-try{display:none}
+.q-ask:focus-within .q-try{display:flex}

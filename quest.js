@@ -1079,6 +1079,7 @@ function askLabels() {
   $('q-ask-go').setAttribute('aria-label', a.go); $('q-ask-go').title = a.go;
 }
 function bindAsk() {
+  $('q-ask-try').addEventListener('mousedown', e => { if (e.target.closest('[data-try]')) e.preventDefault(); });
   $('q-ask-try').addEventListener('click', e => { const tb = e.target.closest('[data-try]'); if (tb) { $('q-ask-q').value = tb.dataset.try; ask(tb.dataset.try); } });
   askLabels();
   $('q-ask').addEventListener('submit', e => { e.preventDefault(); ask($('q-ask-q').value); });
