@@ -196,7 +196,7 @@ const ADDR_UI = {
 const CP_IC = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
 function addrHTML() {
   const a = ADDR_UI[L()];
-  return '<div class="q-addr"><span class="q-addr-k">' + esc(a.k) + '</span><h3>' + esc(a.n) + '</h3><p class="q-addr-a">' + esc(a.a) + ' <button type="button" class="q-addr-cp" data-copy="' + esc(a.a) + '">' + CP_IC + '<span>' + esc(a.cp) + '</span></button></p>' + (a.z ? '<p class="q-addr-z" lang="zh-Hant">' + esc(a.z) + '</p>' : '') + '<p class="q-addr-r"><a class="q-link" href="' + ROUTE + '" target="_blank" rel="noopener">' + esc(U().route) + ' ↗</a></p></div>';
+  return '<div class="q-addr"><span class="q-addr-k">' + esc(a.k) + '</span><div class="q-addr-h"><h3>' + esc(a.n) + '</h3><button type="button" class="q-addr-cp" data-copy="' + esc(a.a) + '">' + CP_IC + '<span>' + esc(a.cp) + '</span></button></div><p class="q-addr-a">' + esc(a.a) + '</p>' + (a.z ? '<p class="q-addr-z" lang="zh-Hant">' + esc(a.z) + '</p>' : '') + '<p class="q-addr-r"><a class="q-link" href="' + ROUTE + '" target="_blank" rel="noopener">' + esc(U().route) + ' ↗</a></p></div>';
 }
 const ROUTE = 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent('33758桃園市大園區三石里航站南路9號') +
   '&destination=' + encodeURIComponent('100臺北市中正區建國里貴陽街一段56號') + '&travelmode=transit';
