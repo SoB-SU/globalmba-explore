@@ -872,6 +872,11 @@ window.addEventListener('message', e => {
     setTimeout(() => btn.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }), 60);
     return;
   }
+  if (e.data && e.data.gmbaMarkTop != null && markFor && markFor.contentWindow === e.source) {
+    const body = $('q-p-body'), r = markFor.getBoundingClientRect(), br = body.getBoundingClientRect();
+    body.scrollTo({ top: body.scrollTop + r.top - br.top + e.data.gmbaMarkTop - 60, behavior: reduce ? 'auto' : 'smooth' }); markFor = null; return;
+  }
+  if (e.data && e.data.gmbaEmbedH && markFor && markFor.contentWindow === e.source && askTerms.length) markFor.contentWindow.postMessage({ gmbaMark: askTerms }, '*');
   if (!e.data || !e.data.gmbaEmbedH) return;
   document.querySelectorAll('.q-fx-frame').forEach(f => { if (f.contentWindow === e.source) f.style.height = e.data.gmbaEmbedH + 'px'; });
 });
@@ -944,12 +949,12 @@ function burst(n) {
 const ASK_UI = {
   en: { ph: 'Ask Boba a question…', go: 'Ask', mic: 'Ask by voice', micStop: 'Stop listening',
     found: 'Here’s what I found:', none: 'Sorry, I couldn’t find that on the islands.',
-    scu: 'Not what you need? Visit the Soochow University English website', scuUrl: 'https://www.scu.edu.tw/ENGLISH/',
+    scu: 'Not what you need? Visit the Soochow University English website', scuUrl: 'https://www.scu.edu.tw/ENGLISH/', back: 'Back to chatting with Boba',
     listening: 'I’m listening…', noMic: 'Voice input isn’t supported in this browser. Please type your question.',
     micErr: 'I didn’t catch that. Try again, or type your question.', micDenied: 'Microphone access is blocked. Please type your question.' },
   zh: { ph: '有問題就問 Boba…', go: '送出', mic: '用語音提問', micStop: '停止聆聽',
     found: '我找到這些內容：', none: '抱歉，島上搜尋不到相關內容。',
-    scu: '沒有找到需要的資訊？前往東吳大學官網', scuUrl: 'https://www.scu.edu.tw/',
+    scu: '沒有找到需要的資訊？前往東吳大學官網', scuUrl: 'https://www.scu.edu.tw/', back: '回到和 Boba 聊天',
     listening: '我在聽喔…', noMic: '這個瀏覽器不支援語音輸入，請改用打字提問。',
     micErr: '沒聽清楚，請再試一次或改用打字。', micDenied: '麥克風權限被封鎖了，請改用打字提問。' }
 };
@@ -1003,6 +1008,7 @@ function askSearch(q, docs) {
   (low.match(/[a-z0-9]+/g) || []).forEach(w => { if (w.length > 1 && !ASK_STOP.has(w)) { toks.add(w); if (ASK_EN_SYN[w]) toks.add(ASK_EN_SYN[w]); if (w.length > 3 && w.endsWith('s')) toks.add(w.slice(0, -1)); } });
   Object.keys(ASK_SYN).forEach(z => { if (q.indexOf(z) >= 0) ASK_SYN[z].split(' ').forEach(w => toks.add(w)); });
   const cjk = (q.match(/[\u4e00-\u9fff]+/g) || []).join(''), bi = [];
+  askTerms = Array.from(toks).concat(Object.keys(ASK_SYN).filter(z => q.indexOf(z) >= 0), q.match(/[\u4e00-\u9fff]{2,}/g) || []);
   for (let i = 0; i < cjk.length - 1; i++) bi.push(cjk.slice(i, i + 2));
   const res = docs.map(d => {
     const t = d.t.toLowerCase(), s = d.s.toLowerCase(), b = d.b.toLowerCase(); let sc = 0;
@@ -1013,7 +1019,9 @@ function askSearch(q, docs) {
   if (!res.length) return [];
   return res.filter(r => r.sc >= res[0].sc * 0.5).slice(0, 3).map(r => r.d);
 }
-let askHits = [];
+let askHits = [], askTerms = [], markFor = null;
+const hl = s => { let h = esc(s); askTerms.filter(t => t.length > 1).sort((a, b) => b.length - a.length).forEach(t => { h = h.replace(new RegExp('(' + esc(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![^<]*>)', 'gi'), '<mark>$1</mark>'); }); return h; };
+const chatBtn = () => '<button type="button" class="q-chat" data-chat="1"><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>' + esc(AU().back) + '</button>';
 function sayHTML(html) { talkKey = null; $('q-talk-t').innerHTML = html; const b = $('q-talk'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
 function ask(q) {
   q = (q || '').trim(); if (!q) return;
@@ -1022,10 +1030,10 @@ function ask(q) {
     if (askHits.length) {
       sayHTML(esc(a.found) + '<ul class="q-ans">' + askHits.map((d, i) => {
         const T = d.l[L()], name = d.k >= 0 ? T.f[d.k][0] : T.t;
-        return '<li><button type="button" data-ans="' + i + '"><b>' + esc(name) + '</b>' + (d.k >= 0 ? '<span>' + esc(T.t) + '</span>' : '') + '</button></li>';
-      }).join('') + '</ul>');
+        return '<li><button type="button" data-ans="' + i + '"><b>' + hl(name) + '</b>' + (d.k >= 0 ? '<span>' + esc(T.t) + '</span>' : '') + '</button></li>';
+      }).join('') + '</ul>' + chatBtn());
     } else {
-      sayHTML(esc(a.none) + '<br><a class="q-scu" href="' + a.scuUrl + '" target="_blank" rel="noopener">' + esc(a.scu) + ' ↗</a>');
+      sayHTML(esc(a.none) + '<br><a class="q-scu" href="' + a.scuUrl + '" target="_blank" rel="noopener">' + esc(a.scu) + ' ↗</a>' + '<br>' + chatBtn());
     }
   });
 }
@@ -1038,6 +1046,8 @@ function goAnswer(d) {
     if (btn && openId === d.l.id) {
       clearInterval(t);
       if (btn.getAttribute('aria-expanded') !== 'true') toggleFact(btn);
+      const f = btn.parentElement.querySelector('.q-fx-frame'); markFor = f;
+      if (f && f.contentWindow) f.contentWindow.postMessage({ gmbaMark: askTerms }, '*');
       setTimeout(() => btn.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }), 60);
     } else if (++tries > 40) clearInterval(t);
   }, 100);
@@ -1069,7 +1079,7 @@ function bindAsk() {
   askLabels();
   $('q-ask').addEventListener('submit', e => { e.preventDefault(); ask($('q-ask-q').value); });
   $('q-ask-mic').addEventListener('click', askVoice);
-  $('q-talk-t').addEventListener('click', e => { const b = e.target.closest('[data-ans]'); if (b && askHits[+b.dataset.ans]) goAnswer(askHits[+b.dataset.ans]); });
+  $('q-talk-t').addEventListener('click', e => { if (e.target.closest('[data-chat]')) { $('q-ask-q').value = ''; askTerms = []; say(U().talk0, 'talk0'); return; } const b = e.target.closest('[data-ans]'); if (b && askHits[+b.dataset.ans]) goAnswer(askHits[+b.dataset.ans]); });
   document.addEventListener('gmba:langchange', () => { askLabels(); });
 }
 

@@ -603,6 +603,7 @@
     'html.embed .in{padding-left:2px!important;padding-right:2px!important;max-width:none!important}' +
     'html.embed section{padding-top:0!important;padding-bottom:0!important;margin:0!important}html.embed .q-gone{display:none!important}' +
     'html.embed .tgrid{display:block!important}html.embed .tcard{background:transparent!important;border:0!important;border-bottom:1px solid #e3ebf2!important;border-radius:0!important;box-shadow:none!important;transform:none!important;padding:14px 0!important;margin:0!important;pointer-events:none}html.embed .tcard:first-child{padding-top:4px!important}html.embed .tcard:last-child{border-bottom:0!important;padding-bottom:4px!important}html.embed .tcard::before,html.embed .tcard::after{display:none!important}html.embed .tcard .tpill,html.embed .tcard .tc-ic{background:var(--cl)!important}html.embed .tcard .tc-more{pointer-events:auto;cursor:pointer}' +
+    'html.embed mark.q-hl{background:#ffe066!important;color:inherit!important;border-radius:3px;box-shadow:0 0 0 2px #ffe066}' +
     'html.embed .q-flat{border:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;border-radius:0!important;margin:0 0 10px!important}html.embed .q-flat::before,html.embed .q-flat::after{display:none!important}';
   document.head.appendChild(st);
   function targets() {
@@ -666,6 +667,29 @@
   document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href]'); if (a && a.getAttribute('href').charAt(0) !== '#') a.target = '_blank'; });
   // an in-page link (e.g. See route) asks the quest card to open and show that section
   document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || window.parent === window) return; var h = a.getAttribute('href'); if (h.length < 2) return; e.preventDefault(); window.parent.postMessage({ gmbaGoto: h }, '*'); });
+  // highlight the words someone asked Boba about
+  var markKey = '';
+  function mark(terms) {
+    var key = terms.join('|'); if (key === markKey) return; markKey = key;
+    document.querySelectorAll('mark.q-hl').forEach(function (m) { m.replaceWith(document.createTextNode(m.textContent)); });
+    document.body.normalize();
+    var list = terms.filter(function (t) { return t && t.length > 1; }).map(function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
+    if (!list.length) return;
+    var re = new RegExp('(' + list.join('|') + ')', 'gi'), main = document.querySelector('main') || document.body, nodes = [], first = null;
+    var tw = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, null), t;
+    while ((t = tw.nextNode())) { var p = t.parentElement; if (!p || p.closest('script,style,.q-gone') || !t.nodeValue.trim()) continue; re.lastIndex = 0; if (re.test(t.nodeValue)) nodes.push(t); }
+    nodes.forEach(function (n) {
+      var frag = document.createDocumentFragment();
+      n.nodeValue.split(re).forEach(function (s, i) {
+        if (!s) return;
+        if (i % 2) { var m = document.createElement('mark'); m.className = 'q-hl'; m.textContent = s; frag.appendChild(m); if (!first) first = m; }
+        else frag.appendChild(document.createTextNode(s));
+      });
+      n.replaceWith(frag);
+    });
+    if (first && first.offsetParent !== null && window.parent !== window) window.parent.postMessage({ gmbaMarkTop: first.getBoundingClientRect().top + window.scrollY }, '*');
+  }
+  window.addEventListener('message', function (e) { if (e.data && e.data.gmbaMark) mark(e.data.gmbaMark); });
   document.addEventListener('DOMContentLoaded', function () {
     apply();
     if (window.ResizeObserver) new ResizeObserver(send).observe(document.body);
