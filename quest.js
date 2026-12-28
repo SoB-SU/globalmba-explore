@@ -690,17 +690,17 @@ function crossIsland(l, p, q, out) {
 }
 const isLand = (x, z) => LEVELS.concat(LANDS).some(l => Math.hypot(x - l.x, z - l.z) < l.r * 0.93);
 function walkTo(l, then, dest) {
-  // Boba goes in a straight line to wherever was tapped, swimming over water on the way
+  // Boba teleports: vanishes, then pops up at the tapped spot (swimming if it is water)
   dest = dest || stand(l);
   const far = Math.hypot(dest.x - boba.position.x, dest.z - boba.position.z) > 8;
   if (l) { S.at = l.id; save(S); }
   if (reduce) { boba.position.copy(dest); if (then) then(); return; }
-  walk = { pts: [dest], i: 0, then, dist: 0 };
+  walk = null; boba.position.set(dest.x, isLand(dest.x, dest.z) ? TOP : -0.95, dest.z); boba.rotation.y = 0;
+  pop = 1; if (then) setTimeout(then, 250);
   if (l && far) focusOn(l);
-  if (far) say(U().talkGo, 'talkGo');
 }
 function hopBoba() { if (!walk) jump = 1; }
-let jump = 0;
+let jump = 0, pop = 0;
 
 function tick() {
   const dt = clock ? Math.min(0.05, clock.getDelta()) : 0.016, t = clock ? clock.elapsedTime : 0;
@@ -723,6 +723,8 @@ function tick() {
     boba.position.y += ((onLand ? TOP : -0.95) - boba.position.y) * Math.min(1, dt * 12);
     boba.userData.body.position.y = Math.abs(Math.sin(walk.dist * 3.2)) * 0.22;
     if (walk.i >= walk.pts.length) { const cb = walk.then; walk = null; boba.userData.body.position.y = 0; boba.position.y = isLand(boba.position.x, boba.position.z) ? TOP : -0.95; boba.rotation.y = 0; if (cb) cb(); }
+  } else if (pop > 0) { // teleport pop: grow back with a little overshoot
+    pop = Math.max(0, pop - dt * 4); const k = 1 - pop; boba.userData.body.scale.setScalar(k < 1 ? 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2) : 1); boba.userData.body.position.y = 0;
   } else if (jump > 0) {
     jump = Math.max(0, jump - dt * 2.2); boba.userData.body.position.y = Math.sin(jump * Math.PI) * 0.7;
   } else {
