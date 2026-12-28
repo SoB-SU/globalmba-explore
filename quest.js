@@ -521,7 +521,7 @@ function relabel(skipPanel) {
   $('q-cl-l').textContent = u.cleared; $('q-st-l').textContent = u.stars;
   $('q-cl').textContent = clearedCount() + '/' + PLAY.length; $('q-stn').textContent = totalStars() + '/' + PLAY.length * 3;
   $('q-bar').style.width = (clearedCount() / PLAY.length * 100) + '%';
-  $('q-focus').lastChild.textContent = ' ' + u.focus; $('q-reset').lastChild.textContent = ' ' + u.reset;
+  $('q-reset').lastChild.textContent = ' ' + u.reset;
   $('q-hint').textContent = u.hint;
   if (!skipPanel && !$('q-panel').hidden && openId) openLevel(BY[openId], true);
   islandGroups.forEach(g => setLocked(g, !unlocked(BY[g.userData.id])));
@@ -890,7 +890,6 @@ function burst(n) {
 function bindUI() {
   $('q-p-x').addEventListener('click', closePanel);
   $('q-dim').addEventListener('click', closePanel);
-  $('q-focus').addEventListener('click', () => { const c = currentLevel(); focusOn(c); });
   $('q-reset').addEventListener('click', () => { if (confirm(U().resetQ)) { S = { stars: {} }; save(S); placeBobaAt(LEVELS[0]); focusOn(LEVELS[0]); relabel(); say(U().talk0, 'talk0'); } });
   $('q-talk-av').addEventListener('click', hopBoba);
   $('q-p-body').addEventListener('click', e => {
