@@ -1083,6 +1083,66 @@ function bindAsk() {
   document.addEventListener('gmba:langchange', () => { askLabels(); });
 }
 
+/* ======================= big map viewer (opened from Campus Building Maps) ======================= */
+const ZV_UI = { en: { out: 'Zoom out', in: 'Zoom in', reset: 'Reset zoom', close: 'Close', hint: 'Scroll, pinch or use + / − to zoom. Drag to move around.' },
+  zh: { out: '縮小', in: '放大', reset: '重設縮放', close: '關閉', hint: '滾動滑鼠、雙指縮放或按 + / − 調整大小，拖曳可移動地圖。' } };
+let zv = null;
+function zoomViewer(o) {
+  const u = ZV_UI[L()];
+  if (!zv) {
+    const el = document.createElement('div'); el.className = 'q-zv'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    el.innerHTML = '<div class="q-zv-in"><div class="q-zv-h"><b class="q-zv-t"></b><div class="q-zv-tools">' +
+      '<button type="button" data-z="out">−</button><span class="q-zv-p">100%</span><button type="button" data-z="in">+</button>' +
+      '<button type="button" data-z="reset">↺</button><button type="button" class="q-zv-x" data-z="close">×</button></div></div>' +
+      '<div class="q-zv-img"><img alt="" draggable="false"></div><p class="q-zv-hint"></p></div>';
+    document.body.appendChild(el);
+    const box = el.querySelector('.q-zv-img'), img = box.querySelector('img');
+    zv = { el, box, img, s: 1, x: 0, y: 0 };
+    const apply = () => {
+      const bw = box.clientWidth, bh = box.clientHeight, iw = img.offsetWidth * zv.s, ih = img.offsetHeight * zv.s;
+      const mx = Math.max(0, (iw - bw) / 2), my = Math.max(0, (ih - bh) / 2);
+      zv.x = Math.max(-mx, Math.min(mx, zv.x)); zv.y = Math.max(-my, Math.min(my, zv.y));
+      img.style.transform = 'translate(' + zv.x + 'px,' + zv.y + 'px) scale(' + zv.s + ')';
+      el.querySelector('.q-zv-p').textContent = Math.round(zv.s * 100) + '%';
+      box.classList.toggle('can-drag', zv.s > 1);
+    };
+    zv.apply = apply;
+    const zoomTo = (s, cx, cy) => {
+      s = Math.max(1, Math.min(4, s)); const r = box.getBoundingClientRect();
+      const px = (cx == null ? r.width / 2 : cx - r.left) - r.width / 2, py = (cy == null ? r.height / 2 : cy - r.top) - r.height / 2;
+      zv.x = px - (px - zv.x) * s / zv.s; zv.y = py - (py - zv.y) * s / zv.s; zv.s = s; apply();
+    };
+    zv.close = () => { el.hidden = true; document.removeEventListener('keydown', zv.key, true); };
+    zv.key = e => { if (e.key === 'Escape') { e.stopPropagation(); zv.close(); } else if (e.key === '+' || e.key === '=') zoomTo(zv.s * 1.25); else if (e.key === '-') zoomTo(zv.s / 1.25); };
+    el.addEventListener('click', e => {
+      const b = e.target.closest('[data-z]');
+      if (b) { const z = b.dataset.z; if (z === 'in') zoomTo(zv.s * 1.25); else if (z === 'out') zoomTo(zv.s / 1.25); else if (z === 'reset') { zv.s = 1; zv.x = zv.y = 0; apply(); } else zv.close(); }
+      else if (e.target === el) zv.close();
+    });
+    box.addEventListener('wheel', e => { e.preventDefault(); zoomTo(zv.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX, e.clientY); }, { passive: false });
+    box.addEventListener('dblclick', e => zoomTo(zv.s > 1.5 ? 1 : 2, e.clientX, e.clientY));
+    const pts = new Map(); let last = null, pinch = 0;
+    box.addEventListener('pointerdown', e => { box.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); last = [e.clientX, e.clientY]; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+    box.addEventListener('pointermove', e => {
+      if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoomTo(zv.s * d / pinch, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); pinch = d; }
+      else if (last) { zv.x += e.clientX - last[0]; zv.y += e.clientY - last[1]; last = [e.clientX, e.clientY]; apply(); }
+    });
+    const up = e => { pts.delete(e.pointerId); pinch = 0; last = pts.size ? [...pts.values()][0] : null; };
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+    img.addEventListener('load', apply); window.addEventListener('resize', () => { if (!el.hidden) apply(); });
+  }
+  const el = zv.el;
+  el.querySelector('.q-zv-t').textContent = o.title || ''; el.setAttribute('aria-label', o.title || '');
+  el.querySelector('.q-zv-hint').textContent = u.hint;
+  [['out', u.out], ['in', u.in], ['reset', u.reset], ['close', u.close]].forEach(p => { const b = el.querySelector('[data-z="' + p[0] + '"]'); b.setAttribute('aria-label', p[1]); b.title = p[1]; });
+  zv.img.alt = o.alt || ''; zv.s = 1; zv.x = zv.y = 0; zv.img.style.transform = ''; zv.img.src = o.src;
+  el.hidden = false; zv.apply();
+  document.addEventListener('keydown', zv.key, true);
+  el.querySelector('.q-zv-x').focus();
+}
+window.addEventListener('message', e => { if (e.data && e.data.gmbaZoom && e.data.gmbaZoom.src) zoomViewer(e.data.gmbaZoom); });
+
 function bindUI() {
   bindAsk();
   $('q-p-x').addEventListener('click', closePanel);

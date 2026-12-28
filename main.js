@@ -691,6 +691,13 @@
     if (first && first.offsetParent !== null && window.parent !== window) window.parent.postMessage({ gmbaMarkTop: first.getBoundingClientRect().top + window.scrollY }, '*');
   }
   window.addEventListener('message', function (e) { if (e.data && e.data.gmbaMark) mark(e.data.gmbaMark); });
+  // building maps: let the quest show them large, over the islands
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-zoom]'); if (!b || window.parent === window) return;
+    var im = b.querySelector('img'), cap = b.querySelector('.cap b');
+    e.preventDefault(); e.stopImmediatePropagation();
+    window.parent.postMessage({ gmbaZoom: { src: im ? (im.currentSrc || im.src) : '', alt: im ? im.alt : '', title: cap ? cap.textContent : '' } }, '*');
+  }, true);
   document.addEventListener('DOMContentLoaded', function () {
     apply();
     if (window.ResizeObserver) new ResizeObserver(send).observe(document.body);
