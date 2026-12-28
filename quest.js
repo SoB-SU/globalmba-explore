@@ -7,16 +7,16 @@ import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 /* ======================= text ======================= */
 const UI = {
   en: {
-    title: 'GlobalMBA Quest', sub: 'Clear every island to get Taipei-ready',
+    title: 'GlobalMBA Quest', sub: 'Explore the islands and get Taipei-ready',
     cleared: 'Levels cleared', stars: 'Stars', focus: 'Go to my level', reset: 'Start over',
     resetQ: 'Start over? Your stars and cleared levels will be erased.',
     level: 'Level {n}', locked: 'Locked', lockedMsg: 'Clear the level before to unlock this island.',
     brief: 'Mission briefing', briefSub: 'Tap a card to show or hide the details.',
-    start: 'Start the challenge', backInfo: 'Back to the info', close: 'Close',
+    start: 'Start the challenge', toTop: 'Back to top', collapse: 'Collapse all', backInfo: 'Back to the info', close: 'Close',
     qOf: 'Question {n} of {t}', next: 'Next', finish: 'See my result', right: 'Correct!', wrong: 'Not quite.',
     passT: 'Level cleared!', failT: 'Almost there!', score: 'You got {c} of {t} right.',
     needs: 'You need {p} correct answers to clear this level.', retry: 'Try again', nextLvl: 'Next level', back: 'Back to the map',
-    homeIntro: 'Welcome to Taipei! Boba will guide you around six islands. Each one teaches you something you need before and after you arrive. Every island is open, so explore them in any order: read the briefing, try the challenge and collect stars.',
+    homeIntro: 'Welcome to Taipei! Boba will guide you around six islands. Each one teaches you something you need before and after you arrive. Every island is open, so explore them in any order and open any topic you need.',
     checklist: 'Your to-do list', route: 'Airport → campus route (Google Maps)', go: 'Let’s go!',
     finalIntro: 'The final challenge mixes questions from every island. Get {p} of {t} right to earn your certificate.',
     cert: 'Certificate', certT: 'Taipei-Ready Explorer', certB: 'has cleared every island of the GlobalMBA Quest at the School of Business, Soochow University.',
@@ -28,16 +28,16 @@ const UI = {
     loading: 'Loading the islands…'
   },
   zh: {
-    title: 'GlobalMBA 闖關島', sub: '闖過每一座島，準備好來台北',
+    title: 'GlobalMBA 探索島', sub: '探索每一座島，準備好來台北',
     cleared: '已通關', stars: '星星', focus: '前往目前關卡', reset: '重新開始',
     resetQ: '確定要重新開始嗎？星星和通關紀錄都會清除。',
     level: '第 {n} 關', locked: '未解鎖', lockedMsg: '先通過前一關，才能解鎖這座島。',
     brief: '任務簡報', briefSub: '點一下卡片即可展開或收合詳細內容。',
-    start: '開始挑戰', backInfo: '回到資訊頁面', close: '關閉',
+    start: '開始挑戰', toTop: '回到頂端', collapse: '全部收起', backInfo: '回到資訊頁面', close: '關閉',
     qOf: '第 {n} 題／共 {t} 題', next: '下一題', finish: '看結果', right: '答對了！', wrong: '差一點！',
     passT: '過關！', failT: '再接再厲！', score: '答對 {c} 題，共 {t} 題。',
     needs: '答對 {p} 題才能過關。', retry: '再挑戰一次', nextLvl: '前往下一關', back: '回到地圖',
-    homeIntro: '歡迎來到台北！貓咪 Boba 會帶你走過六座島，每座島都會教你來台灣前後需要知道的事。所有島嶼都已開放，可以依任何順序探索：先看任務簡報，再試試挑戰、收集星星。',
+    homeIntro: '歡迎來到台北！貓咪 Boba 會帶你走過六座島，每座島都會教你來台灣前後需要知道的事。所有島嶼都已開放，可以依任何順序探索，點開你需要的主題。',
     checklist: '你的待辦清單', route: '機場到學校路線（Google 地圖）', go: '出發！',
     finalIntro: '最終挑戰會混合每座島的題目，答對 {p} 題（共 {t} 題）就能拿到結業證書。',
     cert: '結業證書', certT: '台北生活準備完成', certB: '已完成東吳大學商學院 GlobalMBA 闖關島的所有關卡。',
@@ -512,15 +512,11 @@ function relabel(skipPanel) {
   const u = U();
   labels.forEach(({ l, el }) => {
     const t = l[L()].t, ok = unlocked(l), st = S.stars[l.id] || 0;
-    const stars = l.n ? '<span class="q-st">' + '★★★'.slice(0, st) + '<i>' + '★★★'.slice(st) + '</i></span>' : '';
-    el.innerHTML = '<span class="q-n">' + (l.final ? '★' : ok ? String(l.n).padStart(2, '0') : '🔒') + '</span><b>' + esc(t) + '</b>' + (ok && isCleared(l.id) ? stars : '');
+    el.innerHTML = '<span class="q-n">' + (l.final ? '★' : ok ? String(l.n).padStart(2, '0') : '🔒') + '</span><b>' + esc(t) + '</b>';
     el.classList.toggle('lock', !ok);
     el.setAttribute('aria-label', (l.n ? fmt(u.level, { n: l.n }) + ' ' : '') + t + (ok ? '' : ' · ' + u.locked));
   });
   $('q-title').textContent = u.title; $('q-sub').textContent = u.sub;
-  $('q-cl-l').textContent = u.cleared; $('q-st-l').textContent = u.stars;
-  $('q-cl').textContent = clearedCount() + '/' + PLAY.length; $('q-stn').textContent = totalStars() + '/' + PLAY.length * 3;
-  $('q-bar').style.width = (clearedCount() / PLAY.length * 100) + '%';
   $('q-reset').lastChild.textContent = ' ' + u.reset;
   $('q-hint').textContent = u.hint;
   if (!skipPanel && !$('q-panel').hidden && openId) openLevel(BY[openId], true);
@@ -853,7 +849,7 @@ function briefHTML(l) {
   const u = U(), T = l[L()];
   return '<h3>' + esc(u.brief) + '</h3><p class="q-muted">' + esc(u.briefSub) + '</p><ul class="q-facts" style="--lc:' + l.c + '">' +
     T.f.map((f, k) => '<li class="q-fx"><button type="button" class="q-fx-h" aria-expanded="false" data-fx="' + k + '"><span class="q-fx-ic" aria-hidden="true"></span><b>' + esc(f[0]) + '</b><span>' + esc(f[1]) + '</span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#14304d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></i></button><div class="q-fx-b" hidden></div></li>').join('') +
-    '</ul><p class="q-muted">' + esc(fmt(u.needs, { p: PASS(l) })) + '</p><div class="q-act"><button class="q-btn" data-act="start">' + esc(u.start) + '</button></div>';
+    '</ul><div class="q-act"><button class="q-btn" data-act="top"><span aria-hidden="true">\u2191</span> ' + esc(u.toTop) + '</button><button class="q-btn ghost" data-act="collapse"><span aria-hidden="true">\u2303</span> ' + esc(u.collapse) + '</button></div>';
 }
 function startRun(l) { run = { l, qs: questionsFor(l), i: 0, c: 0, picked: null }; renderQ(); }
 function renderQ() {
@@ -930,6 +926,8 @@ function bindUI() {
     else if (act === 'nextlvl') { closePanel(); const n = LEVELS[l.n + 1]; if (n) setTimeout(() => tapLevel(n), 300); }
     else if (act === 'cert') showCert();
     else if (act === 'brief') openLevel(l);
+    else if (act === 'top') $('q-p-body').scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    else if (act === 'collapse') document.querySelectorAll('#q-p-body .q-fx.open .q-fx-h').forEach(toggleFact);
   });
   $('q-p-body').addEventListener('change', e => {
     const c = e.target.closest('[data-ck]'); if (!c) return;
