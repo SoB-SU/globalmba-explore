@@ -1041,10 +1041,13 @@ function ask(q) {
   });
 }
 function goAnswer(d) {
-  tapLevel(d.l);
+  // show the answer right away; Boba hops over to that island afterwards
+  if (!unlocked(d.l)) { tapLevel(d.l); return; }
+  openLevel(d.l);
+  setTimeout(() => walkTo(d.l), 400);
   if (d.k < 0) return;
-  let tries = 0;
-  const t = setInterval(() => {
+  let tries = 0, t = 0;
+  const show = () => {
     const btn = document.querySelector('#q-p-body .q-fx-h[data-fx="' + d.k + '"]');
     if (btn && openId === d.l.id) {
       clearInterval(t);
@@ -1052,8 +1055,10 @@ function goAnswer(d) {
       const f = btn.parentElement.querySelector('.q-fx-frame'); markFor = f;
       if (f && f.contentWindow) f.contentWindow.postMessage({ gmbaMark: askTerms }, '*');
       setTimeout(() => btn.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }), 60);
+      return true;
     } else if (++tries > 40) clearInterval(t);
-  }, 100);
+  };
+  if (!show()) t = setInterval(show, 100);
 }
 const ASK_SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let askRec = null;
