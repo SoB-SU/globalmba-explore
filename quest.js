@@ -815,7 +815,7 @@ function openLevel(l, keep) {
 function closePanel() { $('q-panel').hidden = true; $('q-dim').hidden = true; openId = null; run = null; document.body.classList.remove('q-open'); }
 function homeHTML() {
   const u = U(); let ck = {}; try { ck = JSON.parse(localStorage.getItem(CK_KEY)) || {}; } catch (e) {}
-  return '<p class="q-intro">' + esc(u.homeIntro).replace(/\n/g, '<br>') + '</p><h3>' + esc(u.checklist) + '</h3><ul class="q-ck">' +
+  return '<span class="q-ck-boba" aria-hidden="true"><svg viewBox="0 0 60 70" width="62" height="72"><use href="#boba-art"/></svg></span><p class="q-intro">' + esc(u.homeIntro).replace(/\n/g, '<br>') + '</p><h3>' + esc(u.checklist) + '</h3><ul class="q-ck">' +
     CK.map(c => '<li><label><input type="checkbox" data-ck="' + c[0] + '"' + (ck[c[0]] ? ' checked' : '') + '><span>' + esc(L() === 'zh' ? c[2] : c[1]) + '</span></label></li>').join('') +
     '</ul><div class="q-act"><button class="q-btn" data-act="home">' + esc(u.go) + '</button><button class="q-btn ghost" data-act="ckreset"><span aria-hidden="true" style="margin-right:6px">↺</span>' + esc(u.ckReset) + '</button></div>';
 }
