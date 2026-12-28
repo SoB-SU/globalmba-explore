@@ -800,7 +800,7 @@ function say(text, key) { if (key) talkKey = key; else talkKey = null; const t =
 
 function openLevel(l, keep) {
   openId = l.id; const u = U(), T = l[L()];
-  $('q-p-num').textContent = l.n && !l.final ? fmt(u.level, { n: l.n }) : '★'; $('q-p-num').style.background = l.c;
+  $('q-p-num').textContent = '★'; $('q-p-num').style.display = l.n && !l.final ? 'none' : ''; $('q-p-num').style.background = l.c;
   $('q-p-title').textContent = T.t; $('q-p-tag').textContent = T.tag;
   const body = $('q-p-body');
   if (!keep || !run) {
