@@ -275,3 +275,34 @@ body.q-open .q-talk{display:none}
 .q-talk-av > *{transform:translateY(4px)}
 .q-talk-av img{width:58px;height:58px;margin-bottom:-3px;transform:translateY(2px)}
 .q-talk-av .q-talk-name{transform:translateY(6px)}
+
+/* Quiz island: all questions listed in the panel */
+.q-qz-meta{display:inline-block;margin-top:4px;font-size:13.5px;font-weight:700;color:#8a6a00}
+.q-qz{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.q-qz-q{padding:14px 14px 12px;border-radius:14px;background:#f5f8fb;border:1px solid #e3ebf2}
+.q-qz-q.ok{border-color:#9fd8b8;background:#f1faf5}
+.q-qz-q.no{border-color:#f0b8c4;background:#fdf4f6}
+.q-qz-n{margin:0 0 4px;font:700 12px/1 var(--f);color:#8a6a00;letter-spacing:.3px;text-transform:uppercase}
+.q-qz-q h4{margin:0 0 10px;font:700 15px/1.45 var(--f);color:var(--ink2)}
+.q-qz-o{display:flex;flex-direction:column;gap:6px}
+.q-qz-b{display:flex;align-items:flex-start;gap:10px;width:100%;padding:9px 12px;border:1px solid #d5e0ea;border-radius:10px;background:#fff;color:var(--ink2);font:500 14px/1.4 var(--f);text-align:left;cursor:pointer}
+.q-qz-b:hover:not([disabled]){border-color:#2a5d8a;background:#f0f6fb}
+.q-qz-b[disabled]{cursor:default;opacity:.75}
+.q-qz-b.is-ok{opacity:1;border-color:#18a36b;background:#e6f6ee;font-weight:700}
+.q-qz-b.is-no{opacity:1;border-color:#c8102e;background:#fbe8ec}
+.q-qz-l{flex:0 0 auto;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#e3ebf2;color:#14304d;font:800 12px/1 var(--f)}
+.q-qz-b.is-ok .q-qz-l{background:#18a36b;color:#fff}
+.q-qz-b.is-no .q-qz-l{background:#c8102e;color:#fff}
+.q-qz-fb{margin-top:10px;font:500 14px/1.55 var(--f)}
+.q-qz-fb > b{font-weight:800}
+.q-qz-q.ok .q-qz-fb > b{color:#138a5a}
+.q-qz-q.no .q-qz-fb > b{color:#b30d29}
+.q-qz-fb p{margin:4px 0 0}
+.q-qz-ca{font-weight:700}
+.q-qz-more{margin-top:6px;padding:0;border:0;background:none;cursor:pointer;font:700 13.5px var(--f)}
+.q-qz-sum{margin-top:16px;padding:14px;border-radius:14px;background:#fff8e1;border:1px solid #f1d98a;text-align:center;font-family:var(--f)}
+.q-qz-sum > b{display:block;font-size:17px;font-weight:800;color:#14304d}
+.q-qz-sum > span{display:block;margin-top:4px;font-size:13px;color:var(--soft)}
+.q-qz-sum h4{margin:8px 0 2px;font:800 16px var(--f);color:#14304d}
+.q-qz-sum p{margin:0;font-size:14px;line-height:1.5}
+.q-qz-sum .q-act{justify-content:center;margin-top:12px}
