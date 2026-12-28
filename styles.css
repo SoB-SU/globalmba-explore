@@ -769,3 +769,7 @@ mark.gs-hl{background:#ffe36e;color:inherit;border-radius:3px;padding:0 1px}
   .nav::-webkit-scrollbar{display:none}
   .gs-open{margin-left:auto}
 }
+
+/* no nav bar: push search + language to the right */
+.top-in .gs-open{margin-left:auto}
+.top-in .gs-open + .lang{margin-left:0}
