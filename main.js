@@ -602,7 +602,7 @@
     'html.embed body>*:not(main){display:none!important}html.embed main{padding:0!important;margin:0!important}' +
     'html.embed .in{padding-left:2px!important;padding-right:2px!important;max-width:none!important}' +
     'html.embed section{padding-top:0!important;padding-bottom:0!important;margin:0!important}html.embed .q-gone{display:none!important}' +
-    'html.embed .tgrid{display:block!important}html.embed .tcard{background:transparent!important;border:0!important;border-bottom:1px solid #e3ebf2!important;border-radius:0!important;box-shadow:none!important;transform:none!important;padding:14px 0!important;margin:0!important;pointer-events:none}html.embed .tcard:first-child{padding-top:4px!important}html.embed .tcard:last-child{border-bottom:0!important;padding-bottom:4px!important}html.embed .tcard::before,html.embed .tcard::after{display:none!important}html.embed .tcard .tpill,html.embed .tcard .tc-ic{background:var(--cl)!important}html.embed .tcard .tc-more{display:none!important}' +
+    'html.embed .tgrid{display:block!important}html.embed .tcard{background:transparent!important;border:0!important;border-bottom:1px solid #e3ebf2!important;border-radius:0!important;box-shadow:none!important;transform:none!important;padding:14px 0!important;margin:0!important;pointer-events:none}html.embed .tcard:first-child{padding-top:4px!important}html.embed .tcard:last-child{border-bottom:0!important;padding-bottom:4px!important}html.embed .tcard::before,html.embed .tcard::after{display:none!important}html.embed .tcard .tpill,html.embed .tcard .tc-ic{background:var(--cl)!important}html.embed .tcard .tc-more{pointer-events:auto;cursor:pointer}' +
     'html.embed .q-flat{border:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;border-radius:0!important;margin:0 0 10px!important}html.embed .q-flat::before,html.embed .q-flat::after{display:none!important}';
   document.head.appendChild(st);
   function targets() {
@@ -664,6 +664,8 @@
   function send() { trimTop(); if (window.parent !== window) window.parent.postMessage({ gmbaEmbedH: Math.ceil(document.documentElement.scrollHeight) }, '*'); }
   // links inside the embedded part open in a new tab so the quest stays put
   document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href]'); if (a && a.getAttribute('href').charAt(0) !== '#') a.target = '_blank'; });
+  // an in-page link (e.g. See route) asks the quest card to open and show that section
+  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || window.parent === window) return; var h = a.getAttribute('href'); if (h.length < 2) return; e.preventDefault(); window.parent.postMessage({ gmbaGoto: h }, '*'); });
   document.addEventListener('DOMContentLoaded', function () {
     apply();
     if (window.ResizeObserver) new ResizeObserver(send).observe(document.body);

@@ -864,6 +864,14 @@ window.addEventListener('message', e => {
     for (const id in iconFrames) if (iconFrames[id].contentWindow === e.source) { ICONS[id] = e.data.gmbaIcons; iconFrames[id].remove(); delete iconFrames[id]; paintIcons(BY[id]); }
     return;
   }
+  if (e.data && e.data.gmbaGoto && openId && EMBED[openId]) {
+    // "See route" inside a card: open the matching card and scroll to it
+    const k = EMBED[openId].indexOf(e.data.gmbaGoto); if (k < 0) return;
+    const btn = document.querySelector('#q-p-body .q-fx-h[data-fx="' + k + '"]'); if (!btn) return;
+    if (btn.getAttribute('aria-expanded') !== 'true') toggleFact(btn);
+    setTimeout(() => btn.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }), 60);
+    return;
+  }
   if (!e.data || !e.data.gmbaEmbedH) return;
   document.querySelectorAll('.q-fx-frame').forEach(f => { if (f.contentWindow === e.source) f.style.height = e.data.gmbaEmbedH + 'px'; });
 });
