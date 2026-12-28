@@ -229,3 +229,7 @@ body.q-open .q-talk{display:none}
 .q-ask .q-try-c{width:auto;height:auto;border-radius:999px;display:inline-block;padding:5px 9px}
 .q-ask .q-try{display:none}
 .q-ask:focus-within .q-try{display:flex}
+.q-logo-row{display:flex;align-items:center;gap:14px;margin:0 0 10px}
+.q-logo-row .q-logo{margin:0}
+.q-logo-bar{flex:0 0 auto;width:1px;height:30px;background:var(--line2,#c9d3dc)}
+@media (max-width:860px){ .q-logo-row{gap:10px;margin-bottom:6px} .q-logo-row .q-logo{width:auto;max-width:calc(100% - 12px);min-width:0;flex:0 1 auto} .q-logo-bar{height:22px} }
