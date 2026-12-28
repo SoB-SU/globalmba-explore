@@ -949,12 +949,12 @@ function burst(n) {
 const ASK_UI = {
   en: { ph: 'Ask Boba a question…', go: 'Ask', mic: 'Ask by voice', micStop: 'Stop listening',
     found: 'Here’s what I found:', none: 'Sorry, I couldn’t find that on the islands.',
-    scu: 'Not what you need? Visit the Soochow University English website', scuUrl: 'https://www.scu.edu.tw/ENGLISH/', back: 'Back to chatting with Boba',
+    scu: 'Not what you need? Visit the Soochow University English website', scuUrl: 'https://www.scu.edu.tw/ENGLISH/', back: 'Go Back',
     listening: 'I’m listening…', noMic: 'Voice input isn’t supported in this browser. Please type your question.',
     micErr: 'I didn’t catch that. Try again, or type your question.', micDenied: 'Microphone access is blocked. Please type your question.' },
   zh: { ph: '有問題就問 Boba…', go: '送出', mic: '用語音提問', micStop: '停止聆聽',
     found: '我找到這些內容：', none: '抱歉，島上搜尋不到相關內容。',
-    scu: '沒有找到需要的資訊？前往東吳大學官網', scuUrl: 'https://www.scu.edu.tw/', back: '回到和 Boba 聊天',
+    scu: '沒有找到需要的資訊？前往東吳大學官網', scuUrl: 'https://www.scu.edu.tw/', back: '返回',
     listening: '我在聽喔…', noMic: '這個瀏覽器不支援語音輸入，請改用打字提問。',
     micErr: '沒聽清楚，請再試一次或改用打字。', micDenied: '麥克風權限被封鎖了，請改用打字提問。' }
 };

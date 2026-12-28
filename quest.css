@@ -189,6 +189,6 @@ body.q-open .q-talk{display:none}
 .q-ans b{font-weight:700;color:#14304d}
 .q-ans span{font-size:12px;font-weight:500;color:#5b6670}
 .q-scu{display:inline-block;margin-top:6px;color:#004a6d;font-weight:700}
-.q-ans mark,.q-talk-t mark{background:#ffe066;color:inherit;border-radius:3px;padding:0 1px}
+.q-ans mark,.q-talk-t mark{background:#ffd1e3;color:inherit;border-radius:3px;padding:0 1px}
 .q-chat{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 12px;border:0;border-radius:999px;background:#e3ebf2;color:#14304d;font:700 12.5px/1 var(--f);cursor:pointer}
 .q-chat:hover{background:#d3e1ee}
