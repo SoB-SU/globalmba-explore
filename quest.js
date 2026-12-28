@@ -118,11 +118,13 @@ const LEVELS = [
 ];
 // the Checklist island sits in the middle; the six topic islands form a ring around it
 const RING = { x: 0, z: -13, r: 13 };
-LEVELS.forEach((l, k) => { if (!k) { l.x = RING.x; l.z = RING.z; return; } const a = Math.PI / 2 + Math.PI / 6 + (k - 1) * Math.PI / 3; l.x = RING.x + Math.cos(a) * RING.r; l.z = RING.z + Math.sin(a) * RING.r; });
+// the final lighthouse island stands on its own behind the ring
+const RINGED = LEVELS.filter(l => l.n > 0 && !l.final).length;
+LEVELS.forEach((l, k) => { if (!k) { l.x = RING.x; l.z = RING.z; return; } if (l.final) { l.x = RING.x; l.z = RING.z - RING.r - 10; return; } const a = Math.PI / 2 + (k - 1) * 2 * Math.PI / RINGED; l.x = RING.x + Math.cos(a) * RING.r; l.z = RING.z + Math.sin(a) * RING.r; });
 const BY = {}; LEVELS.forEach(l => { BY[l.id] = l; });
 // roads: the outer ring first (so routes prefer it), then a spoke from the centre to every island
 const LINKS = [];
-for (let k = 1; k < LEVELS.length; k++) LINKS.push([k, k % (LEVELS.length - 1) + 1]);
+for (let k = 1; k <= RINGED; k++) LINKS.push([k, k % RINGED + 1]);
 for (let k = 1; k < LEVELS.length; k++) LINKS.push([0, k]);
 const NEI = LEVELS.map(() => []); LINKS.forEach(([a, b]) => { NEI[a].push(b); NEI[b].push(a); });
 const PLAY = LEVELS.filter(l => l.n > 0);
@@ -599,7 +601,7 @@ function build() {
     c.position.set(-40 + r() * 80, 15 + r() * 4, -30 - r() * 45); c.scale.setScalar(0.7); c.userData.v = 0.4 + r() * 0.5; c.traverse(o => { o.castShadow = false; });
     clouds.push(c); scene.add(c);
   }
-  [[0, 4, '#f59aa6'], [0, -31, '#ffd166'], [-20, -30, '#7fd3f0'], [19, 3, '#9be29b']].forEach(([x, z, sail], k) => {
+  [[0, 4, '#f59aa6'], [9, -40, '#ffd166'], [-20, -30, '#7fd3f0'], [19, 3, '#9be29b']].forEach(([x, z, sail], k) => {
     const b = new THREE.Group();
     b.add(mesh(box(1.3, 0.3, 0.5), '#9b5a35', 0, 0, 0));
     b.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.5, 4), '#6b4a33', 0, 0.85, 0));
@@ -623,7 +625,7 @@ function build() {
   controls.target.set(0, 0, -6);
   controls.addEventListener('change', () => { // keep the camera over the islands
     const t = controls.target;
-    const cx = Math.max(-20, Math.min(20, t.x)), cz = Math.max(-30, Math.min(8, t.z));
+    const cx = Math.max(-20, Math.min(20, t.x)), cz = Math.max(-42, Math.min(8, t.z));
     if (cx !== t.x || cz !== t.z) { camera.position.x += cx - t.x; camera.position.z += cz - t.z; t.x = cx; t.z = cz; }
   });
 
