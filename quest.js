@@ -17,7 +17,7 @@ const UI = {
     passT: 'Level cleared!', failT: 'Almost there!', score: 'You got {c} of {t} right.',
     needs: 'You need {p} correct answers to clear this level.', retry: 'Try again', nextLvl: 'Next level', back: 'Back to the map',
     homeIntro: 'Welcome to Taipei! Boba will guide you around six islands. Each one teaches you something you need before and after you arrive. Every island is open, so explore them in any order and open any topic you need.',
-    checklist: 'Your to-do list', route: 'Airport → campus route (Google Maps)', go: 'Let’s go!',
+    checklist: 'Your to-do list', route: 'Airport → campus route (Google Maps)', go: 'Let’s go!', ckReset: 'Start over',
     finalIntro: 'The final challenge mixes questions from every island. Get {p} of {t} right to earn your certificate.',
     cert: 'Certificate', certT: 'Taipei-Ready Explorer', certB: 'has cleared every island of the GlobalMBA Quest at the School of Business, Soochow University.',
     certName: 'Your name', print: 'Print', allStars: 'Total stars',
@@ -38,7 +38,7 @@ const UI = {
     passT: '過關！', failT: '再接再厲！', score: '答對 {c} 題，共 {t} 題。',
     needs: '答對 {p} 題才能過關。', retry: '再挑戰一次', nextLvl: '前往下一關', back: '回到地圖',
     homeIntro: '歡迎來到台北！貓咪 Boba 會帶你走過六座島，每座島都會教你來台灣前後需要知道的事。所有島嶼都已開放，可以依任何順序探索，點開你需要的主題。',
-    checklist: '你的待辦清單', route: '機場到學校路線（Google 地圖）', go: '出發！',
+    checklist: '你的待辦清單', route: '機場到學校路線（Google 地圖）', go: '出發！', ckReset: '重新開始',
     finalIntro: '最終挑戰會混合每座島的題目，答對 {p} 題（共 {t} 題）就能拿到結業證書。',
     cert: '結業證書', certT: '台北生活準備完成', certB: '已完成東吳大學商學院 GlobalMBA 闖關島的所有關卡。',
     certName: '你的名字', print: '列印', allStars: '星星總數',
@@ -794,8 +794,7 @@ function homeHTML() {
   const u = U(); let ck = {}; try { ck = JSON.parse(localStorage.getItem(CK_KEY)) || {}; } catch (e) {}
   return '<p class="q-intro">' + esc(u.homeIntro) + '</p><h3>' + esc(u.checklist) + '</h3><ul class="q-ck">' +
     CK.map(c => '<li><label><input type="checkbox" data-ck="' + c[0] + '"' + (ck[c[0]] ? ' checked' : '') + '><span>' + esc(L() === 'zh' ? c[2] : c[1]) + '</span></label></li>').join('') +
-    '</ul><p><a class="q-link" href="' + ROUTE + '" target="_blank" rel="noopener">' + esc(u.route) + ' ↗</a></p>' +
-    '<div class="q-act"><button class="q-btn" data-act="home">' + esc(u.go) + '</button></div>';
+    '</ul><div class="q-act"><button class="q-btn" data-act="home">' + esc(u.go) + '</button><button class="q-btn ghost" data-act="ckreset"><span aria-hidden="true">↺</span> ' + esc(u.ckReset) + '</button></div>';
 }
 // which part of each guide page every briefing card shows when opened (see embed mode in main.js)
 const EMBED = {
@@ -849,7 +848,7 @@ function briefHTML(l) {
   const u = U(), T = l[L()];
   return '<h3>' + esc(u.brief) + '</h3><p class="q-muted">' + esc(u.briefSub) + '</p><ul class="q-facts" style="--lc:' + l.c + '">' +
     T.f.map((f, k) => '<li class="q-fx"><button type="button" class="q-fx-h" aria-expanded="false" data-fx="' + k + '"><span class="q-fx-ic" aria-hidden="true"></span><b>' + esc(f[0]) + '</b><span>' + esc(f[1]) + '</span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#14304d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></i></button><div class="q-fx-b" hidden></div></li>').join('') +
-    '</ul><div class="q-act"><button class="q-btn navy" data-act="top"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:4px"><path d="M12 19V5M6 11l6-6 6 6"/></svg>' + esc(u.toTop) + '</button><button class="q-btn ghost" data-act="collapse"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:4px"><path d="m7 11 5-5 5 5M7 18l5-5 5 5"/></svg>' + esc(u.collapse) + '</button></div>';
+    '</ul>' + (l.id === 'arrival' ? '<p><a class="q-link" href="' + ROUTE + '" target="_blank" rel="noopener">' + esc(u.route) + ' ↗</a></p>' : '') + '<div class="q-act"><button class="q-btn navy" data-act="top"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:4px"><path d="M12 19V5M6 11l6-6 6 6"/></svg>' + esc(u.toTop) + '</button><button class="q-btn ghost" data-act="collapse"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:4px"><path d="m7 11 5-5 5 5M7 18l5-5 5 5"/></svg>' + esc(u.collapse) + '</button></div>';
 }
 function startRun(l) { run = { l, qs: questionsFor(l), i: 0, c: 0, picked: null }; renderQ(); }
 function renderQ() {
@@ -927,6 +926,7 @@ function bindUI() {
     else if (act === 'cert') showCert();
     else if (act === 'brief') openLevel(l);
     else if (act === 'top') $('q-p-body').scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    else if (act === 'ckreset') { try { localStorage.removeItem(CK_KEY); } catch (er) {} document.querySelectorAll('#q-p-body [data-ck]').forEach(c => { c.checked = false; }); }
     else if (act === 'collapse') document.querySelectorAll('#q-p-body .q-fx.open .q-fx-h').forEach(toggleFact);
   });
   $('q-p-body').addEventListener('change', e => {
