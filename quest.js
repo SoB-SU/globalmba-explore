@@ -1084,15 +1084,15 @@ function bindAsk() {
 }
 
 /* ======================= big map viewer (opened from Campus Building Maps) ======================= */
-const ZV_UI = { en: { out: 'Zoom out', in: 'Zoom in', reset: 'Reset zoom', close: 'Close', hint: 'Scroll, pinch or use + / − to zoom. Drag to move around.' },
-  zh: { out: '縮小', in: '放大', reset: '重設縮放', close: '關閉', hint: '滾動滑鼠、雙指縮放或按 + / − 調整大小，拖曳可移動地圖。' } };
+const ZV_UI = { en: { out: 'Zoom out', in: 'Zoom in', reset: 'Reset zoom', close: 'Close', hint: 'Drag the slider, scroll, pinch or use + / − to zoom. Drag to move around.', slider: 'Zoom level' },
+  zh: { out: '縮小', in: '放大', reset: '重設縮放', close: '關閉', hint: '拖動滑桿、滾動滑鼠、雙指縮放或按 + / − 調整大小，拖曳可移動地圖。', slider: '縮放比例' } };
 let zv = null;
 function zoomViewer(o) {
   const u = ZV_UI[L()];
   if (!zv) {
     const el = document.createElement('div'); el.className = 'q-zv'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
     el.innerHTML = '<div class="q-zv-in"><div class="q-zv-h"><b class="q-zv-t"></b><div class="q-zv-tools">' +
-      '<button type="button" data-z="out">−</button><span class="q-zv-p">100%</span><button type="button" data-z="in">+</button>' +
+      '<button type="button" data-z="out">−</button><input type="range" class="q-zv-r" min="100" max="400" step="5" value="100"><span class="q-zv-p">100%</span><button type="button" data-z="in">+</button>' +
       '<button type="button" data-z="reset">↺</button><button type="button" class="q-zv-x" data-z="close">×</button></div></div>' +
       '<div class="q-zv-img"><img alt="" draggable="false"></div><p class="q-zv-hint"></p></div>';
     document.body.appendChild(el);
@@ -1104,6 +1104,7 @@ function zoomViewer(o) {
       zv.x = Math.max(-mx, Math.min(mx, zv.x)); zv.y = Math.max(-my, Math.min(my, zv.y));
       img.style.transform = 'translate(' + zv.x + 'px,' + zv.y + 'px) scale(' + zv.s + ')';
       el.querySelector('.q-zv-p').textContent = Math.round(zv.s * 100) + '%';
+      const rg = el.querySelector('.q-zv-r'); rg.value = Math.round(zv.s * 100); rg.style.setProperty('--v', ((zv.s - 1) / 3 * 100) + '%');
       box.classList.toggle('can-drag', zv.s > 1);
     };
     zv.apply = apply;
@@ -1112,6 +1113,7 @@ function zoomViewer(o) {
       const px = (cx == null ? r.width / 2 : cx - r.left) - r.width / 2, py = (cy == null ? r.height / 2 : cy - r.top) - r.height / 2;
       zv.x = px - (px - zv.x) * s / zv.s; zv.y = py - (py - zv.y) * s / zv.s; zv.s = s; apply();
     };
+    el.querySelector('.q-zv-r').addEventListener('input', e => zoomTo(e.target.value / 100));
     zv.close = () => { el.hidden = true; document.removeEventListener('keydown', zv.key, true); };
     zv.key = e => { if (e.key === 'Escape') { e.stopPropagation(); zv.close(); } else if (e.key === '+' || e.key === '=') zoomTo(zv.s * 1.25); else if (e.key === '-') zoomTo(zv.s / 1.25); };
     el.addEventListener('click', e => {
@@ -1135,7 +1137,7 @@ function zoomViewer(o) {
   const el = zv.el;
   el.querySelector('.q-zv-t').textContent = o.title || ''; el.setAttribute('aria-label', o.title || '');
   el.querySelector('.q-zv-hint').textContent = u.hint;
-  [['out', u.out], ['in', u.in], ['reset', u.reset], ['close', u.close]].forEach(p => { const b = el.querySelector('[data-z="' + p[0] + '"]'); b.setAttribute('aria-label', p[1]); b.title = p[1]; });
+  el.querySelector('.q-zv-r').setAttribute('aria-label', u.slider); [['out', u.out], ['in', u.in], ['reset', u.reset], ['close', u.close]].forEach(p => { const b = el.querySelector('[data-z="' + p[0] + '"]'); b.setAttribute('aria-label', p[1]); b.title = p[1]; });
   zv.img.alt = o.alt || ''; zv.s = 1; zv.x = zv.y = 0; zv.img.style.transform = ''; zv.img.src = o.src;
   el.hidden = false; zv.apply();
   document.addEventListener('keydown', zv.key, true);
