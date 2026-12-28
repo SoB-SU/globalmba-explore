@@ -788,7 +788,7 @@ function openLevel(l, keep) {
     run = null;
     if (l.id === 'home') body.innerHTML = homeHTML();
     else if (l.final) body.innerHTML = '<p class="q-intro">' + esc(fmt(u.finalIntro, { p: PASS(l), t: 8 })) + '</p><div class="q-act"><button class="q-btn" data-act="start">' + esc(u.start) + '</button><a class="q-btn ghost" href="quiz.html">' + esc(u.open) + '</a></div>';
-    else body.innerHTML = briefHTML(l);
+    else { body.innerHTML = briefHTML(l); if (EMBED[l.id]) loadIcons(l); }
   } else renderQ();
   $('q-panel').hidden = false; $('q-dim').hidden = false; document.body.classList.add('q-open');
   if (!keep) setTimeout(() => $('q-p-x').focus(), 30);
@@ -814,18 +814,45 @@ function toggleFact(btn) {
   btn.setAttribute('aria-expanded', open ? 'true' : 'false'); li.classList.toggle('open', open); box.hidden = !open;
   if (open && !box.firstChild && l && EMBED[l.id]) {
     const f = document.createElement('iframe'); f.className = 'q-fx-frame'; f.title = btn.querySelector('b').textContent; f.setAttribute('scrolling', 'no');
-    f.src = l.page + '?embed=' + encodeURIComponent(EMBED[l.id][+btn.dataset.fx]); box.appendChild(f);
+    f.src = l.page + '?noic=1&embed=' + encodeURIComponent(EMBED[l.id][+btn.dataset.fx]); box.appendChild(f);
   }
+}
+// icons for the card titles, read once per island from the guide page itself
+const ICONS = {}, iconFrames = {};
+// simple stand-in icons for the parts whose guide section has no icon of its own
+const ICP = d => '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+const ICON_FB = {
+  arrival: [ICP('<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>')],
+  campus: [ICP('<path d="M4 21V5l8-2 8 2v16"/><path d="M9 21v-5h6v5M9 9h.01M15 9h.01M9 12.5h.01M15 12.5h.01"/>'), null, ICP('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'), ICP('<path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>')],
+  help: [ICP('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'), ICP('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>'), ICP('<path d="M12 3 5 6v5c0 4.5 3 8.5 7 10 4-1.5 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/>')]
+};
+function paintIcons(l) {
+  const ics = ICONS[l.id]; if (!ics || openId !== l.id) return;
+  document.querySelectorAll('#q-p-body .q-fx-h').forEach(b => {
+    const k = +b.dataset.fx, fb = (ICON_FB[l.id] || [])[k], ic = ics[k] || (fb && { svg: fb, bg: '#004a6d', fg: '#ffffff' }), s = b.querySelector('.q-fx-ic'); if (!ic || !s) return;
+    s.innerHTML = ic.svg; s.style.background = ic.bg; s.style.color = ic.fg; b.classList.add('has-ic');
+  });
+}
+function loadIcons(l) {
+  if (ICONS[l.id]) return paintIcons(l);
+  if (iconFrames[l.id]) return;
+  const f = document.createElement('iframe'); f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+  f.style.cssText = 'position:absolute;left:-9999px;top:0;width:420px;height:300px;visibility:hidden;border:0';
+  f.src = l.page + '?icons=' + encodeURIComponent(EMBED[l.id].join('||')); iconFrames[l.id] = f; document.body.appendChild(f);
 }
 // embedded guide parts report their height so each card grows to fit
 window.addEventListener('message', e => {
+  if (e.data && e.data.gmbaIcons) {
+    for (const id in iconFrames) if (iconFrames[id].contentWindow === e.source) { ICONS[id] = e.data.gmbaIcons; iconFrames[id].remove(); delete iconFrames[id]; paintIcons(BY[id]); }
+    return;
+  }
   if (!e.data || !e.data.gmbaEmbedH) return;
   document.querySelectorAll('.q-fx-frame').forEach(f => { if (f.contentWindow === e.source) f.style.height = e.data.gmbaEmbedH + 'px'; });
 });
 function briefHTML(l) {
   const u = U(), T = l[L()];
   return '<h3>' + esc(u.brief) + '</h3><p class="q-muted">' + esc(u.briefSub) + '</p><ul class="q-facts" style="--lc:' + l.c + '">' +
-    T.f.map((f, k) => '<li class="q-fx"><button type="button" class="q-fx-h" aria-expanded="false" data-fx="' + k + '"><b>' + esc(f[0]) + '</b><span>' + esc(f[1]) + '</span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#14304d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></i></button><div class="q-fx-b" hidden></div></li>').join('') +
+    T.f.map((f, k) => '<li class="q-fx"><button type="button" class="q-fx-h" aria-expanded="false" data-fx="' + k + '"><span class="q-fx-ic" aria-hidden="true"></span><b>' + esc(f[0]) + '</b><span>' + esc(f[1]) + '</span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#14304d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></i></button><div class="q-fx-b" hidden></div></li>').join('') +
     '</ul><p class="q-muted">' + esc(fmt(u.needs, { p: PASS(l) })) + '</p><div class="q-act"><button class="q-btn" data-act="start">' + esc(u.start) + '</button></div>';
 }
 function startRun(l) { run = { l, qs: questionsFor(l), i: 0, c: 0, picked: null }; renderQ(); }

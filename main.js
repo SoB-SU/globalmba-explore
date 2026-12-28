@@ -616,6 +616,8 @@
   }
   function apply() {
     var keep = targets(); if (!keep.length) return;
+    // the quest card already shows this part's icon next to its title
+    if (/[?&]noic=1/.test(location.search)) { var w0 = keep[0].querySelector('.ic, .mi, .tc-ic, .addr-ic, .of-ic'); if (w0) w0.classList.add('q-gone'); }
     var path = new Set();
     keep.forEach(function (el) { for (var p = el; p && p !== document.body; p = p.parentElement) path.add(p); });
     path.forEach(function (el) {
@@ -634,5 +636,26 @@
     if (window.ResizeObserver) new ResizeObserver(send).observe(document.body);
     window.addEventListener('load', send);
     document.addEventListener('gmba:langchange', function () { setTimeout(send, 50); });
+  });
+})();
+
+/* GlobalMBA Quest — icons mode: page.html?icons=<spec>||<spec>... reports the icon at the top of each
+   embedded part (its SVG and colours) so the quest card can show it next to the card title */
+(function () {
+  'use strict';
+  var m = location.search.match(/[?&]icons=([^&]+)/);
+  if (!m || window.parent === window) return;
+  var ICSEL = '.ic, .mi, .tc-ic, .addr-ic, .of-ic';
+  window.addEventListener('load', function () {
+    var specs = decodeURIComponent(m[1]).split('||');
+    var out = specs.map(function (s) {
+      var sel = s.split('|')[0].replace(/^range:/, ''), el, w;
+      try { el = document.querySelector(sel); } catch (e) { el = null; }
+      w = el && el.querySelector(ICSEL);
+      if (!w || !w.querySelector('svg')) return null;
+      var cs = getComputedStyle(w);
+      return { svg: w.querySelector('svg').outerHTML, bg: cs.backgroundColor, fg: cs.color };
+    });
+    window.parent.postMessage({ gmbaIcons: out }, '*');
   });
 })();
