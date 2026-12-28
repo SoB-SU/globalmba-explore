@@ -259,3 +259,5 @@ body.q-open .q-talk{display:none}
 .q-ck-bw{float:right;display:flex;flex-direction:column;align-items:center;gap:4px;margin:-4px 0 6px 12px}
 .q-ck-bw .q-ck-boba{float:none;margin:0}
 .q-ck-name{font:800 14px/1 var(--fh);color:#14304d;letter-spacing:.3px}
+/* language switch stays usable above an open panel */
+.q-ctl{z-index:42}

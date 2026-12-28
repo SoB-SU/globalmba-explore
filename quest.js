@@ -1205,6 +1205,6 @@ function start() {
   try { build(); $('q-loading').hidden = true; } catch (e) { console.error(e); $('q-loading').hidden = true; fallback(); return; }
   const k0 = clearedCount() === PLAY.length ? 'talkDone' : 'talk0'; say(U()[k0], k0);
 }
-document.addEventListener('gmba:langchange', () => { if (!started) start(); else { relabel(); if (talkKey) say(U()[talkKey], talkKey); if (!$('q-fallback').hidden) fallback(); } });
+document.addEventListener('gmba:langchange', () => { if (!started) start(); else { relabel(); if (talkKey) say(U()[talkKey], talkKey); if (!$('q-fallback').hidden) fallback(); if (openId) { const ol = LEVELS.find(x => x.id === openId); if (ol) openLevel(ol, true); } } });
 if (window.GMBA) start(); else setTimeout(() => { if (!started) start(); }, 400);
 window.GMBA_QUEST = { levels: LEVELS, state: () => S, render: () => tick(), boba: () => boba };
