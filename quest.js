@@ -824,7 +824,7 @@ window.addEventListener('message', e => {
 function briefHTML(l) {
   const u = U(), T = l[L()];
   return '<h3>' + esc(u.brief) + '</h3><p class="q-muted">' + esc(u.briefSub) + '</p><ul class="q-facts" style="--lc:' + l.c + '">' +
-    T.f.map((f, k) => '<li class="q-fx"><button type="button" class="q-fx-h" aria-expanded="false" data-fx="' + k + '"><b>' + esc(f[0]) + '</b><span>' + esc(f[1]) + '</span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#2a8fd6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></i></button><div class="q-fx-b" hidden></div></li>').join('') +
+    T.f.map((f, k) => '<li class="q-fx"><button type="button" class="q-fx-h" aria-expanded="false" data-fx="' + k + '"><b>' + esc(f[0]) + '</b><span>' + esc(f[1]) + '</span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#14304d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></i></button><div class="q-fx-b" hidden></div></li>').join('') +
     '</ul><p class="q-muted">' + esc(fmt(u.needs, { p: PASS(l) })) + '</p><div class="q-act"><button class="q-btn" data-act="start">' + esc(u.start) + '</button></div>';
 }
 function startRun(l) { run = { l, qs: questionsFor(l), i: 0, c: 0, picked: null }; renderQ(); }
