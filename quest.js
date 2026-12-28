@@ -346,11 +346,25 @@ const LANDMARK = {
     tw.add(mesh(new THREE.ConeGeometry(0.58, 0.25, 8), '#2a6aa6', 0, 2.95, 0));
     const b = mesh(new THREE.SphereGeometry(0.07, 6, 4), '#ff4d4d', 0, 3.15, 0, { emissive: '#ff2222', emissiveIntensity: 1 }); b.userData.beacon = true; tw.add(b);
     g.add(tw);
-    const tm = new THREE.Group(); tm.position.set(0.7, 0, 0);
-    tm.add(mesh(box(2, 0.7, 1), COL.white, 0, 0.35, 0));
-    tm.add(mesh(box(1.8, 0.3, 0.02), COL.glass, 0, 0.45, 0.51));
-    const roof = mesh(new THREE.CylinderGeometry(0.6, 0.6, 2.1, 6, 1, false, 0, Math.PI), '#3f8fd0', 0, 0.7, 0); roof.rotation.z = Math.PI / 2; roof.scale.set(1, 1, 0.9); tm.add(roof);
-    g.add(tm);
+    // a parked plane, nose pointing right
+    const pl = new THREE.Group(); pl.position.set(0.75, TOP, 0.1); pl.rotation.y = 0.12;
+    const Y = 0.5;
+    const body = mesh(new THREE.CylinderGeometry(0.26, 0.26, 1.9, 8), COL.white, 0, Y, 0); body.rotation.z = Math.PI / 2; pl.add(body);
+    const nose = mesh(new THREE.ConeGeometry(0.26, 0.45, 8), COL.white, 1.17, Y, 0); nose.rotation.z = -Math.PI / 2; pl.add(nose);
+    const tail = mesh(new THREE.ConeGeometry(0.26, 0.6, 8), COL.white, -1.25, Y + 0.04, 0); tail.rotation.z = Math.PI / 2; pl.add(tail);
+    pl.add(mesh(box(0.22, 0.1, 0.4), '#2c4a5c', 1.12, Y + 0.12, 0));
+    pl.add(mesh(box(1.3, 0.08, 0.02), COL.glass, 0.05, Y + 0.08, 0.25));
+    pl.add(mesh(box(1.3, 0.08, 0.02), COL.glass, 0.05, Y + 0.08, -0.25));
+    pl.add(mesh(box(1.9, 0.07, 0.02), '#3f8fd0', 0, Y - 0.08, 0.26));
+    pl.add(mesh(box(0.55, 0.06, 2.3), '#d9e3ec', 0.05, Y - 0.06, 0));
+    pl.add(mesh(box(0.3, 0.05, 0.95), '#d9e3ec', -1.25, Y + 0.08, 0));
+    pl.add(mesh(box(0.42, 0.55, 0.06), '#c8102e', -1.3, Y + 0.38, 0));
+    [-0.65, 0.65].forEach(z => { const en = mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.4, 8), '#9fb3c4', 0.2, Y - 0.2, z); en.rotation.z = Math.PI / 2; pl.add(en); });
+    [[0.85, 0], [-0.15, 0.18], [-0.15, -0.18]].forEach(p => {
+      pl.add(mesh(box(0.04, 0.2, 0.04), '#555', p[0], 0.2, p[1]));
+      const w = mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.07, 8), '#333', p[0], 0.08, p[1]); w.rotation.x = Math.PI / 2; pl.add(w);
+    });
+    g.add(pl);
     return g;
   },
   daily() {
