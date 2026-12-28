@@ -952,13 +952,13 @@ const ASK_UI = {
     scu: 'Not what you need? Visit the Soochow University English website', scuUrl: 'https://www.scu.edu.tw/ENGLISH/', back: 'Go Back',
     listening: 'I’m listening…', noMic: 'Voice input isn’t supported in this browser. Please type your question.',
     micErr: 'I didn’t catch that. Try again, or type your question.', micDenied: 'Microphone access is blocked. Please type your question.',
-    tryT: 'Try:', tries: ['ambulance', 'EasyCard', 'office hours', 'typhoon', 'SIM card'] },
+    tryT: 'Try:', tries: ['office hours', 'ambulance', 'EasyCard', 'typhoon', 'SIM card'] },
   zh: { ph: '有問題就問 Boba…', go: '送出', mic: '用語音提問', micStop: '停止聆聽',
     found: '我找到這些內容：', none: '抱歉，島上搜尋不到相關內容。',
     scu: '沒有找到需要的資訊？前往東吳大學官網', scuUrl: 'https://www.scu.edu.tw/', back: '返回',
     listening: '我在聽喔…', noMic: '這個瀏覽器不支援語音輸入，請改用打字提問。',
     micErr: '沒聽清楚，請再試一次或改用打字。', micDenied: '麥克風權限被封鎖了，請改用打字提問。',
-    tryT: '試試看：', tries: ['救護車', '悠遊卡', '辦公時間', '颱風', 'SIM 卡'] }
+    tryT: '試試看：', tries: ['辦公時間', '救護車', '悠遊卡', '颱風', 'SIM 卡'] }
 };
 const AU = () => ASK_UI[L()];
 const ASK_SYN = {
