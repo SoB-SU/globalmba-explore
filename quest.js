@@ -21,7 +21,7 @@ const UI = {
     finalIntro: 'The final challenge mixes questions from every island. Get {p} of {t} right to earn your certificate.',
     cert: 'Certificate', certT: 'Taipei-Ready Explorer', certB: 'has cleared every island of the GlobalMBA Quest at the School of Business, Soochow University.',
     certName: 'Your name', print: 'Print', allStars: 'Total stars',
-    talk0: 'Hi, I’m Boba! Every island is open, tap any one to explore. The glowing one is a good next stop.', talkGo: 'Off we go!', talkLocked: 'That island is still locked. Clear the one before it first!',
+    talk0: 'Hi, I’m Boba! Every island is open, tap any one to explore. Explore whatever you need, in any order.', talkGo: 'Off we go!', talkLocked: 'That island is still locked. Clear the one before it first!',
     talkPass: 'Great job! The next island is open.', talkFail: 'No worries, read the briefing and try again!', talkDone: 'You cleared everything. You’re ready for Taipei!',
     hint: 'Drag to move · Scroll or pinch to zoom · Tap any island to explore',
     fail3d: 'The 3D map could not load on this device. You can still play every level from this list:',
@@ -42,7 +42,7 @@ const UI = {
     finalIntro: '最終挑戰會混合每座島的題目，答對 {p} 題（共 {t} 題）就能拿到結業證書。',
     cert: '結業證書', certT: '台北生活準備完成', certB: '已完成東吳大學商學院 GlobalMBA 闖關島的所有關卡。',
     certName: '你的名字', print: '列印', allStars: '星星總數',
-    talk0: '嗨，我是 Boba！每座島都可以隨時點開探索，發光的那座是建議的下一站。', talkGo: '出發囉！', talkLocked: '這座島還沒解鎖，先通過前一關吧！',
+    talk0: '嗨，我是 Boba！每座島都可以隨時點開探索，依照自己的需要自由探索吧。', talkGo: '出發囉！', talkLocked: '這座島還沒解鎖，先通過前一關吧！',
     talkPass: '太棒了！下一座島已經開放。', talkFail: '沒關係，看看任務簡報再試一次！', talkDone: '全部通關！你已經準備好來台北了！',
     hint: '拖曳移動・滾輪或兩指縮放・點任何一座島開始探索',
     fail3d: '這台裝置無法載入 3D 地圖，你還是可以從下面的清單進入每一關：',
@@ -515,7 +515,6 @@ function relabel(skipPanel) {
     const stars = l.n ? '<span class="q-st">' + '★★★'.slice(0, st) + '<i>' + '★★★'.slice(st) + '</i></span>' : '';
     el.innerHTML = '<span class="q-n">' + (l.final ? '★' : ok ? String(l.n).padStart(2, '0') : '🔒') + '</span><b>' + esc(t) + '</b>' + (ok && isCleared(l.id) ? stars : '');
     el.classList.toggle('lock', !ok);
-    el.classList.toggle('cur', l === currentLevel() && ok);
     el.setAttribute('aria-label', (l.n ? fmt(u.level, { n: l.n }) + ' ' : '') + t + (ok ? '' : ' · ' + u.locked));
   });
   $('q-title').textContent = u.title; $('q-sub').textContent = u.sub;
