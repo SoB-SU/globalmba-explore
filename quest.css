@@ -248,3 +248,5 @@ body.q-open .q-talk{display:none}
 .q-talk-t,.q-ask{background:rgba(255,255,255,.55);box-shadow:0 4px 14px rgba(20,48,77,.12);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .q-ask:focus-within{box-shadow:0 0 0 2px rgba(42,93,138,.7),0 4px 14px rgba(20,48,77,.12)}
 .q-ask .q-try{border-top-color:rgba(20,48,77,.12)}
+/* HUD: a little more see-through than Boba's bubble */
+.q-hud{background:rgba(255,255,255,.45);box-shadow:0 4px 14px rgba(20,48,77,.12);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
