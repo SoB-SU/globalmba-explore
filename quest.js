@@ -495,6 +495,8 @@ function makeChubbyCat() {
 function makeBoba() { return makeChubbyCat(); } // one cat design for every style
 
 
+let bobaPic = '';
+const bobaImg = () => bobaPic ? '<img src="' + bobaPic + '" alt="" width="72" height="72">' : '<svg viewBox="0 0 60 70" width="62" height="72"><use href="#boba-art"/></svg>';
 /* draw a small picture of the 3D Boba for the speech bubble */
 function snapAvatar() {
   try {
@@ -505,6 +507,7 @@ function snapAvatar() {
     const l = new THREE.DirectionalLight('#fff4dc', 2); l.position.set(2, 3, 4); s.add(l);
     const c = new THREE.PerspectiveCamera(30, 1, 0.1, 50); c.position.set(0.25, 1.4, 2.9); c.lookAt(0, 1.22, 0);
     r.render(s, c);
+    bobaPic = r.domElement.toDataURL('image/png'); document.querySelectorAll('.q-ck-boba').forEach(el => { el.innerHTML = bobaImg(); });
     const img = new Image(); img.src = r.domElement.toDataURL('image/png'); img.alt = ''; img.width = 56; img.height = 56;
     const av = $('q-talk-av'); av.innerHTML = ''; av.appendChild(img);
     r.dispose(); r.forceContextLoss();
@@ -815,7 +818,7 @@ function openLevel(l, keep) {
 function closePanel() { $('q-panel').hidden = true; $('q-dim').hidden = true; openId = null; run = null; document.body.classList.remove('q-open'); }
 function homeHTML() {
   const u = U(); let ck = {}; try { ck = JSON.parse(localStorage.getItem(CK_KEY)) || {}; } catch (e) {}
-  return '<span class="q-ck-boba" aria-hidden="true"><svg viewBox="0 0 60 70" width="62" height="72"><use href="#boba-art"/></svg></span><p class="q-intro">' + esc(u.homeIntro).replace(/\n/g, '<br>') + '</p><h3>' + esc(u.checklist) + '</h3><ul class="q-ck">' +
+  return '<span class="q-ck-boba" aria-hidden="true">' + bobaImg() + '</span><p class="q-intro">' + esc(u.homeIntro).replace(/\n/g, '<br>') + '</p><h3>' + esc(u.checklist) + '</h3><ul class="q-ck">' +
     CK.map(c => '<li><label><input type="checkbox" data-ck="' + c[0] + '"' + (ck[c[0]] ? ' checked' : '') + '><span>' + esc(L() === 'zh' ? c[2] : c[1]) + '</span></label></li>').join('') +
     '</ul><div class="q-act"><button class="q-btn" data-act="home">' + esc(u.go) + '</button><button class="q-btn ghost" data-act="ckreset"><span aria-hidden="true" style="margin-right:6px">↺</span>' + esc(u.ckReset) + '</button></div>';
 }

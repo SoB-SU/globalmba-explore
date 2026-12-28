@@ -254,3 +254,5 @@ body.q-open .q-talk{display:none}
 /* Boba avatar in the Checklist panel, top right under the header */
 .q-ck-boba{float:right;display:grid;place-items:center;width:84px;height:84px;margin:-4px 0 6px 12px;border-radius:50%;background:#eef5fb;shape-outside:circle(50%)}
 @media (max-width:860px){ .q-ck-boba{width:64px;height:64px} .q-ck-boba svg{width:46px;height:54px} }
+.q-ck-boba img{display:block;width:72px;height:72px}
+@media (max-width:860px){ .q-ck-boba img{width:56px;height:56px} }
