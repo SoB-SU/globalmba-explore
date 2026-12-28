@@ -173,3 +173,19 @@ body.q-open .q-talk{display:none}
 .q-fx-ic svg{width:22px;height:22px}
 .q-btn.navy{background:linear-gradient(135deg,#14304d,#2a5d8a);color:#fff;box-shadow:0 5px 0 #0b1d31}
 .q-btn.navy:active{box-shadow:0 2px 0 #0b1d31}
+/* ask Boba */
+.q-talk-c{display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:0;flex:1 1 auto}
+.q-ask{display:flex;align-items:center;gap:6px;padding:5px 5px 5px 14px;background:#fff;border-radius:999px;box-shadow:0 8px 24px rgba(20,48,77,.2)}
+.q-ask input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:500 14px/1.4 var(--f);color:var(--ink2)}
+.q-ask:focus-within{box-shadow:0 0 0 2px #2a5d8a,0 8px 24px rgba(20,48,77,.2)}
+.q-ask button{flex:0 0 auto;width:34px;height:34px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer}
+.q-ask-mic{background:#e3ebf2;color:#14304d}
+.q-ask-mic.on{background:#c8102e;color:#fff;animation:q-mic 1s ease-in-out infinite}
+@keyframes q-mic{50%{box-shadow:0 0 0 6px rgba(200,16,46,.2)}}
+.q-ask-go{background:linear-gradient(135deg,#14304d,#2a5d8a);color:#fff}
+.q-ans{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.q-ans button{width:100%;text-align:left;border:1px solid #c9dcec;background:#f4f8fc;border-radius:12px;padding:7px 12px;cursor:pointer;font:inherit;color:var(--ink2);display:flex;flex-direction:column}
+.q-ans button:hover{background:#e3ebf2}
+.q-ans b{font-weight:700;color:#14304d}
+.q-ans span{font-size:12px;font-weight:500;color:#5b6670}
+.q-scu{display:inline-block;margin-top:6px;color:#004a6d;font-weight:700}

@@ -21,7 +21,7 @@ const UI = {
     finalIntro: 'The final challenge mixes questions from every island. Get {p} of {t} right to earn your certificate.',
     cert: 'Certificate', certT: 'Taipei-Ready Explorer', certB: 'has cleared every island of the GlobalMBA Quest at the School of Business, Soochow University.',
     certName: 'Your name', print: 'Print', allStars: 'Total stars',
-    talk0: 'Hi, I’m Boba! Every island is open, tap any one to explore. Explore whatever you need, in any order.', talkGo: 'Off we go!', talkLocked: 'That island is still locked. Clear the one before it first!',
+    talk0: 'Hi, I’m Boba!\nEvery island is open, tap any one to explore.\nExplore whatever you need, in any order.', talkGo: 'Off we go!', talkLocked: 'That island is still locked. Clear the one before it first!',
     talkPass: 'Great job! The next island is open.', talkFail: 'No worries, read the briefing and try again!', talkDone: 'You cleared everything. You’re ready for Taipei!',
     hint: 'Drag to move · Scroll or pinch to zoom · Tap any island to explore',
     fail3d: 'The 3D map could not load on this device. You can still play every level from this list:',
@@ -42,7 +42,7 @@ const UI = {
     finalIntro: '最終挑戰會混合每座島的題目，答對 {p} 題（共 {t} 題）就能拿到結業證書。',
     cert: '結業證書', certT: '台北生活準備完成', certB: '已完成東吳大學商學院 GlobalMBA 闖關島的所有關卡。',
     certName: '你的名字', print: '列印', allStars: '星星總數',
-    talk0: '嗨，我是 Boba！每座島都可以隨時點開探索，依照自己的需要自由探索吧。', talkGo: '出發囉！', talkLocked: '這座島還沒解鎖，先通過前一關吧！',
+    talk0: '嗨，我是 Boba！\n每座島都可以隨時點開探索。\n依照自己的需要自由探索吧。', talkGo: '出發囉！', talkLocked: '這座島還沒解鎖，先通過前一關吧！',
     talkPass: '太棒了！下一座島已經開放。', talkFail: '沒關係，看看任務簡報再試一次！', talkDone: '全部通關！你已經準備好來台北了！',
     hint: '拖曳移動・滾輪或兩指縮放・點任何一座島開始探索',
     fail3d: '這台裝置無法載入 3D 地圖，你還是可以從下面的清單進入每一關：',
@@ -796,7 +796,7 @@ function tapLevel(l) {
 }
 function shake(l) { const lab = labels.find(x => x.l === l); if (lab) { lab.el.classList.remove('shake'); void lab.el.offsetWidth; lab.el.classList.add('shake'); } }
 let talkKey = null;
-function say(text, key) { if (key) talkKey = key; else talkKey = null; const t = $('q-talk-t'); t.textContent = text; const b = $('q-talk'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+function say(text, key) { if (key) talkKey = key; else talkKey = null; const t = $('q-talk-t'); t.innerHTML = esc(text).replace(/\n/g, '<br>'); const b = $('q-talk'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
 
 function openLevel(l, keep) {
   openId = l.id; const u = U(), T = l[L()];
@@ -940,7 +940,141 @@ function burst(n) {
 }
 
 /* ======================= wiring ======================= */
+/* ======================= ask Boba (typed or spoken) ======================= */
+const ASK_UI = {
+  en: { ph: 'Ask Boba a question…', go: 'Ask', mic: 'Ask by voice', micStop: 'Stop listening',
+    found: 'Here’s what I found:', none: 'Sorry, I couldn’t find that on the islands.',
+    scu: 'Not what you need? Visit the Soochow University English website', scuUrl: 'https://www.scu.edu.tw/ENGLISH/',
+    listening: 'I’m listening…', noMic: 'Voice input isn’t supported in this browser. Please type your question.',
+    micErr: 'I didn’t catch that. Try again, or type your question.', micDenied: 'Microphone access is blocked. Please type your question.' },
+  zh: { ph: '有問題就問 Boba…', go: '送出', mic: '用語音提問', micStop: '停止聆聽',
+    found: '我找到這些內容：', none: '抱歉，島上搜尋不到相關內容。',
+    scu: '沒有找到需要的資訊？前往東吳大學官網', scuUrl: 'https://www.scu.edu.tw/',
+    listening: '我在聽喔…', noMic: '這個瀏覽器不支援語音輸入，請改用打字提問。',
+    micErr: '沒聽清楚，請再試一次或改用打字。', micDenied: '麥克風權限被封鎖了，請改用打字提問。' }
+};
+const AU = () => ASK_UI[L()];
+const ASK_SYN = {
+  '捷運': 'mrt metro', '地鐵': 'mrt metro', '公車': 'bus', '巴士': 'bus', '客運': 'bus', '計程車': 'taxi', '小黃': 'taxi',
+  '腳踏車': 'youbike bike', '單車': 'youbike bike', '自行車': 'youbike bike', '簽證': 'visa', '天氣': 'weather', '颱風': 'typhoon weather',
+  '插頭': 'plug power', '插座': 'plug power', '電壓': 'voltage power', '網路': 'internet mobile', '手機': 'mobile sim', '銀行': 'bank money',
+  '現金': 'cash money', '換錢': 'money cash', '錢': 'money cash', '醫院': 'hospital medical', '看病': 'medical doctor', '看醫生': 'medical doctor',
+  '生病': 'medical', '醫療': 'medical', '保險': 'insurance', '理賠': 'insurance claim', '緊急': 'emergency', '警察': 'police emergency',
+  '救護車': 'ambulance emergency', '教室': 'classroom room', '地圖': 'map', '校區': 'campus', '悠遊卡': 'easycard', '機場': 'airport',
+  '宿舍': 'dormitory', '住宿': 'accommodation', '註冊': 'registration', '班機': 'flight', '測驗': 'quiz', '警衛': 'security'
+};
+const ASK_EN_SYN = { subway: 'mrt', metro: 'mrt', train: 'mrt', cab: 'taxi', uber: 'taxi', doctor: 'medical', hospital: 'medical', sick: 'medical',
+  clinic: 'medical', police: 'emergency', ambulance: 'emergency', bicycle: 'youbike', bike: 'youbike', cycling: 'youbike', atm: 'bank', cash: 'money',
+  phone: 'mobile', wifi: 'internet', esim: 'sim', sim: 'mobile', internet: 'mobile', adapter: 'plug', outlet: 'plug', socket: 'plug', rain: 'weather', typhoon: 'weather',
+  room: 'classroom', dorm: 'dormitory', housing: 'accommodation' };
+const ASK_STOP = new Set('what where how the an is are do does my to in on of for can get about me you and or it need want should find info tell with at from there any which when who be will please much does is'.split(' '));
+let askDocs = null, askLoading = null;
+function askBase() {
+  const docs = [];
+  LEVELS.forEach(l => {
+    if (l.id === 'home') { docs.push({ l, k: -1, t: [l.en.t, l.zh.t].join(' '), s: CK.map(c => c[1] + ' ' + c[2]).join(' '), b: '' }); return; }
+    if (!EMBED[l.id]) { docs.push({ l, k: -1, t: [l.en.t, l.zh.t].join(' '), s: l.en.tag + ' ' + l.zh.tag, b: '' }); return; }
+    l.en.f.forEach((f, k) => docs.push({ l, k, t: f[0] + ' ' + l.zh.f[k][0], s: f[1] + ' ' + l.zh.f[k][1] + ' ' + l.en.t + ' ' + l.zh.t, b: '' }));
+  });
+  return docs;
+}
+function askPick(doc, spec) {
+  const out = [];
+  spec.split('|').forEach(p => {
+    if (p.indexOf('range:') === 0) {
+      const el = doc.querySelector(p.slice(6)); if (!el) return; out.push(el);
+      for (let n = el.nextElementSibling; n && !(n.tagName === el.tagName && n.className === el.className); n = n.nextElementSibling) out.push(n);
+    } else doc.querySelectorAll(p).forEach(e => out.push(e));
+  });
+  return out.map(e => e.textContent).join(' ').replace(/\s+/g, ' ');
+}
+function askLoad() {
+  if (askDocs) return Promise.resolve(askDocs);
+  if (askLoading) return askLoading;
+  const docs = askBase();
+  askLoading = Promise.all(LEVELS.filter(l => EMBED[l.id]).map(l => fetch(l.page).then(r => r.text()).then(h => {
+    const d = new DOMParser().parseFromString(h, 'text/html');
+    EMBED[l.id].forEach((spec, k) => { const x = docs.find(o => o.l === l && o.k === k); if (x) x.b = askPick(d, spec); });
+  }).catch(() => {}))).then(() => (askDocs = docs));
+  return askLoading;
+}
+function askSearch(q, docs) {
+  const low = q.toLowerCase(), toks = new Set();
+  (low.match(/[a-z0-9]+/g) || []).forEach(w => { if (w.length > 1 && !ASK_STOP.has(w)) { toks.add(w); if (ASK_EN_SYN[w]) toks.add(ASK_EN_SYN[w]); if (w.length > 3 && w.endsWith('s')) toks.add(w.slice(0, -1)); } });
+  Object.keys(ASK_SYN).forEach(z => { if (q.indexOf(z) >= 0) ASK_SYN[z].split(' ').forEach(w => toks.add(w)); });
+  const cjk = (q.match(/[\u4e00-\u9fff]+/g) || []).join(''), bi = [];
+  for (let i = 0; i < cjk.length - 1; i++) bi.push(cjk.slice(i, i + 2));
+  const res = docs.map(d => {
+    const t = d.t.toLowerCase(), s = d.s.toLowerCase(), b = d.b.toLowerCase(); let sc = 0;
+    toks.forEach(w => { if (t.indexOf(w) >= 0) sc += 5; else if (s.indexOf(w) >= 0) sc += 2; else if (b.indexOf(w) >= 0) sc += 1; });
+    bi.forEach(w => { if (d.t.indexOf(w) >= 0) sc += 4; else if (d.s.indexOf(w) >= 0) sc += 2; });
+    return { d, sc };
+  }).filter(r => r.sc >= 2).sort((a, b) => b.sc - a.sc);
+  if (!res.length) return [];
+  return res.filter(r => r.sc >= res[0].sc * 0.5).slice(0, 3).map(r => r.d);
+}
+let askHits = [];
+function sayHTML(html) { talkKey = null; $('q-talk-t').innerHTML = html; const b = $('q-talk'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+function ask(q) {
+  q = (q || '').trim(); if (!q) return;
+  askLoad().then(docs => {
+    const a = AU(); askHits = askSearch(q, docs);
+    if (askHits.length) {
+      sayHTML(esc(a.found) + '<ul class="q-ans">' + askHits.map((d, i) => {
+        const T = d.l[L()], name = d.k >= 0 ? T.f[d.k][0] : T.t;
+        return '<li><button type="button" data-ans="' + i + '"><b>' + esc(name) + '</b>' + (d.k >= 0 ? '<span>' + esc(T.t) + '</span>' : '') + '</button></li>';
+      }).join('') + '</ul>');
+    } else {
+      sayHTML(esc(a.none) + '<br><a class="q-scu" href="' + a.scuUrl + '" target="_blank" rel="noopener">' + esc(a.scu) + ' ↗</a>');
+    }
+  });
+}
+function goAnswer(d) {
+  tapLevel(d.l);
+  if (d.k < 0) return;
+  let tries = 0;
+  const t = setInterval(() => {
+    const btn = document.querySelector('#q-p-body .q-fx-h[data-fx="' + d.k + '"]');
+    if (btn && openId === d.l.id) {
+      clearInterval(t);
+      if (btn.getAttribute('aria-expanded') !== 'true') toggleFact(btn);
+      setTimeout(() => btn.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }), 60);
+    } else if (++tries > 40) clearInterval(t);
+  }, 100);
+}
+const ASK_SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let askRec = null;
+function askVoice() {
+  const a = AU(), btn = $('q-ask-mic');
+  if (!ASK_SR) { say(a.noMic); return; }
+  if (askRec) { try { askRec.stop(); } catch (e) {} return; }
+  askRec = new ASK_SR(); askRec.lang = L() === 'zh' ? 'zh-TW' : 'en-US'; askRec.interimResults = true; askRec.maxAlternatives = 1;
+  btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true'); btn.setAttribute('aria-label', a.micStop);
+  say(a.listening);
+  let got = '';
+  askRec.onresult = e => { let s = ''; for (let i = 0; i < e.results.length; i++) s += e.results[i][0].transcript; $('q-ask-q').value = s; got = s; };
+  askRec.onerror = e => { say((e.error === 'not-allowed' || e.error === 'service-not-allowed') ? a.micDenied : a.micErr); got = ''; };
+  askRec.onend = () => {
+    askRec = null; btn.classList.remove('on'); btn.setAttribute('aria-pressed', 'false'); btn.setAttribute('aria-label', AU().mic);
+    if (got) ask(got); else if ($('q-talk-t').textContent === a.listening) say(a.micErr);
+  };
+  try { askRec.start(); } catch (e) { askRec = null; say(a.micErr); }
+}
+function askLabels() {
+  const a = AU(); $('q-ask-q').placeholder = a.ph; $('q-ask-q').setAttribute('aria-label', a.ph);
+  $('q-ask-mic').setAttribute('aria-label', askRec ? a.micStop : a.mic); $('q-ask-mic').title = a.mic;
+  $('q-ask-go').setAttribute('aria-label', a.go); $('q-ask-go').title = a.go;
+}
+function bindAsk() {
+  askLabels();
+  $('q-ask').addEventListener('submit', e => { e.preventDefault(); ask($('q-ask-q').value); });
+  $('q-ask-mic').addEventListener('click', askVoice);
+  $('q-talk-t').addEventListener('click', e => { const b = e.target.closest('[data-ans]'); if (b && askHits[+b.dataset.ans]) goAnswer(askHits[+b.dataset.ans]); });
+  document.addEventListener('gmba:langchange', () => { askLabels(); });
+}
+
 function bindUI() {
+  bindAsk();
   $('q-p-x').addEventListener('click', closePanel);
   $('q-dim').addEventListener('click', closePanel);
   $('q-reset').addEventListener('click', () => { if (confirm(U().resetQ)) { S = { stars: {} }; save(S); placeBobaAt(LEVELS[0]); focusOn(LEVELS[0]); relabel(); say(U().talk0, 'talk0'); } });
@@ -985,6 +1119,6 @@ function start() {
   try { build(); $('q-loading').hidden = true; } catch (e) { console.error(e); $('q-loading').hidden = true; fallback(); return; }
   const k0 = clearedCount() === PLAY.length ? 'talkDone' : 'talk0'; say(U()[k0], k0);
 }
-document.addEventListener('gmba:langchange', () => { if (!started) start(); else { relabel(); if (talkKey) $('q-talk-t').textContent = U()[talkKey]; if (!$('q-fallback').hidden) fallback(); } });
+document.addEventListener('gmba:langchange', () => { if (!started) start(); else { relabel(); if (talkKey) say(U()[talkKey], talkKey); if (!$('q-fallback').hidden) fallback(); } });
 if (window.GMBA) start(); else setTimeout(() => { if (!started) start(); }, 400);
 window.GMBA_QUEST = { levels: LEVELS, state: () => S, render: () => tick(), boba: () => boba };
