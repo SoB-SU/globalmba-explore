@@ -233,3 +233,7 @@ body.q-open .q-talk{display:none}
 .q-logo-row .q-logo{margin:0}
 .q-logo-bar{flex:0 0 auto;width:1px;height:30px;background:var(--line2,#c9d3dc)}
 @media (max-width:860px){ .q-logo-row{gap:10px;margin-bottom:6px} .q-logo-row .q-logo{width:auto;max-width:calc(100% - 12px);min-width:0;flex:0 1 auto} .q-logo-bar{height:22px} }
+/* light divider between the logo and the title (instead of the vertical bar) */
+.q-logo-row{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #e3ebf2}
+.q-logo-bar{display:none}
+@media (max-width:860px){ .q-logo-row{padding-bottom:6px;margin-bottom:6px} }
