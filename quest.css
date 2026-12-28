@@ -272,4 +272,4 @@ body.q-open .q-talk{display:none}
 .q-talk-av .q-talk-name{order:0;margin:2px 0 -2px;font-size:12.5px;line-height:1}
 .q-talk-av img{width:54px;height:54px;display:block}
 .q-talk-av svg{width:40px;height:48px}
-.q-talk-av > *{transform:translateY(7px)}
+.q-talk-av > *{transform:translateY(4px)}
