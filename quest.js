@@ -1151,12 +1151,12 @@ const QZ = [
 ];
 /* the Quiz island: all 12 questions from quiz.html listed right in the panel */
 const QZ_UI = {
-  en: { meta: '12 questions · About 5 minutes', qn: n => 'Question ' + n, correct: 'Correct!', wrong: 'Not quite.',
+  en: { meta: '12 questions · About 3 minutes', qn: n => 'Question ' + n, correct: 'Correct!', wrong: 'Not quite.',
     ansLabel: 'Correct answer: ', more: 'Learn more: ', score: (s, t) => 'Your score: ' + s + ' / ' + t, left: n => n + ' to go', again: 'Try again',
     res: [['Excellent!', 'You are ready for Taipei. Have a great time in the GlobalMBA Program!'],
       ['Good job!', 'You know most of the basics. Take another look at the pages for the questions you missed.'],
       ['Keep exploring!', 'Review the pages on this website, then try the quiz again.']] },
-  zh: { meta: '共 12 題，大約 5 分鐘', qn: n => '第 ' + n + ' 題', correct: '答對了！', wrong: '答錯了。',
+  zh: { meta: '共 12 題，大約 3 分鐘', qn: n => '第 ' + n + ' 題', correct: '答對了！', wrong: '答錯了。',
     ansLabel: '正確答案：', more: '了解更多：', score: (s, t) => '你的分數：' + s + ' / ' + t, left: n => '還剩 ' + n + ' 題', again: '再試一次',
     res: [['太厲害了！', '你已經準備好來台北了，祝你在 GlobalMBA Program 一切順利！'],
       ['做得很好！', '大部分的基本資訊你都知道了，答錯的題目可以再回到對應頁面看看。'],
