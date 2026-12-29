@@ -96,11 +96,11 @@ const LEVELS = [
     en: { t: 'Help', tag: 'Emergency numbers, doctors, insurance',
       f: [['Emergency Contacts', '119 ambulance & fire, 110 police, and the Campus Security Center.', '#emergency'],
         ['Medical Services', 'Care on campus, and hospitals near both campuses.', '#medical'],
-        ['Accident Insurance', 'How to make a claim. Claims take about one month.', '#insurance']] },
+        ['Accident Insurance', 'How to make a claim. Claims take about one month.', '#insurance', 'MANDATORY']] },
     zh: { t: '需要協助', tag: '緊急電話、就醫、保險',
       f: [['緊急聯絡', '救護車與消防 119、警察 110，以及校安中心。', '#emergency'],
         ['就醫資訊', '校內醫療服務，以及兩個校區附近的醫院。', '#medical'],
-        ['意外保險', '如何申請理賠，理賠大約需要一個月。', '#insurance']] } },
+        ['意外保險', '如何申請理賠，理賠大約需要一個月。', '#insurance', '必須投保']] } },
   { id: 'quiz', n: 6, c: '#e0a400', x: 0.5, z: -42.5, r: 3.4, final: true,
     en: { t: 'Quiz', tag: 'How ready are you for Taipei?' }, zh: { t: '測驗', tag: '你準備好來台北了嗎？' } }
 ];
@@ -834,7 +834,7 @@ window.addEventListener('message', e => {
 function briefHTML(l) {
   const u = U(), T = l[L()];
   return '<p class="q-muted">' + esc(u.briefSub) + '</p>' + (l.id === 'arrival' ? addrHTML() : '') + '<ul class="q-facts" style="--lc:' + l.c + '">' +
-    T.f.map((f, k) => '<li class="q-fx"><button type="button" class="q-fx-h" aria-expanded="false" data-fx="' + k + '"><span class="q-fx-ic" aria-hidden="true"></span><b>' + esc(f[0]) + '</b><span>' + esc(f[1]) + '</span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#14304d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></i></button><div class="q-fx-b" hidden></div></li>').join('') +
+    T.f.map((f, k) => '<li class="q-fx"><button type="button" class="q-fx-h" aria-expanded="false" data-fx="' + k + '"><span class="q-fx-ic" aria-hidden="true"></span><b>' + esc(f[0]) + (f[3] ? '<em class="q-must">' + esc(f[3]) + '</em>' : '') + '</b><span>' + esc(f[1]) + '</span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#14304d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></i></button><div class="q-fx-b" hidden></div></li>').join('') +
     '</ul><div class="q-act"><button class="q-btn navy" data-act="top"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:4px"><path d="M12 19V5M6 11l6-6 6 6"/></svg>' + esc(u.toTop) + '</button><button class="q-btn ghost" data-act="collapse"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:4px"><path d="m7 11 5-5 5 5M7 18l5-5 5 5"/></svg>' + esc(u.collapse) + '</button></div>';
 }
 function burst(n) {
