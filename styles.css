@@ -519,3 +519,12 @@ html.lb-open,html.lb-open body{overflow:hidden}
 @media (max-width:860px){.xp-back{left:12px;bottom:12px;min-height:44px;padding:0 16px 0 12px;font-size:14px}}
 
 
+
+/* Help: 119 / 110 sit on one line under "Save these numbers…"; the text shrinks to fit narrow screens */
+.hp{container-type:inline-size}
+.hp .sec-s + .n119{flex-wrap:nowrap;gap:.85em;margin:12px 0 0;white-space:nowrap;font-size:min(14px,3.4cqi)}
+.hp .sec-s + .n119 a{min-height:0;padding:0;border:0;background:none;gap:.3em}
+.hp .sec-s + .n119 a:hover{background:none;text-decoration:underline}
+.hp .sec-s + .n119 a svg{width:1.05em;height:1.05em}
+.hp .sec-s + .n119 a b{font-size:1.15em}
+.hp .sec-s + .n119 + .card.emg{margin-top:18px}
