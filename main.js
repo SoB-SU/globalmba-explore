@@ -226,7 +226,8 @@
   var m = location.search.match(/[?&]icons=([^&]+)/);
   if (!m || window.parent === window) return;
   var ICSEL = '.ic, .mi, .tc-ic, .addr-ic, .of-ic';
-  window.addEventListener('load', function () {
+  // report as soon as the HTML and CSS are ready: no need to wait for the page's pictures
+  function report() {
     var specs = decodeURIComponent(m[1]).split('||');
     var out = specs.map(function (s) {
       var sel = s.split('|')[0].replace(/^range:/, ''), el, w;
@@ -237,5 +238,6 @@
       return { svg: w.querySelector('svg').outerHTML, bg: cs.backgroundColor, fg: cs.color };
     });
     window.parent.postMessage({ gmbaIcons: out }, '*');
-  });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', report); else report();
 })();

@@ -781,7 +781,13 @@ function toggleFact(btn) {
   }
 }
 // icons for the card titles, read once per island from the guide page itself
-const ICONS = {}, iconFrames = {};
+// icons are cached in the browser, so after the first visit they show at once
+const ICON_KEY = 'gmba-icons-v1';
+let ICONS = {}; try { ICONS = JSON.parse(localStorage.getItem(ICON_KEY)) || {}; } catch (e) {}
+const iconFrames = {};
+function saveIcons() { try { localStorage.setItem(ICON_KEY, JSON.stringify(ICONS)); } catch (e) {} }
+// fetch every island's icons in the background soon after the map appears
+function preloadIcons() { LEVELS.forEach((l, i) => { if (ICONS[l.id] && ICONS[l.id].length !== EMBED[l.id].length) delete ICONS[l.id]; if (EMBED[l.id] && !ICONS[l.id]) setTimeout(() => loadIcons(l), 300 * i); }); }
 // simple stand-in icons for the parts whose guide section has no icon of its own
 const ICP = d => '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
 const ICON_FB = {
@@ -806,7 +812,7 @@ function loadIcons(l) {
 // embedded guide parts report their height so each card grows to fit
 window.addEventListener('message', e => {
   if (e.data && e.data.gmbaIcons) {
-    for (const id in iconFrames) if (iconFrames[id].contentWindow === e.source) { ICONS[id] = e.data.gmbaIcons; iconFrames[id].remove(); delete iconFrames[id]; paintIcons(BY[id]); }
+    for (const id in iconFrames) if (iconFrames[id].contentWindow === e.source) { ICONS[id] = e.data.gmbaIcons; saveIcons(); iconFrames[id].remove(); delete iconFrames[id]; paintIcons(BY[id]); }
     return;
   }
   if (e.data && e.data.gmbaGoto && openId && EMBED[openId]) {
@@ -1230,7 +1236,7 @@ function start() {
   if (started) { relabel(); return; }
   started = true;
   bindUI();
-  try { build(); $('q-loading').hidden = true; } catch (e) { console.error(e); $('q-loading').hidden = true; fallback(); return; }
+  try { build(); $('q-loading').hidden = true; setTimeout(preloadIcons, 800); } catch (e) { console.error(e); $('q-loading').hidden = true; fallback(); return; }
   const k0 = clearedCount() === PLAY.length ? 'talkDone' : 'talk0'; say(U()[k0], k0);
 }
 document.addEventListener('gmba:langchange', () => { if (!started) start(); else { relabel(); if (talkKey) say(U()[talkKey], talkKey); if (!$('q-fallback').hidden) fallback(); if (openId) { const ol = LEVELS.find(x => x.id === openId); if (ol) openLevel(ol, true); } } });
