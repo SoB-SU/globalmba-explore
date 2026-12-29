@@ -265,4 +265,4 @@ body.q-open .q-talk{display:none}
 .q-addr{margin-top:18px}
 
 /* MANDATORY badge right after a card title (Help: Accident Insurance) */
-.q-must{display:inline-block;margin-left:8px;padding:4px 9px;border-radius:999px;background:#c8102e;color:#fff;font-style:normal;font-size:11px;font-weight:800;line-height:1;letter-spacing:.08em;vertical-align:2px;white-space:nowrap}
+.q-must{display:inline-block;margin-left:8px;padding:4px 9px;border-radius:999px;background:#e79a1e;color:#fff;font-style:normal;font-size:11px;font-weight:800;line-height:1;letter-spacing:.08em;vertical-align:2px;white-space:nowrap}
