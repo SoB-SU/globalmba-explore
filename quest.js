@@ -793,12 +793,12 @@ const ICP = d => '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" st
 const ICON_FB = {
   arrival: [ICP('<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>')],
   campus: [ICP('<path d="M4 21V5l8-2 8 2v16"/><path d="M9 21v-5h6v5M9 9h.01M15 9h.01M9 12.5h.01M15 12.5h.01"/>'), null, ICP('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'), ICP('<path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>')],
-  help: [ICP('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'), ICP('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>'), ICP('<path d="M12 3 5 6v5c0 4.5 3 8.5 7 10 4-1.5 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/>')]
+  help: [{ svg: ICP('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'), bg: '#fdecef', fg: '#c8102e' }, ICP('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>'), { svg: ICP('<path d="M12 3 5 6v5c0 4.5 3 8.5 7 10 4-1.5 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/>'), bg: '#efeafa', fg: '#4f3487' }]
 };
 function paintIcons(l) {
   const ics = ICONS[l.id]; if (!ics || openId !== l.id) return;
   document.querySelectorAll('#q-p-body .q-fx-h').forEach(b => {
-    const k = +b.dataset.fx, fb = (ICON_FB[l.id] || [])[k], ic = ics[k] || (fb && { svg: fb, bg: '#004a6d', fg: '#ffffff' }), s = b.querySelector('.q-fx-ic'); if (!ic || !s) return;
+    const k = +b.dataset.fx, fb = (ICON_FB[l.id] || [])[k], ic = ics[k] || (fb && (typeof fb === 'string' ? { svg: fb, bg: '#004a6d', fg: '#ffffff' } : fb)), s = b.querySelector('.q-fx-ic'); if (!ic || !s) return;
     s.innerHTML = ic.svg; s.style.background = ic.bg; s.style.color = ic.fg; b.classList.add('has-ic');
   });
 }
