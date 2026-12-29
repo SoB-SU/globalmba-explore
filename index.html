@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GlobalMBA Program — Soochow University</title>
-<meta name="description" content="A low-poly 3D quest map for GlobalMBA students at the School of Business, Soochow University, Taipei. Clear every island to get Taipei-ready.">
+<meta name="description" content="An interactive island guide for GlobalMBA students at the School of Business, Soochow University, Taipei.">
 <link rel="icon" type="image/png" href="assets/scu-business-logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Poppins:wght@500;600;700;800&amp;family=Noto+Sans+TC:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261228a">
-<link rel="stylesheet" href="quest.css?v=20261230q">
+<link rel="stylesheet" href="styles.css?v=20261231a">
+<link rel="stylesheet" href="quest.css?v=20261231a">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body class="pg q" id="quest">
@@ -48,7 +48,7 @@
   <div class="q-loading" id="q-loading">Loading the islands… / 島嶼載入中…</div>
   <div class="q-fallback" id="q-fallback" hidden>
     <p>The 3D map could not load. You can still open every part of the guide: / 無法載入 3D 地圖，你仍可以打開每一個單元：</p>
-    <ol><li><a href="before.html">Before You Come · 行前準備</a></li><li><a href="arrival.html">Arrival · 抵達台灣</a></li><li><a href="daily-life.html">Daily Life · 日常生活</a></li><li><a href="map.html">Campus Map · 校園地圖</a></li><li><a href="help.html">Help · 需要協助</a></li><li><a href="quiz.html">Quiz · 測驗</a></li></ol>
+    <ol><li><a href="before.html">Before You Come · 行前準備</a></li><li><a href="arrival.html">Arrival · 抵達台灣</a></li><li><a href="daily-life.html">Daily Life · 日常生活</a></li><li><a href="map.html">Campus Map · 校園地圖</a></li><li><a href="help.html">Help · 需要協助</a></li></ol>
   </div>
 </main>
 
@@ -63,17 +63,6 @@
   <div class="q-p-body" id="q-p-body"></div>
 </aside>
 
-<div class="q-cert" id="q-cert" hidden role="dialog" aria-labelledby="q-cert-h">
-  <div class="q-cert-card">
-    <button type="button" class="q-cert-x" id="q-cert-x" aria-label="Close">×</button>
-    <img src="assets/scu-business-logo.png" alt="School of Business, Soochow University" width="2305" height="418">
-    <h2 id="q-cert-h"></h2>
-    <label><span id="q-cert-l"></span><input type="text" autocomplete="name"></label>
-    <p id="q-cert-b"></p>
-    <p><b id="q-cert-s"></b><br><span id="q-cert-d"></span></p>
-    <button type="button" class="q-btn" id="q-cert-p"></button>
-  </div>
-</div>
 <div class="q-confetti" id="q-confetti" aria-hidden="true"></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -114,8 +103,7 @@
   // if the 3D map cannot load (old browser, no network), show plain links instead
   setTimeout(function () { if (!window.GMBA_QUEST) { document.getElementById('q-loading').hidden = true; document.getElementById('q-fallback').hidden = false; } }, 12000);
 </script>
-<script src="quiz-data.js"></script>
-<script src="main.js?v=20261230d"></script>
-<script type="module" src="quest.js?v=20261230h"></script>
+<script src="main.js?v=20261231a"></script>
+<script type="module" src="quest.js?v=20261231a"></script>
 </body>
 </html>

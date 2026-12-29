@@ -8,42 +8,30 @@ import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 const UI = {
   en: {
     title: 'GlobalMBA Program', sub: 'Your island guide to studying in Taipei',
-    cleared: 'Levels cleared', stars: 'Stars', focus: 'Go to my level', reset: 'Start over',
-    resetQ: 'Start over? Your stars and cleared levels will be erased.',
-    level: 'Level {n}', locked: 'Locked', lockedMsg: 'Clear the level before to unlock this island.',
-    brief: 'Mission briefing', briefSub: 'Tap a card to show or hide the details.',
-    start: 'Start the challenge', toTop: 'Back to top', collapse: 'Collapse all', backInfo: 'Back to the info', close: 'Close',
-    qOf: 'Question {n} of {t}', next: 'Next', finish: 'See my result', right: 'Correct!', wrong: 'Not quite.',
-    passT: 'Level cleared!', failT: 'Almost there!', score: 'You got {c} of {t} right.',
-    needs: 'You need {p} correct answers to clear this level.', retry: 'Try again', nextLvl: 'Next level', back: 'Back to the map',
+    level: 'Level {n}', locked: 'Locked',
+    briefSub: 'Tap a card to show or hide the details.',
+    toTop: 'Back to top', collapse: 'Collapse all',
+    back: 'Back to the map',
     homeIntro: 'Welcome to Taipei!\nBoba will guide you around six islands.\nEach one teaches you something you need before and after you arrive. Every island is open, so explore them in any order and open any topic you need.',
     checklist: 'Your to-do list', route: 'Airport → campus route (Google Maps)', go: 'All done!', ckReset: 'Start over',
     finalIntro: 'Test what you have learned on this website.',
-    cert: 'Certificate', certT: 'Taipei-Ready Explorer', certB: 'has cleared every island of the GlobalMBA Quest at the School of Business, Soochow University.',
-    certName: 'Your name', print: 'Print', allStars: 'Total stars',
-    talk0: 'Hi, I’m Boba!\nEvery island is open, tap any one to explore.\nExplore whatever you need, in any order.', talkGo: 'Off we go!', talkLocked: 'That island is still locked. Clear the one before it first!',
-    talkPass: 'Great job! The next island is open.', talkFail: 'No worries, read the briefing and try again!', talkDone: 'You cleared everything. You’re ready for Taipei!',
+    talk0: 'Hi, I’m Boba!\nEvery island is open, tap any one to explore.\nExplore whatever you need, in any order.', talkLocked: 'That island is still locked. Clear the one before it first!',
+    talkPass: 'Great job! The next island is open.', talkDone: 'You cleared everything. You’re ready for Taipei!',
     hint: 'Drag to move · Scroll or pinch to zoom · Tap any island to explore',
     fail3d: 'The 3D map could not load on this device. You can still play every level from this list:',
     loading: 'Loading the islands…'
   },
   zh: {
     title: 'GlobalMBA Program', sub: '你的台北留學島嶼指南',
-    cleared: '已通關', stars: '星星', focus: '前往目前關卡', reset: '重新開始',
-    resetQ: '確定要重新開始嗎？星星和通關紀錄都會清除。',
-    level: '第 {n} 關', locked: '未解鎖', lockedMsg: '先通過前一關，才能解鎖這座島。',
-    brief: '任務簡報', briefSub: '點一下卡片即可展開或收合詳細內容。',
-    start: '開始挑戰', toTop: '回到頂端', collapse: '全部收起', backInfo: '回到資訊頁面', close: '關閉',
-    qOf: '第 {n} 題／共 {t} 題', next: '下一題', finish: '看結果', right: '答對了！', wrong: '差一點！',
-    passT: '過關！', failT: '再接再厲！', score: '答對 {c} 題，共 {t} 題。',
-    needs: '答對 {p} 題才能過關。', retry: '再挑戰一次', nextLvl: '前往下一關', back: '回到地圖',
+    level: '第 {n} 關', locked: '未解鎖',
+    briefSub: '點一下卡片即可展開或收合詳細內容。',
+    toTop: '回到頂端', collapse: '全部收起',
+    back: '回到地圖',
     homeIntro: '歡迎來到台北！\n貓咪 Boba 會帶你走過六座島。\n每座島都會教你來台灣前後需要知道的事。所有島嶼都已開放，可以依任何順序探索，點開你需要的主題。',
     checklist: '你的待辦清單', route: '機場到學校路線（Google 地圖）', go: '全部完成！', ckReset: '重新開始',
     finalIntro: '測驗一下你在這個網站學到了什麼。',
-    cert: '結業證書', certT: '台北生活準備完成', certB: '已完成東吳大學商學院 GlobalMBA 闖關島的所有關卡。',
-    certName: '你的名字', print: '列印', allStars: '星星總數',
-    talk0: '嗨，我是 Boba！\n每座島都可以隨時點開探索。\n依照自己的需要自由探索吧。', talkGo: '出發囉！', talkLocked: '這座島還沒解鎖，先通過前一關吧！',
-    talkPass: '太棒了！下一座島已經開放。', talkFail: '沒關係，看看任務簡報再試一次！', talkDone: '全部通關！你已經準備好來台北了！',
+    talk0: '嗨，我是 Boba！\n每座島都可以隨時點開探索。\n依照自己的需要自由探索吧。', talkLocked: '這座島還沒解鎖，先通過前一關吧！',
+    talkPass: '太棒了！下一座島已經開放。', talkDone: '全部通關！你已經準備好來台北了！',
     hint: '拖曳移動・滾輪或兩指縮放・點任何一座島開始探索',
     fail3d: '這台裝置無法載入 3D 地圖，你還是可以從下面的清單進入每一關：',
     loading: '島嶼載入中…'
@@ -113,7 +101,7 @@ const LEVELS = [
       f: [['緊急聯絡', '救護車與消防 119、警察 110，以及校安中心。', '#emergency'],
         ['就醫資訊', '校內醫療服務，以及兩個校區附近的醫院。', '#medical'],
         ['意外保險', '如何申請理賠，理賠大約需要一個月。', '#insurance']] } },
-  { id: 'quiz', n: 6, c: '#e0a400', x: 0.5, z: -42.5, r: 3.4, page: 'quiz.html', final: true,
+  { id: 'quiz', n: 6, c: '#e0a400', x: 0.5, z: -42.5, r: 3.4, final: true,
     en: { t: 'Quiz', tag: 'How ready are you for Taipei?' }, zh: { t: '測驗', tag: '你準備好來台北了嗎？' } }
 ];
 // the Checklist island sits in the middle; the six topic islands form a ring around it
@@ -128,56 +116,6 @@ for (let k = 1; k <= RINGED; k++) LINKS.push([k, k % RINGED + 1]);
 for (let k = 1; k < LEVELS.length; k++) LINKS.push([0, k]);
 const NEI = LEVELS.map(() => []); LINKS.forEach(([a, b]) => { NEI[a].push(b); NEI[b].push(a); });
 const PLAY = LEVELS.filter(l => l.n > 0);
-
-// extra questions so every island has at least three
-const EXTRA = [
-  { src: 'arrival', ans: 1,
-    en: { q: 'About how long does the Airport MRT + Taipei Metro take from Taoyuan Airport to campus?', o: ['About 20–30 min', 'About 50–65 min', 'About 2 hours', 'About 3 hours'],
-      x: 'The Airport MRT plus the Taipei Metro takes about 50–65 minutes.' },
-    zh: { q: '從桃園機場搭機場捷運＋台北捷運到學校，大約要多久？', o: ['約 20–30 分鐘', '約 50–65 分鐘', '約 2 小時', '約 3 小時'],
-      x: '機場捷運＋台北捷運約 50–65 分鐘。' } },
-  { src: 'arrival', ans: 1,
-    en: { q: 'About how long does a taxi from Taoyuan Airport to campus take?', o: ['About 10–15 min', 'About 40–60 min, longer in heavy traffic', 'About 2–3 hours', 'Taxis do not go to Taipei'],
-      x: 'A taxi takes about 40–60 minutes, and longer in heavy traffic.' },
-    zh: { q: '從桃園機場搭計程車到學校，大約要多久？', o: ['約 10–15 分鐘', '約 40–60 分鐘，塞車時更久', '約 2–3 小時', '計程車不能到台北'],
-      x: '計程車約 40–60 分鐘，塞車時會更久。' } },
-  { src: 'arrival', ans: 2,
-    en: { q: 'Which way from the airport to campus usually takes the longest?', o: ['Taxi', 'Airport MRT + Taipei Metro', 'Airport bus'],
-      x: 'The airport bus takes about 60–90 minutes, depending on traffic. The MRT takes about 50–65 minutes and a taxi about 40–60 minutes.' },
-    zh: { q: '從機場到學校，哪一種方式通常最久？', o: ['計程車', '機場捷運＋台北捷運', '客運巴士'],
-      x: '客運巴士約 60–90 分鐘，視交通狀況而定；捷運約 50–65 分鐘；計程車約 40–60 分鐘。' } },
-  { src: 'daily', ans: 1,
-    en: { q: 'You find a YouBike with its seat turned backward. What should you do?', o: ['Take it, it is the fastest one', 'Choose another bike, do not rent that one', 'Turn the seat around and ride', 'Ask the MRT staff to unlock it'],
-      x: 'Never rent a bike with its seat turned backward. Choose another one. Remember to register as a member first.' },
-    zh: { q: '你看到一台 YouBike 的座椅轉向後方，應該怎麼做？', o: ['租它，那台最快', '換一台，不要租那台', '把座椅轉回來就騎', '請捷運站人員幫忙解鎖'],
-      x: '座椅轉向後方的車請不要租借，換一台就好。記得先註冊會員。' } },
-  { src: 'map', ans: 1,
-    en: { q: 'How do you read a classroom number at Soochow University?', o: ['Room + Floor + Building', 'Building + Floor + Room number', 'Floor + Building + Room', 'It is a random code'],
-      x: 'Read the classroom number as Building + Floor + Room number.' },
-    zh: { q: '東吳大學的教室編號要怎麼看？', o: ['教室＋樓層＋大樓', '大樓＋樓層＋教室號碼', '樓層＋大樓＋教室', '隨機編號'],
-      x: '教室編號依照「大樓＋樓層＋教室號碼」閱讀。' } },
-  { src: 'help', ans: 0,
-    en: { q: 'Which number do you call for the police in Taiwan?', o: ['110', '119', '911', '112'],
-      x: 'Call 110 for the police, and 119 for an ambulance or fire.' },
-    zh: { q: '在台灣報警要打幾號？', o: ['110', '119', '911', '112'],
-      x: '報警打 110，救護車與消防打 119。' } },
-  { src: 'help', ans: 2,
-    en: { q: 'About how long does an accident insurance claim take?', o: ['One day', 'About one week', 'About one month', 'About one year'],
-      x: 'Accident insurance claims take about one month.' },
-    zh: { q: '意外保險理賠大約需要多久？', o: ['一天', '約一週', '約一個月', '約一年'],
-      x: '意外保險理賠大約需要一個月。' } }
-];
-const ALLQ = () => (window.GMBA_QUIZ || []).concat(EXTRA);
-function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function questionsFor(l) {
-  if (l.final) return shuffle(ALLQ()).slice(0, 8);
-  return shuffle(ALLQ().filter(q => q.src === l.src)).slice(0, 3);
-}
-const PASS = l => l.final ? 6 : 2;
-function starsFor(l, c) {
-  if (l.final) return c >= 8 ? 3 : c >= 7 ? 2 : c >= 6 ? 1 : 0;
-  return c >= 2 ? c : 0;
-}
 
 /* checklist + route (same storage as the original guide) */
 const CK_KEY = 'scu-gmba-checklist-v2';
@@ -209,7 +147,6 @@ let S = load(); S.stars = S.stars || {};
 const isCleared = id => id === 'home' ? !!S.home : S.stars[id] > 0;
 function unlocked() { return true; } // every island is open: this is a guide book, not a locked game
 function currentLevel() { for (const l of LEVELS) if (!isCleared(l.id)) return l; return LEVELS[LEVELS.length - 1]; }
-const totalStars = () => PLAY.reduce((a, l) => a + (S.stars[l.id] || 0), 0);
 const clearedCount = () => PLAY.filter(l => isCleared(l.id)).length;
 
 /* ======================= DOM ======================= */
@@ -543,7 +480,6 @@ function relabel(skipPanel) {
     el.setAttribute('aria-label', (l.n ? fmt(u.level, { n: l.n }) + ' ' : '') + t + (ok ? '' : ' · ' + u.locked));
   });
   $('q-title').textContent = u.title; $('q-sub').textContent = u.sub;
-  if ($('q-reset')) $('q-reset').lastChild.textContent = ' ' + u.reset;
   $('q-hint').textContent = u.hint;
   if (!skipPanel && !$('q-panel').hidden && openId) openLevel(BY[openId], true);
   islandGroups.forEach(g => setLocked(g, !unlocked(BY[g.userData.id])));
@@ -801,7 +737,7 @@ function placeLabels() {
 }
 
 /* ======================= game flow ======================= */
-let openId = null, run = null;
+let openId = null;
 function tapLevel(l) {
   if (!unlocked(l)) { say(U().talkLocked, 'talkLocked'); shake(l); return; }
   walkTo(l, () => openLevel(l));
@@ -815,16 +751,13 @@ function openLevel(l, keep) {
   $('q-p-num').textContent = '★'; $('q-p-num').style.display = l.n && !l.final ? 'none' : ''; $('q-p-num').style.background = l.c;
   $('q-p-title').textContent = T.t; $('q-p-tag').textContent = T.tag;
   const body = $('q-p-body');
-  if (!keep || !run) {
-    run = null;
-    if (l.id === 'home') body.innerHTML = homeHTML();
-    else if (l.final) body.innerHTML = quizHTML(l);
-    else { body.innerHTML = briefHTML(l); if (EMBED[l.id]) loadIcons(l); }
-  } else renderQ();
+  if (l.id === 'home') body.innerHTML = homeHTML();
+  else if (l.final) body.innerHTML = quizHTML(l);
+  else { body.innerHTML = briefHTML(l); if (EMBED[l.id]) loadIcons(l); }
   $('q-panel').hidden = false; $('q-dim').hidden = false; document.body.classList.add('q-open');
   if (!keep) setTimeout(() => $('q-p-x').focus(), 30);
 }
-function closePanel() { $('q-panel').hidden = true; $('q-dim').hidden = true; openId = null; run = null; document.body.classList.remove('q-open'); }
+function closePanel() { $('q-panel').hidden = true; $('q-dim').hidden = true; openId = null; document.body.classList.remove('q-open'); }
 function homeHTML() {
   const u = U(); let ck = {}; try { ck = JSON.parse(localStorage.getItem(CK_KEY)) || {}; } catch (e) {}
   return '<span class="q-ck-bw"><span class="q-ck-boba" aria-hidden="true">' + bobaImg() + '</span><b class="q-ck-name">Boba</b></span><p class="q-intro">' + esc(u.homeIntro).replace(/\n/g, '<br>') + '</p><h3>' + esc(u.checklist) + '</h3><ul class="q-ck">' +
@@ -898,52 +831,6 @@ function briefHTML(l) {
     T.f.map((f, k) => '<li class="q-fx"><button type="button" class="q-fx-h" aria-expanded="false" data-fx="' + k + '"><span class="q-fx-ic" aria-hidden="true"></span><b>' + esc(f[0]) + '</b><span>' + esc(f[1]) + '</span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#14304d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></i></button><div class="q-fx-b" hidden></div></li>').join('') +
     '</ul><div class="q-act"><button class="q-btn navy" data-act="top"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:4px"><path d="M12 19V5M6 11l6-6 6 6"/></svg>' + esc(u.toTop) + '</button><button class="q-btn ghost" data-act="collapse"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:4px"><path d="m7 11 5-5 5 5M7 18l5-5 5 5"/></svg>' + esc(u.collapse) + '</button></div>';
 }
-function startRun(l) { run = { l, qs: questionsFor(l), i: 0, c: 0, picked: null }; renderQ(); }
-function renderQ() {
-  if (run.done) return renderResult();
-  const u = U(), r = run, q = r.qs[r.i], Q = q[L()];
-  let h = '<button type="button" class="q-back" data-act="brief"><span aria-hidden="true">\u2039</span> ' + esc(u.backInfo) + '</button>' + '<div class="q-prog"><span>' + esc(fmt(u.qOf, { n: r.i + 1, t: r.qs.length })) + '</span><div class="q-dots">' + r.qs.map((x, k) => '<i class="' + (k < r.i ? 'd' : k === r.i ? 'n' : '') + '"></i>').join('') + '</div></div>';
-  h += '<p class="q-q">' + esc(Q.q) + '</p><div class="q-opts">' + Q.o.map((o, k) => {
-    let cls = ''; if (r.picked !== null) { if (k === q.ans) cls = ' ok'; else if (k === r.picked) cls = ' no'; }
-    return '<button type="button" class="q-opt' + cls + '" data-opt="' + k + '"' + (r.picked !== null ? ' disabled' : '') + '><span>' + 'ABCD'[k] + '</span>' + esc(o) + '</button>';
-  }).join('') + '</div>';
-  if (r.picked !== null) {
-    const ok = r.picked === q.ans;
-    h += '<div class="q-fb ' + (ok ? 'ok' : 'no') + '"><b>' + esc(ok ? u.right : u.wrong) + '</b> ' + esc(Q.x) + '</div>';
-    h += '<div class="q-act"><button class="q-btn" data-act="next">' + esc(r.i + 1 < r.qs.length ? u.next : u.finish) + '</button></div>';
-  }
-  $('q-p-body').innerHTML = h;
-}
-function pick(k) {
-  const r = run; if (r.picked !== null) return;
-  r.picked = k; if (k === r.qs[r.i].ans) { r.c++; burst(14); }
-  renderQ();
-}
-function nextQ() {
-  const r = run; r.i++; r.picked = null;
-  if (r.i >= r.qs.length) { r.done = true; r.stars = starsFor(r.l, r.c); if (r.stars > (S.stars[r.l.id] || 0)) S.stars[r.l.id] = r.stars; save(S); relabel(true); }
-  renderQ();
-}
-function renderResult() {
-  const u = U(), r = run, l = r.l, pass = r.stars > 0;
-  let h = '<div class="q-res ' + (pass ? 'pass' : 'fail') + '"><div class="q-big">' + '★★★'.slice(0, r.stars) + '<i>' + '★★★'.slice(r.stars) + '</i></div>' +
-    '<h3>' + esc(pass ? u.passT : u.failT) + '</h3><p>' + esc(fmt(u.score, { c: r.c, t: r.qs.length })) + (pass ? '' : ' ' + esc(fmt(u.needs, { p: PASS(l) }))) + '</p></div><div class="q-act">';
-  if (pass && l.final) h += '<button class="q-btn" data-act="cert">' + esc(u.cert) + '</button>';
-  else if (pass) h += '<button class="q-btn" data-act="nextlvl">' + esc(u.nextLvl) + '</button>';
-  h += '<button class="q-btn ghost" data-act="retry">' + esc(u.retry) + '</button></div>';
-  $('q-p-body').innerHTML = h;
-  if (r.shown) return; r.shown = true;
-  if (pass) { burst(60); say(l.final ? u.talkDone : u.talkPass, l.final ? 'talkDone' : 'talkPass'); jump = 1; } else say(u.talkFail, 'talkFail');
-}
-function showCert() {
-  const u = U(); closePanel();
-  $('q-cert-h').textContent = u.certT; $('q-cert-b').textContent = u.certB; $('q-cert-l').textContent = u.certName;
-  $('q-cert-s').textContent = u.allStars + ': ' + totalStars() + ' / ' + PLAY.length * 3 + ' ★';
-  $('q-cert-d').textContent = new Date().toLocaleDateString(L() === 'zh' ? 'zh-TW' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-  $('q-cert-p').textContent = u.print; $('q-cert-x').setAttribute('aria-label', u.close);
-  $('q-cert').hidden = false; burst(90);
-}
-
 function burst(n) {
   if (reduce) return;
   const box = $('q-confetti'), cols = ['#ffd166', '#ef476f', '#06d6a0', '#118ab2', '#f78c6b', '#c8102e'];
@@ -1311,21 +1198,14 @@ function bindUI() {
   bindAsk();
   $('q-p-x').addEventListener('click', closePanel);
   $('q-dim').addEventListener('click', closePanel);
-  if ($('q-reset')) $('q-reset').addEventListener('click', () => { if (confirm(U().resetQ)) { S = { stars: {} }; save(S); placeBobaAt(LEVELS[0]); focusOn(LEVELS[0]); relabel(); say(U().talk0, 'talk0'); } });
   $('q-talk-av').addEventListener('click', hopBoba);
   $('q-p-body').addEventListener('click', e => {
     if (openId === 'quiz' && quizClick(e)) return;
     const cpb = e.target.closest('[data-copy]'); if (cpb) { const done = () => { const s = cpb.querySelector('span'); s.textContent = ADDR_UI[L()].ok; cpb.classList.add('done'); setTimeout(() => { s.textContent = ADDR_UI[L()].cp; cpb.classList.remove('done'); }, 1800); }; if (navigator.clipboard) navigator.clipboard.writeText(cpb.dataset.copy).then(done, done); else done(); return; }
     const fx = e.target.closest('.q-fx-h'); if (fx) return toggleFact(fx);
-    const o = e.target.closest('[data-opt]'); if (o) return pick(+o.dataset.opt);
     const a = e.target.closest('[data-act]'); if (!a) return;
-    const l = BY[openId], act = a.dataset.act;
-    if (act === 'start' || act === 'retry') startRun(l);
-    else if (act === 'next') nextQ();
-    else if (act === 'home') { S.home = 1; save(S); relabel(); closePanel(); burst(30); const n = LEVELS[1]; say(U().talkPass, 'talkPass'); setTimeout(() => tapLevel(n), 400); }
-    else if (act === 'nextlvl') { closePanel(); const n = LEVELS[l.n + 1]; if (n) setTimeout(() => tapLevel(n), 300); }
-    else if (act === 'cert') showCert();
-    else if (act === 'brief') openLevel(l);
+    const act = a.dataset.act;
+    if (act === 'home') { S.home = 1; save(S); relabel(); closePanel(); burst(30); const n = LEVELS[1]; say(U().talkPass, 'talkPass'); setTimeout(() => tapLevel(n), 400); }
     else if (act === 'top') $('q-p-body').scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
     else if (act === 'ckreset') { try { localStorage.removeItem(CK_KEY); } catch (er) {} document.querySelectorAll('#q-p-body [data-ck]').forEach(c => { c.checked = false; }); }
     else if (act === 'collapse') document.querySelectorAll('#q-p-body .q-fx.open .q-fx-h').forEach(toggleFact);
@@ -1335,16 +1215,14 @@ function bindUI() {
     let ck = {}; try { ck = JSON.parse(localStorage.getItem(CK_KEY)) || {}; } catch (er) {}
     ck[c.dataset.ck] = c.checked; try { localStorage.setItem(CK_KEY, JSON.stringify(ck)); } catch (er) {}
   });
-  $('q-cert-x').addEventListener('click', () => { $('q-cert').hidden = true; });
-  $('q-cert-p').addEventListener('click', () => window.print());
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { if (!$('q-cert').hidden) $('q-cert').hidden = true; else if (openId) closePanel(); }
+    if (e.key === 'Escape') { if (openId) closePanel(); }
   });
 }
 function fallback() {
   const u = U();
   $('q-fallback').hidden = false;
-  $('q-fallback').innerHTML = '<p>' + esc(u.fail3d) + '</p><ol>' + LEVELS.map(l => '<li><a href="' + (l.page || '#') + '" data-fb="' + l.id + '">' + esc(l[L()].t) + '</a></li>').join('') + '</ol>';
+  $('q-fallback').innerHTML = '<p>' + esc(u.fail3d) + '</p><ol>' + LEVELS.filter(l => l.page).map(l => '<li><a href="' + l.page + '" data-fb="' + l.id + '">' + esc(l[L()].t) + '</a></li>').join('') + '</ol>';
 }
 
 let started = false;
