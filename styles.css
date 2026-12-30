@@ -550,3 +550,7 @@ html.lb-open,html.lb-open body{overflow:hidden}
 
 /* Help: hospital group headings in the same blue as their dot */
 .hp .hg h4{color:#0055A0}
+
+/* Map panel: office hours on one line (text shrinks a little on narrow screens) */
+html.embed .mp .ofh{container-type:inline-size}
+html.embed .mp .ofh span{white-space:nowrap;font-size:min(16px,3.75cqi)}
