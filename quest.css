@@ -275,3 +275,7 @@ body.q-open .q-talk{display:none}
 
 /* Arrival: more room above each opened card's content */
 .q-facts[data-l="arrival"] .q-fx-b{padding-top:20px}
+
+/* island badges show the guide icons */
+.q-n svg{width:15px;height:15px;display:block}
+@media (max-width:860px){.q-n svg{width:12px;height:12px}}
