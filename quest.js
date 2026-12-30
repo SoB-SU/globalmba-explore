@@ -835,7 +835,7 @@ window.addEventListener('message', e => {
 });
 function briefHTML(l) {
   const u = U(), T = l[L()];
-  return '<p class="q-muted">' + esc(u.briefSub) + '</p>' + (l.id === 'arrival' ? addrHTML() : '') + '<ul class="q-facts" style="--lc:' + l.c + '">' +
+  return '<p class="q-muted">' + esc(u.briefSub) + '</p>' + (l.id === 'arrival' ? addrHTML() : '') + '<ul class="q-facts" data-l="' + l.id + '" style="--lc:' + l.c + '">' +
     T.f.map((f, k) => '<li class="q-fx"><button type="button" class="q-fx-h" aria-expanded="false" data-fx="' + k + '"><span class="q-fx-ic" aria-hidden="true"></span><b>' + esc(f[0]) + (f[3] ? '<em class="q-must">' + esc(f[3]) + '</em>' : '') + '</b><span>' + esc(f[1]) + '</span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#14304d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></i></button><div class="q-fx-b" hidden></div></li>').join('') +
     '</ul><div class="q-act"><button class="q-btn navy" data-act="top"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:4px"><path d="M12 19V5M6 11l6-6 6 6"/></svg>' + esc(u.toTop) + '</button><button class="q-btn ghost" data-act="collapse"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:4px"><path d="m7 11 5-5 5 5M7 18l5-5 5 5"/></svg>' + esc(u.collapse) + '</button></div>';
 }

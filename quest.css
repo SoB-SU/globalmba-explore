@@ -272,3 +272,6 @@ body.q-open .q-talk{display:none}
 
 /* Boba avatar circle: same grey-blue as the mic button, same 80% opacity */
 .q-talk-av{background:rgba(227,235,242,.8)}
+
+/* Arrival: more room above each opened card's content */
+.q-facts[data-l="arrival"] .q-fx-b{padding-top:20px}
