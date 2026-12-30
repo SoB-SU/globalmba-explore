@@ -529,11 +529,17 @@ html.lb-open,html.lb-open body{overflow:hidden}
 .hp .sec-s + .n119 + .card.emg{margin-top:18px}
 
 /* Map: purple campus tabs and nearby-place buttons, to match the Interactive Map icon */
-.mp .tabs button.on{background:#6a4ca5;box-shadow:0 6px 16px -8px rgba(106,76,165,.6)}
-.mp .near button{background:#f3effb;border-color:#e4dcf4}
+.mp .tabs button.on{background:#4f3487;box-shadow:0 6px 16px -8px rgba(79,52,135,.6)}
+.mp .near button{background:#f9f7fd;border-color:#ece6f8}
 .mp .near button:hover{border-color:#b9a6e0}
 .mp .near button.on{background:#e6ddf6;border-color:#6a4ca5;box-shadow:inset 0 0 0 1px #6a4ca5}
 
 /* Map: green "Official location & transportation info" link */
 .mp .ol{border-color:#3f8a4a;color:#3f8a4a}
 .mp .ol:hover{background:#e7f3e8}
+
+/* Map: smaller official link and Back to campus button */
+.mp .ol{min-height:40px;padding:0 18px;gap:7px;font-size:14px}
+.mp .ol svg{width:16px;height:16px}
+.mp .back{min-height:36px;padding:0 13px;gap:6px;font-size:13.5px}
+.mp .back svg{width:15px;height:15px}
