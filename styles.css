@@ -541,5 +541,5 @@ html.lb-open,html.lb-open body{overflow:hidden}
 /* Map: smaller official link and Back to campus button */
 .mp .ol{min-height:40px;padding:0 18px;gap:7px;font-size:14px}
 .mp .ol svg{width:16px;height:16px}
-.mp .back{min-height:36px;padding:0 13px;gap:6px;font-size:13.5px}
-.mp .back svg{width:15px;height:15px}
+.mp .back{min-height:31px;padding:0 11px;gap:5px;font-size:12.5px;background:#4f3487}
+.mp .back svg{width:14px;height:14px}
