@@ -543,3 +543,7 @@ html.lb-open,html.lb-open body{overflow:hidden}
 .mp .ol svg{width:16px;height:16px}
 .mp .back{top:49px;min-height:27px;padding:0 9px;gap:4px;font-size:11.5px;background:#4f3487}
 .mp .back svg{width:12px;height:12px}
+
+/* Daily Life: blue dots before the two EasyCard headings */
+.dl .intro .box h3{display:flex;align-items:center;gap:8px}
+.dl .intro .box h3:before{content:"";flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#0055A0}
