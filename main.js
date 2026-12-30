@@ -176,7 +176,13 @@
     });
     if (top !== Infinity) main.style.setProperty('margin-top', (-top + 4 + (keepEls.some(function (e) { return e.classList.contains('addr'); }) ? 10 : 0)) + 'px', 'important');
   }
-  function send() { trimTop(); if (window.parent !== window) window.parent.postMessage({ gmbaEmbedH: Math.ceil(document.documentElement.scrollHeight) }, '*'); }
+  // report the height of the shown part itself (the page's scrollHeight never drops below the frame's own height)
+  function contentH() {
+    var h = 0;
+    (keepEls || []).forEach(function (el) { if (!el.classList.contains('q-gone')) h = Math.max(h, el.getBoundingClientRect().bottom + window.scrollY); });
+    return Math.ceil(h || document.documentElement.scrollHeight);
+  }
+  function send() { trimTop(); if (window.parent !== window) window.parent.postMessage({ gmbaEmbedH: contentH() }, '*'); }
   // links inside the embedded part open in a new tab so the quest stays put
   document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href]'); if (a && a.getAttribute('href').charAt(0) !== '#') a.target = '_blank'; });
   // an in-page link (e.g. See route) asks the quest card to open and show that section
