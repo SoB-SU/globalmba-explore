@@ -526,7 +526,7 @@ html.lb-open,html.lb-open body{overflow:hidden}
 .hp .sec-s + .n119 a{min-height:2.7em;padding:0 .7em;gap:.3em}
 .hp .sec-s + .n119 a svg{width:1.05em;height:1.05em}
 .hp .sec-s + .n119 a b{font-size:1.15em}
-.hp .sec-s + .n119 + .card.emg{margin-top:18px}
+.hp .sec-s + .n119 + .card.emg{margin-top:30px}
 
 /* Map: purple campus tabs and nearby-place buttons, to match the Interactive Map icon */
 .mp .tabs button.on{background:#4f3487;box-shadow:0 6px 16px -8px rgba(79,52,135,.6)}
