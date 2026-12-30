@@ -475,7 +475,7 @@ function makeLabels() {
 const LAB_IC = (() => {
   const s = (w, d) => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
   return {
-    home: s(2.3, '<path d="M9 5h10M9 12h10M9 19h10"/><path d="m3.5 5 1.2 1.2L7 4M3.5 12l1.2 1.2L7 11M3.5 19l1.2 1.2L7 18"/>'),
+    home: s(3, '<path d="M4.5 12.5l5 5L20 7"/>'),
     before: s(2.2, '<rect x="6" y="6" width="12" height="15" rx="2"/><path d="M9 6V3h6v3M10 10v7M14 10v7M8 21v1M16 21v1"/>'),
     arrival: s(2.1, '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>'),
     daily: s(2.3, '<rect x="4" y="4" width="16" height="13" rx="3"/><path d="M4 10.5h16M12 4v6.5M2 8v2.5M22 8v2.5M7.5 17v2.5M16.5 17v2.5"/><circle cx="8" cy="13.8" r="1" fill="currentColor" stroke="none"/><circle cx="16" cy="13.8" r="1" fill="currentColor" stroke="none"/>'),
