@@ -466,7 +466,7 @@ html.lb-open,html.lb-open body{overflow:hidden}
   .hp .card{padding:24px 20px;border-radius:22px}.hp .ch h3{font-size:22px}
   .hp .camps,.hp .hours,.hp .locs,.hp .hosp,.hp .docs,.hp .steps{grid-template-columns:1fr}
   .hp .yn{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}
-  .hp .ch{flex-wrap:wrap}.hp .must{margin-left:62px}
+  .hp .ch{flex-wrap:wrap}.hp .must{margin-left:0}
   .hp .call .cn{font-size:18px}
 }
 /* Help: office info under the insurance card */
