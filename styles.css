@@ -547,3 +547,6 @@ html.lb-open,html.lb-open body{overflow:hidden}
 /* Daily Life: blue dots before the two EasyCard headings */
 .dl .intro .box h3{display:flex;align-items:center;gap:8px}
 .dl .intro .box h3:before{content:"";flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#0055A0}
+
+/* Help: hospital group headings in the same blue as their dot */
+.hp .hg h4{color:#0055A0}
