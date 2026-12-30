@@ -269,3 +269,6 @@ body.q-open .q-talk{display:none}
 
 /* Quiz: more room between "12 questions" and the first question */
 .q-intro + .q-qz{margin-top:40px}
+
+/* Boba avatar circle: same grey-blue as the mic button, same 80% opacity */
+.q-talk-av{background:rgba(227,235,242,.8)}
