@@ -282,12 +282,26 @@ body.q-open .q-talk{display:none}
 
 /* phones: keep Boba's speech bubble and the panel above the browser's own bottom bar */
 @media (max-width:860px){
-  .q-talk{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
   .q-panel{padding-bottom:env(safe-area-inset-bottom,0px)}
 }
 
 /* iPhone browsers (Safari and Chrome) draw their bottom bar over the page, so lift the bubble clear of it */
 @media (max-width:860px){
-  html.ios .q-talk{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   html.ios .q-panel{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
 }
+
+/* Boba sits under the school box; the chat opens from the arrow beside the avatar */
+.q-talk{top:var(--talk-top,170px);bottom:auto;left:20px;right:auto;flex-direction:column;align-items:flex-start;gap:10px;max-width:min(380px,calc(100% - 40px))}
+.q-talk-aw{order:-1;flex-direction:row;align-items:center;gap:8px}
+.q-talk-c{width:100%}
+.q-talk:not(.open) .q-talk-c{display:none}
+.q-talk-t{max-height:min(38vh,320px);overflow-y:auto;border-radius:4px 18px 18px 18px}
+.q-talk-tg{width:36px;height:36px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:rgba(255,255,255,.85);color:#14304d;box-shadow:0 4px 14px rgba(20,48,77,.12);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.q-talk-tg svg{transition:transform .2s}
+.q-talk.open .q-talk-tg svg{transform:rotate(180deg)}
+@media (max-width:860px){
+  .q-talk{left:10px;right:10px;bottom:auto;max-width:none}
+  .q-talk-av{width:64px;height:64px}
+  .q-talk-av img{width:48px;height:48px}
+}
+.q-talk-c > .q-talk-t{align-self:stretch;margin-left:0;margin-right:0}

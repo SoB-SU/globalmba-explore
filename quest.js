@@ -1226,6 +1226,15 @@ function bindUI() {
   $('q-p-x').addEventListener('click', closePanel);
   $('q-dim').addEventListener('click', closePanel);
   $('q-talk-av').addEventListener('click', hopBoba);
+  // chat folds away under the avatar; the arrow opens it
+  const talk = $('q-talk'), tg = $('q-talk-tg'), hud = document.querySelector('.q-hud');
+  tg.addEventListener('click', () => { const o = talk.classList.toggle('open'); tg.setAttribute('aria-expanded', o); });
+  const placeTalk = () => { const r = hud.getBoundingClientRect(); talk.style.setProperty('--talk-top', Math.round(r.bottom + 10) + 'px'); };
+  placeTalk(); window.addEventListener('resize', placeTalk); if (window.ResizeObserver) new ResizeObserver(placeTalk).observe(hud);
+  // phones scroll the page to show the keyboard; put it back once typing ends
+  const unshift = () => { if (!document.activeElement || document.activeElement.tagName !== 'INPUT') window.scrollTo(0, 0); };
+  $('q-ask-q').addEventListener('blur', () => setTimeout(unshift, 60));
+  window.addEventListener('scroll', unshift); if (window.visualViewport) window.visualViewport.addEventListener('resize', () => setTimeout(unshift, 60));
   $('q-p-body').addEventListener('click', e => {
     if (openId === 'quiz' && quizClick(e)) return;
     const cpb = e.target.closest('[data-copy]'); if (cpb) { const done = () => { const s = cpb.querySelector('span'); s.textContent = ADDR_UI[L()].ok; cpb.classList.add('done'); setTimeout(() => { s.textContent = ADDR_UI[L()].cp; cpb.classList.remove('done'); }, 1800); }; if (navigator.clipboard) navigator.clipboard.writeText(cpb.dataset.copy).then(done, done); else done(); return; }
