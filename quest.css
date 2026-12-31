@@ -279,3 +279,9 @@ body.q-open .q-talk{display:none}
 /* island badges show the guide icons */
 .q-n svg{width:15px;height:15px;display:block}
 @media (max-width:860px){.q-n svg{width:12px;height:12px}}
+
+/* phones: keep Boba's speech bubble and the panel above the browser's own bottom bar */
+@media (max-width:860px){
+  .q-talk{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  .q-panel{padding-bottom:env(safe-area-inset-bottom,0px)}
+}

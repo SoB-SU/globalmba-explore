@@ -594,7 +594,7 @@ function build() {
   plane3d.add(mesh(box(0.2, 0.35, 0.05), '#c8102e', -0.55, 0.18, 0));
   scene.add(plane3d);
 
-  boba = makeBoba(); scene.add(boba);
+  boba = makeBoba(); scene.add(boba); bobaSize();
   snapAvatar();
 
   controls = new MapControls(camera, renderer.domElement);
@@ -626,7 +626,10 @@ function build() {
     }
     else if (raycaster.intersectObject(boba, true).length) hopBoba();
   });
-  window.addEventListener('resize', resize);
+  // size the page to the part of the screen the browser really shows (phone toolbars can cover the bottom)
+  const fitH = () => { const vv = window.visualViewport, h = Math.min(window.innerHeight, vv && Math.abs(vv.scale - 1) < 0.01 ? vv.height : Infinity); if (h > 200) document.body.style.height = h + 'px'; };
+  fitH(); if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { fitH(); resize(); });
+  window.addEventListener('resize', () => { fitH(); resize(); });
   makeLabels(); resize();
   placeBobaAt(BY.home); focusOn(BY.home, true); // Boba always starts on the Checklist island in the middle
   clock = new THREE.Clock();
@@ -635,6 +638,7 @@ function build() {
 }
 
 function resize() {
+  if (boba) bobaSize();
   const w = $('q-world').clientWidth, h = $('q-world').clientHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / h; camera.fov = w < 700 ? 52 : 40;
@@ -644,6 +648,8 @@ function resize() {
 /* ---------- movement ---------- */
 const stand = l => new THREE.Vector3(l.x, TOP, l.z + l.r * 0.45);
 let walk = null;
+// Boba is drawn bigger than the model's own size so people notice the cat, most of all on phones
+function bobaSize() { const k = window.innerWidth <= 860 ? 1.7 : 1.3; boba.userData.k = k; boba.scale.setScalar(0.82 * k); }
 function placeBobaAt(l) { const p = stand(l); boba.position.copy(p); boba.rotation.y = 0; S.at = l.id; }
 function focusOn(l, now) {
   const side = $('q-world').clientWidth > 860 ? 3.5 : 0, tx = l.x + side, tz = l.z + (side ? 1.5 : 3.5);
@@ -713,7 +719,7 @@ function tick() {
   { const sw = walk ? Math.sin(walk.dist * 6.4) * 0.6 : 0, u = boba.userData;
     u.legs[0].rotation.x = sw; u.legs[1].rotation.x = -sw; u.arms[0].rotation.x = -sw * 0.8; u.arms[1].rotation.x = sw * 0.8; }
   boba.userData.tail.rotation.z = Math.sin(t * 3) * 0.3;
-  { const sw = boba.position.y < -0.2; swimRing.visible = sw; if (sw) { swimRing.position.set(boba.position.x, -0.5, boba.position.z); swimRing.scale.setScalar(1 + Math.sin(t * 8) * 0.12); } }
+  { const sw = boba.position.y < -0.2; swimRing.visible = sw; if (sw) { swimRing.position.set(boba.position.x, -0.5, boba.position.z); swimRing.scale.setScalar((1 + Math.sin(t * 8) * 0.12) * (boba.userData.k || 1)); } }
   boba.userData.head.rotation.z = Math.sin(t * 1.3) * 0.06;
   // camera glide
   if (camAnim) {
