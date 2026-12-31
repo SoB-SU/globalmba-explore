@@ -314,3 +314,4 @@ body.q-open .q-talk{display:none}
 .q-talk-tg svg{width:52px;height:52px}
 .q-talk-aw{gap:0}
 .q-talk-tg{margin-left:-6px}
+.q-talk-tg svg{filter:drop-shadow(0 1px 2px rgba(255,255,255,.6))}
