@@ -312,3 +312,5 @@ body.q-open .q-talk{display:none}
 .q-talk-tg svg{width:34px;height:34px;filter:drop-shadow(0 1px 3px rgba(20,48,77,.45))}
 .q-talk-tg{width:60px;height:60px}
 .q-talk-tg svg{width:52px;height:52px}
+.q-talk-aw{gap:0}
+.q-talk-tg{margin-left:-6px}
