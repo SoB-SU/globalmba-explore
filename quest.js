@@ -627,6 +627,7 @@ function build() {
     else if (raycaster.intersectObject(boba, true).length) hopBoba();
   });
   // size the page to the part of the screen the browser really shows (phone toolbars can cover the bottom)
+  if (/iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.documentElement.classList.add('ios');
   const fitH = () => { const vv = window.visualViewport, h = Math.min(window.innerHeight, vv && Math.abs(vv.scale - 1) < 0.01 ? vv.height : Infinity); if (h > 200) document.body.style.height = h + 'px'; };
   fitH(); if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { fitH(); resize(); });
   window.addEventListener('resize', () => { fitH(); resize(); });

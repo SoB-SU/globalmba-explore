@@ -285,3 +285,9 @@ body.q-open .q-talk{display:none}
   .q-talk{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
   .q-panel{padding-bottom:env(safe-area-inset-bottom,0px)}
 }
+
+/* iPhone browsers (Safari and Chrome) draw their bottom bar over the page, so lift the bubble clear of it */
+@media (max-width:860px){
+  html.ios .q-talk{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  html.ios .q-panel{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+}
