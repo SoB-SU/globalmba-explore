@@ -337,3 +337,6 @@ body.q-open .q-talk{display:none}
 .q-talk-tg{width:64px;height:44px}
 .q-talk-tg svg{width:60px;height:40px}
 @media (max-width:860px){.q-talk-tg{width:52px;height:36px}.q-talk-tg svg{width:50px;height:33px}}
+.q-talk-tg{width:60px;height:60px;margin-left:-6px}
+.q-talk-tg svg{width:52px;height:52px;filter:drop-shadow(1px 2px 2px rgba(20,48,77,.4))}
+@media (max-width:860px){.q-talk-tg{width:50px;height:50px}.q-talk-tg svg{width:44px;height:44px}}
