@@ -327,3 +327,6 @@ body.q-open .q-talk{display:none}
 .q-talk-tg svg{width:48px}
 @media (max-width:860px){.q-talk-tg{width:43px}.q-talk-tg svg{width:40px}}
 .q-talk.open .q-talk-tg svg{transform:rotate(180deg)}
+.q-talk-tg{height:52px}
+.q-talk-tg svg{height:52px}
+@media (max-width:860px){.q-talk-tg{height:43px}.q-talk-tg svg{height:43px}}
