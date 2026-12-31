@@ -330,3 +330,6 @@ body.q-open .q-talk{display:none}
 .q-talk-tg{height:52px}
 .q-talk-tg svg{height:52px}
 @media (max-width:860px){.q-talk-tg{height:43px}.q-talk-tg svg{height:43px}}
+.q-talk-tg{height:60px}
+.q-talk-tg svg{height:60px}
+@media (max-width:860px){.q-talk-tg{height:50px}.q-talk-tg svg{height:50px}}
