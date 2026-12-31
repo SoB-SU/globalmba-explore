@@ -323,3 +323,6 @@ body.q-open .q-talk{display:none}
 .q-talk-tg svg{width:36px;height:78px}
 @media (max-width:860px){.q-talk-tg{width:33px;height:64px}.q-talk-tg svg{width:30px;height:64px}}
 .q-talk-tg{margin-left:4px}
+.q-talk-tg{width:52px}
+.q-talk-tg svg{width:48px}
+@media (max-width:860px){.q-talk-tg{width:43px}.q-talk-tg svg{width:40px}}
