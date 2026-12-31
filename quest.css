@@ -308,3 +308,5 @@ body.q-open .q-talk{display:none}
 .q-talk-tg{width:40px;height:40px;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0}
 .q-talk-tg svg{width:26px;height:26px;filter:drop-shadow(0 1px 2px rgba(255,255,255,.7))}
 .q-talk.open .q-talk-tg svg{transform:rotate(90deg)}
+.q-talk-tg{width:46px;height:46px;color:#e3ebf2}
+.q-talk-tg svg{width:34px;height:34px;filter:drop-shadow(0 1px 3px rgba(20,48,77,.45))}
